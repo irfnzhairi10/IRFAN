@@ -23,6 +23,8 @@
 img{max-width:100%}
 body,input,select,textarea,button,pre,th,td,.toast{text-transform:uppercase}
 ::placeholder{text-transform:uppercase}
+select.ph{color:#9aa5cf;font-weight:400}
+select.ph option{color:var(--ink);font-weight:600}
 input[type=checkbox]{width:auto}
 .check{display:flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:.02em;font-size:.85rem;color:var(--white);cursor:pointer}
 .check input{width:22px;height:22px;accent-color:var(--yellow)}
@@ -39,7 +41,8 @@ body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg
 header{
   position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
   display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-  padding:12px 0;
+  padding:10px 14px;margin-bottom:10px;
+  background:rgba(8,18,58,.92);backdrop-filter:blur(8px);border-radius:0 0 18px 18px;
 }
 header .brand{display:flex;align-items:center;gap:12px;min-width:0}
 header img{width:58px;height:58px;border-radius:14px;border:3px solid var(--white);box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -211,7 +214,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
         <section class="panel">
           <h2>Tampal Mesej Ibu Bapa (WhatsApp)</h2>
           <label>Tampal mesej pendaftaran di sini
-            <textarea id="pasteBox"></textarea>
+            <textarea id="pasteBox" placeholder="cth:&#10;Student Registration Details&#10;Name: Aina Batrisya&#10;Age: 6 years old&#10;Package: Full day"></textarea>
           </label>
           <div class="row" style="margin-top:10px">
             <button class="btn" type="button" id="parseBtn">Isi borang dari mesej</button>
@@ -223,7 +226,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
           <h2>Maklumat Pelajar</h2>
           <div class="fields">
             <label class="full">Nama pelajar
-              <input id="f-name" type="text" autocomplete="off">
+              <input id="f-name" type="text" placeholder="cth: Aina Batrisya Binti Rozman" autocomplete="off">
             </label>
             <label>Umur (tahun)
               <select id="f-age"></select>
@@ -251,7 +254,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
               </div>
             </div>
             <label class="full">No. telefon penjaga <small>(pilihan)</small>
-              <input id="f-phone" type="tel">
+              <input id="f-phone" type="tel" placeholder="cth: 012-3456789">
             </label>
           </div>
         </section>
@@ -260,7 +263,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
           <h2>Yuran 2027</h2>
           <div class="fields">
             <label>Yuran tahunan <small>(kosongkan = kira automatik)</small>
-              <input id="f-annualOv" type="number" min="0" inputmode="numeric">
+              <input id="f-annualOv" type="number" min="0" inputmode="numeric" placeholder="auto">
             </label>
             <div style="display:grid;align-content:end">
               <label class="check"><input id="f-rebate" type="checkbox"><span>Rebate RM50 (Full day sahaja)</span></label>
@@ -273,7 +276,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
           <h2>Bayaran Diterima &amp; Baki</h2>
           <div class="fields">
             <label>Booking fee (RM)
-              <input id="f-booking" type="number" min="0" inputmode="numeric">
+              <input id="f-booking" type="number" min="0" inputmode="numeric" placeholder="cth: 500">
             </label>
             <label>Tarikh terima
               <input id="f-bookingDate" type="date">
@@ -383,7 +386,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
         <p id="dataNote" style="margin-top:0"></p>
         <div class="row"><button class="btn" id="exportBtn" type="button">Salin sandaran</button></div>
         <label style="margin-top:14px">Tampal sandaran di sini untuk import
-          <textarea id="importBox"></textarea>
+          <textarea id="importBox" placeholder='cth: [{"name":"Aina Batrisya"}]'></textarea>
         </label>
         <div class="row" style="margin-top:10px"><button class="btn alt" id="importBtn" type="button">Import (tambah pelajar)</button></div>
       </section>
@@ -394,7 +397,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
   <form class="panel loginbox" id="loginForm" autocomplete="off">
     <img src="logo.jpg" alt="Keedsflix Campus Kangar Jaya">
     <h2 style="margin:0">Log masuk cikgu</h2>
-    <label>Nama cikgu<input id="l-who" type="text" placeholder="" required></label>
+    <label>Nama cikgu<input id="l-who" type="text" placeholder="cth: Cikgu Aisyah" required></label>
     <label>PIN<input id="l-pin" type="password" inputmode="numeric" autocomplete="off" required></label>
     <button class="btn" type="submit" id="l-btn">Masuk</button>
     <p class="hint" id="l-err" style="color:var(--yellow-soft);margin:0"></p>
@@ -569,7 +572,7 @@ const md=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
 
 /* ---------- form <-> state ---------- */
 const ageSel=$('#f-age');
-ageSel.insertAdjacentHTML('beforeend','<option value=""></option>');
+ageSel.insertAdjacentHTML('beforeend','<option value="">cth: 4 tahun</option>');
 [1,2,3,4,5,6].forEach(a=>ageSel.insertAdjacentHTML('beforeend',`<option value="${a}">${a} tahun</option>`));
 const map={name:'#f-name',age:'#f-age',phone:'#f-phone',annualOv:'#f-annualOv',booking:'#f-booking',bookingDate:'#f-bookingDate'};
 for(const k in map){$(map[k]).addEventListener('input',e=>{cur[k]=k==='age'?(e.target.value===''?'':+e.target.value):e.target.value;if(k==='age'&&cur.age!=='')cur.prog=cur.age>=4?'pre':'play';refresh()})}
@@ -596,7 +599,7 @@ function drawPays(){
       <label>Tarikh akhir bayar<input type="date" value="${p.due||''}" data-f="due"></label>
       <label>Status<select data-f="paid"><option value="0"${p.paid?'':' selected'}>Belum bayar${late?' (lewat)':''}</option><option value="1"${p.paid?' selected':''}>Dah bayar</option></select></label>
       <label>Tarikh terima<input type="date" value="${p.date||''}" data-f="date"${p.paid?'':' disabled'}></label>
-      <label class="note">Catatan<input type="text" value="${esc(p.note||'').replace(/"/g,'&quot;')}" data-f="note"></label>
+      <label class="note">Catatan<input type="text" value="${esc(p.note||'').replace(/"/g,'&quot;')}" data-f="note" placeholder="cth: Ansuran 1/3"></label>
       <button class="btn danger sm" type="button" aria-label="Buang baris">Buang</button>`;
     d.querySelectorAll('input,select').forEach(inp=>inp.addEventListener(inp.tagName==='SELECT'?'change':'input',e=>{
       const f=inp.dataset.f;
@@ -630,6 +633,7 @@ function refresh(){
   $$('#seg-pkg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur.pkg));
   $$('#seg-prog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur.prog));
   const rb=$('#f-rebate');rb.disabled=cur.pkg!=='full';rb.checked=cur.pkg==='full'&&!!cur.rebate;
+  ageSel.classList.toggle('ph',cur.age==='');
   const c=calc(cur);
   $('#feeHint').textContent=cur.pkg==='full'
     ?`Full day: rebate RM${cfg.rebate.amount} (${rm(cfg.monthly.full)} jadi ${rm(cfg.monthly.full-cfg.rebate.amount)}) untuk ${cfg.rebate.months}, kemudian ${rm(cfg.monthly.full)} untuk ${cfg.rebate.after}.`
