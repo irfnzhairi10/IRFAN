@@ -269,7 +269,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
     <div class="toolbar">
       <input id="q" type="search" placeholder="Cari nama pelajar…" style="background:var(--white)">
       <select id="fProg"><option value="">Semua program</option><option value="play">Playschool (1-3 thn)</option><option value="pre">Preschool (4-6 thn)</option></select>
-      <button class="btn" id="dlBtn" type="button" hidden>Muat turun Excel</button>
+      <button class="btn" id="dlBtn" type="button">Salin untuk Excel</button>
       <select id="fStat"><option value="">Semua status</option><option value="none">Belum bayar</option><option value="part">Bayaran separa</option><option value="ok">Lunas</option><option value="late">Ansuran lewat</option></select>
     </div>
     <div class="tablebox"><table>
@@ -660,7 +660,7 @@ function drawList(){
   const lab={ok:'Lunas',part:'Separa',none:'Belum bayar'};
   tb.innerHTML=list.map(({s,c})=>`<tr>
     <td><b>${esc(s.name)}</b>${s.example?'<span class="ex">Contoh</span>':''}<br><span class="hint">${isPre(s)?'Preschool':'Playschool'} · ${s.type==='existing'?'Sedia ada':'Baru'}${s.phone?' · '+esc(s.phone):''}</span></td>
-    <td>${dl?`<button class="btn alt sm" style="background:#eef2ff" data-a="dl" data-id="${s.id}" type="button">Excel</button>`:'<span class="hint">-</span>'}</td>
+    <td><button class="btn alt sm" style="background:#eef2ff" data-a="dl" data-id="${s.id}" type="button">${dl?'Excel':'Salin'}</button></td>
     <td>${s.age} thn</td><td>${PKG[s.pkg]}</td>
     <td class="r">${rm(c.annual)}</td><td class="r">${rm(c.m1)}</td><td class="r">${rm(c.paid)}</td>
     <td class="r"><b>${rm(c.out)}</b></td>
@@ -677,7 +677,7 @@ $('#rows').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const s=students.find(x=>x.id===b.dataset.id);if(!s)return;
   if(b.dataset.a==='copy')copy(message(s));
-  if(b.dataset.a==='dl'&&dl)exportXlsx([{s,c:calc(s)}],(s.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30))||'pelajar');
+  if(b.dataset.a==='dl')exportXlsx([{s,c:calc(s)}],(s.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30))||'pelajar');
   if(b.dataset.a==='remind')copy(reminder(s),'Peringatan baki disalin');
   if(b.dataset.a==='edit'){cur=clone(s);fillForm();show('reg');window.scrollTo({top:0,behavior:'smooth'})}
   if(b.dataset.a==='del'){
@@ -691,15 +691,19 @@ function filtered(){
   const q=$('#q').value.trim().toLowerCase(),fp=$('#fProg').value,fs=$('#fStat').value;
   return students.map(s=>({s,c:calc(s)})).filter(({s,c})=>(!q||s.name.toLowerCase().includes(q))&&(!fp||(fp==='pre')===isPre(s))&&(!fs||(fs==='late'?c.late.length>0:status(c)===fs)));
 }
-try{claude.use('downloads').then(m=>{dl=m;$('#dlBtn').hidden=!m;drawList()},()=>{})}catch(e){}
+try{claude.use('downloads').then(m=>{dl=m;$('#dlBtn').textContent=m?'Muat turun Excel':'Salin untuk Excel';drawList()},()=>{})}catch(e){}
 async function exportXlsx(list,label){
-  if(typeof XLSX==='undefined'){toast('Pustaka Excel tidak dapat dimuat. Semak sambungan internet.');return}
   const lab={ok:'LUNAS',part:'SEPARA',none:'BELUM BAYAR'};
   if(!list.length){toast('Tiada data untuk dimuat turun');return}
   const head=['Nama','Umur','Program','Jenis Pelajar','Pakej','No Telefon','Yuran Tahunan (RM)','Yuran Bulan Pertama (RM)','Yuran Bulanan Biasa (RM)','Jumlah Perlu Dibayar (RM)','Jumlah Dibayar (RM)','Baki (RM)','Status','Tarikh Booking','Ansuran Seterusnya (RM)','Tarikh Ansuran Seterusnya','Bilangan Ansuran Lewat'];
   const rows=list.map(({s,c})=>[s.name,+s.age,isPre(s)?'Preschool':'Playschool',s.type==='existing'?'Sedia ada':'Baru 2027',PKG[s.pkg],s.phone||'',c.annual,c.m1,c.regular,c.total,c.paid,c.out,lab[status(c)]+(c.late.length?' (LEWAT)':''),s.bookingDate||'',c.next?n(c.next.amt):'',c.next?(c.next.due||''):'',c.late.length]);
   const tot=['JUMLAH','','','','','',0,0,0,0,0,0,'','','','',''];
   [6,7,8,9,10,11].forEach(i=>{tot[i]=rows.reduce((t,r)=>t+n(r[i]),0)});
+  if(!dl){
+    await copy([head,...rows,tot].map(r=>r.map(v=>String(v).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n'),'Data disalin. Tampal dalam Excel atau Google Sheets');
+    return;
+  }
+  if(typeof XLSX==='undefined'){toast('Pustaka Excel tidak dapat dimuat. Semak sambungan internet.');return}
   const ws=XLSX.utils.aoa_to_sheet([head,...rows,tot]);
   ws['!cols']=[{wch:32},{wch:6},{wch:11},{wch:13},{wch:12},{wch:14},...Array(6).fill({wch:16}),{wch:16},{wch:14},{wch:16},{wch:18},{wch:14}];
   ws['!freeze']={xSplit:1,ySplit:1};
