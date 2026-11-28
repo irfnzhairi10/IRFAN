@@ -269,7 +269,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
     <div class="toolbar">
       <input id="q" type="search" placeholder="Cari nama pelajar…" style="background:var(--white)">
       <select id="fProg"><option value="">Semua program</option><option value="play">Playschool (1-3 thn)</option><option value="pre">Preschool (4-6 thn)</option></select>
-      <button class="btn" id="dlBtn" type="button" hidden>Muat turun data (CSV)</button>
+      <button class="btn" id="dlBtn" type="button" hidden>Muat turun Excel</button>
       <select id="fStat"><option value="">Semua status</option><option value="none">Belum bayar</option><option value="part">Bayaran separa</option><option value="ok">Lunas</option><option value="late">Ansuran lewat</option></select>
     </div>
     <div class="tablebox"><table>
@@ -339,6 +339,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
 </div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
 const LS_S='kf-students-v1', LS_C='kf-config-v3';
@@ -690,15 +691,32 @@ function filtered(){
 let dl=null;
 try{claude.use('downloads').then(m=>{dl=m;$('#dlBtn').hidden=!m},()=>{})}catch(e){}
 $('#dlBtn').onclick=async()=>{
+  if(typeof XLSX==='undefined'){toast('Pustaka Excel tidak dapat dimuat. Semak sambungan internet.');return}
   const lab={ok:'LUNAS',part:'SEPARA',none:'BELUM BAYAR'};
-  const head=['Nama','Umur','Program','Jenis Pelajar','Pakej','No Telefon','Yuran Tahunan','Yuran Bulan Pertama','Yuran Bulanan Biasa','Jumlah Perlu Dibayar','Jumlah Dibayar','Baki','Status','Tarikh Booking','Ansuran Seterusnya (RM)','Tarikh Ansuran Seterusnya','Bilangan Ansuran Lewat'];
-  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows=filtered().map(({s,c})=>[s.name,s.age,isPre(s)?'Preschool':'Playschool',s.type==='existing'?'Sedia ada':'Baru 2027',PKG[s.pkg],s.phone,c.annual,c.m1,c.regular,c.total,c.paid,c.out,lab[status(c)],s.bookingDate,c.next?n(c.next.amt):'',c.next?c.next.due:'',c.late.length]);
-  if(!rows.length){toast('Tiada data untuk dimuat turun');return}
-  const csv='\uFEFF'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n');
+  const list=filtered();
+  if(!list.length){toast('Tiada data untuk dimuat turun');return}
+  const head=['Nama','Umur','Program','Jenis Pelajar','Pakej','No Telefon','Yuran Tahunan (RM)','Yuran Bulan Pertama (RM)','Yuran Bulanan Biasa (RM)','Jumlah Perlu Dibayar (RM)','Jumlah Dibayar (RM)','Baki (RM)','Status','Tarikh Booking','Ansuran Seterusnya (RM)','Tarikh Ansuran Seterusnya','Bilangan Ansuran Lewat'];
+  const rows=list.map(({s,c})=>[s.name,+s.age,isPre(s)?'Preschool':'Playschool',s.type==='existing'?'Sedia ada':'Baru 2027',PKG[s.pkg],s.phone||'',c.annual,c.m1,c.regular,c.total,c.paid,c.out,lab[status(c)]+(c.late.length?' (LEWAT)':''),s.bookingDate||'',c.next?n(c.next.amt):'',c.next?(c.next.due||''):'',c.late.length]);
+  const tot=['JUMLAH','','','','','',0,0,0,0,0,0,'','','','',''];
+  [6,7,8,9,10,11].forEach(i=>{tot[i]=rows.reduce((t,r)=>t+n(r[i]),0)});
+  const ws=XLSX.utils.aoa_to_sheet([head,...rows,tot]);
+  ws['!cols']=[{wch:32},{wch:6},{wch:11},{wch:13},{wch:12},{wch:14},...Array(6).fill({wch:16}),{wch:16},{wch:14},{wch:16},{wch:18},{wch:14}];
+  ws['!freeze']={xSplit:1,ySplit:1};
+  const ins=[['Nama','Ansuran / Bayaran','Jumlah (RM)','Tarikh Akhir Bayar','Status','Tarikh Terima','Catatan']];
+  list.forEach(({s})=>{(s.pays||[]).filter(p=>n(p.amt)>0).forEach((p,i)=>{
+    const late=!p.paid&&p.due&&p.due<todayISO();
+    ins.push([s.name,p.paid?'Bayaran diterima':'Ansuran',n(p.amt),p.due||'',p.paid?'DAH BAYAR':(late?'LEWAT':'BELUM BAYAR'),p.date||'',p.note||'']);
+  })});
+  const ws2=XLSX.utils.aoa_to_sheet(ins);
+  ws2['!cols']=[{wch:32},{wch:18},{wch:14},{wch:18},{wch:14},{wch:14},{wch:26}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Pelajar');
+  XLSX.utils.book_append_sheet(wb,ws2,'Ansuran');
   const d=new Date();const stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  try{await dl.save({filename:`yuran-pelajar-${stamp}.csv`,data:csv});toast('Fail disimpan')}
-  catch(e){toast(e&&e.code==='declined'?'Muat turun dibatalkan':'Muat turun tidak berjaya')}
+  try{
+    const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+    await dl.save({filename:`yuran-pelajar-${stamp}.xlsx`,data:buf});toast('Fail Excel disimpan');
+  }catch(e){toast(e&&e.code==='declined'?'Muat turun dibatalkan':'Muat turun tidak berjaya')}
 };
 
 /* ---------- settings ---------- */
