@@ -253,6 +253,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
           <div class="wa"><pre id="msg"></pre></div>
           <div class="row" style="margin-top:14px">
             <button class="btn" type="button" id="copyMsg">Salin mesej</button>
+            <button class="btn alt" type="button" id="copyRemind" style="background:#dfe7ff">Salin peringatan baki</button>
             <button class="btn alt" type="button" id="save" style="background:var(--blue);color:var(--white)">Simpan pelajar</button>
             <button class="btn alt" type="button" id="reset" style="background:#eef2ff">Borang baru</button>
           </div>
@@ -450,6 +451,23 @@ ${due}
 
 ${mdue}`;
 }
+function reminder(s){
+  const c=calc(s);
+  const head=`🧸 *Payment Reminder* 🧸\n\nDear Parent/Guardian of *${s.name||'-'}*,\n`;
+  if(c.out<=0)return `${head}\nThank you! All fees for the 2027 session have been fully settled. 🌹\n\n*Keedsflix Campus Kangar Jaya*`;
+  let t=`${head}\nThis is a friendly reminder on the outstanding fees at Keedsflix Campus Kangar Jaya.\n\n*Package* : ${PKG[s.pkg]}\n*Total Amount* : ${rm(c.total)}\n*Amount Paid* : ${rm(c.paid)}\n\n*Outstanding Balance* : *${rm(c.out)}*\n( ${rm(c.outAnnual)} + ${rm(c.outMonthly)} )\n`;
+  if(c.sched.length){
+    const today=todayISO();
+    t+=`\n📅 *Installment Plan* 📅\n`+c.sched.map((p,i)=>`*Installment ${i+1}* : ${rm(n(p.amt))}${p.due?` ( due by ${long(p.due)} )`:''}${p.due&&p.due<today?' - *OVERDUE*':''}`).join('\n')+'\n';
+    if(c.late.length){
+      const lt=c.late.reduce((x,p)=>x+n(p.amt),0);
+      t+=`\n⚠️ *Overdue Amount* : *${rm(lt)}*\nKindly settle the overdue amount as soon as possible.\n`;
+    }else t+=`\nKindly make each payment *on or before the due date*.\n`;
+  }else{
+    t+='\n'+(c.outAnnual>0?`*Annual Fee* : kindly make the payment *before ${long(cfg.annualDue)}*\n`:'')+(c.outMonthly>0?`*Monthly Fee* : due *between ${long(cfg.monthStart)}- ${long(cfg.monthEnd)}*\n`:'');
+  }
+  return t+`\nThank you for your cooperation. 🌹\n*Keedsflix Campus Kangar Jaya*`;
+}
 const esc=t=>t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
 const md=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
 
@@ -551,6 +569,7 @@ async function copy(text,ok='Mesej disalin'){
   }
 }
 $('#copyMsg').onclick=()=>copy(message(cur));
+$('#copyRemind').onclick=()=>copy(reminder(cur),'Peringatan baki disalin');
 $('#save').onclick=()=>{
   if(!cur.name.trim()){toast('Sila isi nama pelajar');$('#f-name').focus();return}
   const s=clone(cur);s.example=false;
@@ -646,6 +665,7 @@ function drawList(){
     <td>${nextTxt(c)}</td>
     <td><div class="row" style="flex-wrap:nowrap;gap:6px">
       <button class="btn sm" data-a="copy" data-id="${s.id}" type="button">Mesej</button>
+      <button class="btn sm" style="background:var(--blue);color:var(--white)" data-a="remind" data-id="${s.id}" type="button">Peringatan baki</button>
       <button class="btn alt sm" style="background:#eef2ff" data-a="edit" data-id="${s.id}" type="button">Edit</button>
       <button class="btn danger sm" data-a="del" data-id="${s.id}" type="button">Padam</button></div></td></tr>`).join('');
 }
@@ -654,6 +674,7 @@ $('#rows').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const s=students.find(x=>x.id===b.dataset.id);if(!s)return;
   if(b.dataset.a==='copy')copy(message(s));
+  if(b.dataset.a==='remind')copy(reminder(s),'Peringatan baki disalin');
   if(b.dataset.a==='edit'){cur=clone(s);fillForm();show('reg');window.scrollTo({top:0,behavior:'smooth'})}
   if(b.dataset.a==='del'){
     if(armed!==s.id){armed=s.id;b.textContent='Pasti?';setTimeout(()=>{armed=null;if(b.isConnected)b.textContent='Padam'},3000);return}
