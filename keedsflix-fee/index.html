@@ -133,8 +133,42 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
   header img{width:48px;height:48px}
 }
 @media (prefers-reduced-motion:no-preference){.btn,.seg button,nav button{transition:transform .12s,background .15s}.btn:hover{transform:translateY(-1px)}}
+
+.splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;text-align:center;cursor:pointer;
+  background:var(--navy) url(bg.jpg) center/cover no-repeat;transition:opacity .6s ease,visibility .6s}
+.splash::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(8,18,58,.15),rgba(8,18,58,.7))}
+.splash.out{opacity:0;visibility:hidden}
+.splash-in{position:relative;display:grid;gap:14px;justify-items:center;max-width:420px}
+.splash img{width:min(220px,55vw);border-radius:28px;border:5px solid var(--white);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.splash h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.1;margin:6px 0 0;color:var(--white)}
+.splash p{margin:0;color:var(--yellow-soft);font-weight:700;letter-spacing:.04em}
+.splash .bar{width:min(220px,60vw);height:6px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:8px}
+.splash .bar i{display:block;height:100%;width:100%;background:var(--yellow);transform-origin:left;transform:scaleX(0);animation:splashbar 2.2s ease-out forwards}
+.splash small{color:#c7d3ff;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem}
+@keyframes splashbar{to{transform:scaleX(1)}}
+@keyframes splashfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:no-preference){.splash img{animation:splashfloat 3s ease-in-out infinite}}
+@media (prefers-reduced-motion:reduce){.splash .bar i{animation:none;transform:scaleX(1)}}
 </style>
 
+<div class="splash" id="splash" role="button" tabindex="0" aria-label="Mula sistem">
+  <div class="splash-in">
+    <img src="logo.jpg" alt="Keedsflix Campus Kangar Jaya">
+    <h1>Sistem Yuran Pelajar</h1>
+    <p>Playschool · Preschool · Sesi 2027</p>
+    <div class="bar"><i></i></div>
+    <small>Tekan untuk mula</small>
+  </div>
+</div>
+<script>
+(function(){
+  var el=document.getElementById('splash'),done=false;
+  function go(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){el.hidden=true},700)}
+  el.addEventListener('click',go);
+  el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')go()});
+  setTimeout(go,2400);
+})();
+</script>
 <div class="wrap">
   <header>
     <div class="brand">
