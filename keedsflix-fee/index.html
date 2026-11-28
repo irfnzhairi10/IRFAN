@@ -192,7 +192,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
         <section class="panel">
           <h2>Tampal Mesej Ibu Bapa (WhatsApp)</h2>
           <label>Tampal mesej pendaftaran di sini
-            <textarea id="pasteBox" placeholder="Student Registration Details&#10;Name: …&#10;Age: …&#10;Package: …"></textarea>
+            <textarea id="pasteBox"></textarea>
           </label>
           <div class="row" style="margin-top:10px">
             <button class="btn" type="button" id="parseBtn">Isi borang dari mesej</button>
@@ -204,7 +204,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
           <h2>Maklumat Pelajar</h2>
           <div class="fields">
             <label class="full">Nama pelajar
-              <input id="f-name" type="text" placeholder="cth: Aina Batrisya Binti Rozman" autocomplete="off">
+              <input id="f-name" type="text" autocomplete="off">
             </label>
             <label>Umur (tahun)
               <select id="f-age"></select>
@@ -232,7 +232,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
               </div>
             </div>
             <label class="full">No. telefon penjaga <small>(pilihan)</small>
-              <input id="f-phone" type="tel" placeholder="cth: 012-3456789">
+              <input id="f-phone" type="tel">
             </label>
           </div>
         </section>
@@ -241,7 +241,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
           <h2>Yuran 2027</h2>
           <div class="fields">
             <label>Yuran tahunan <small>(kosongkan = kira automatik)</small>
-              <input id="f-annualOv" type="number" min="0" inputmode="numeric" placeholder="auto">
+              <input id="f-annualOv" type="number" min="0" inputmode="numeric">
             </label>
             <div style="display:grid;align-content:end">
               <label class="check"><input id="f-rebate" type="checkbox"><span>Rebate RM50 (Full day sahaja)</span></label>
@@ -254,7 +254,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
           <h2>Bayaran Diterima &amp; Baki</h2>
           <div class="fields">
             <label>Booking fee (RM)
-              <input id="f-booking" type="number" min="0" inputmode="numeric" placeholder="500">
+              <input id="f-booking" type="number" min="0" inputmode="numeric">
             </label>
             <label>Tarikh terima
               <input id="f-bookingDate" type="date">
@@ -364,7 +364,7 @@ textarea{min-height:90px;font-size:.8rem;resize:vertical}
         <p style="margin-top:0">Data pelajar disimpan dalam pelayar peranti ini sahaja. Salin sandaran dan tampal di peranti lain untuk pindahkan data.</p>
         <div class="row"><button class="btn" id="exportBtn" type="button">Salin sandaran</button></div>
         <label style="margin-top:14px">Tampal sandaran di sini untuk import
-          <textarea id="importBox" placeholder='[{"name":"…"}]'></textarea>
+          <textarea id="importBox"></textarea>
         </label>
         <div class="row" style="margin-top:10px"><button class="btn alt" id="importBtn" type="button">Import</button></div>
       </section>
@@ -395,15 +395,11 @@ const store={
 function merge(base,over){for(const k in base){if(over&&over[k]!==undefined){if(typeof base[k]==='object')merge(base[k],over[k]);else base[k]=over[k]}}return base}
 let cfg=merge(clone(DEF),store.get(LS_C,{}));
 
-const blank=()=>({id:null,name:'',age:6,prog:'pre',type:'new',pkg:'full',rebate:true,phone:'',annualOv:'',booking:'',bookingDate:'',pays:[],example:false});
+const blank=()=>({id:null,name:'',age:'',prog:'pre',type:'new',pkg:'full',rebate:true,phone:'',annualOv:'',booking:'',bookingDate:'',pays:[],example:false});
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const EXAMPLES=[
-  {id:'ex1',name:'Aina Batrisya Binti Rozman',age:6,prog:'pre',type:'existing',pkg:'full',rebate:true,phone:'',annualOv:'',booking:500,bookingDate:'2026-11-23',pays:[{amt:700,due:'2026-12-25',paid:false,date:'',note:'Ansuran 1/3'},{amt:700,due:'2027-01-25',paid:false,date:'',note:'Ansuran 2/3'},{amt:648,due:'2027-02-25',paid:false,date:'',note:'Ansuran 3/3'}],example:true},
-  {id:'ex2',name:'Muhammad Hakimi Bin Azman',age:2,prog:'play',type:'new',pkg:'half',rebate:false,phone:'',annualOv:'',booking:300,bookingDate:'2026-11-20',pays:[{amt:1200,due:'',paid:true,date:'2026-11-27',note:'Yuran tahunan'}],example:true}
-];
 let students=store.get(LS_S,null);
-if(!Array.isArray(students)){students=EXAMPLES;store.set(LS_S,students)}
-if(students.length&&students.every(s=>s.example))students=clone(EXAMPLES);
+if(!Array.isArray(students))students=[];
+students=students.filter(s=>!s.example);
 students.forEach(s=>{if(!s.prog)s.prog=+s.age>=4?'pre':'play';if(s.rebate===undefined)s.rebate=s.pkg==='full';s.pays=(s.pays||[]).map(p=>p.paid===undefined?{amt:p.amt,due:'',paid:true,date:p.date||'',note:p.note||''}:p)});
 let cur=blank();
 let dl=null;
@@ -464,7 +460,7 @@ function message(s){
   return `🧸 *Student Registration Details* 🧸
 
 *Name*:  ${s.name||'-'}
-*Age* :  ${s.age} years old
+*Age* :  ${s.age||'-'} years old
 *Package* : ${PKG[s.pkg]} 
 
 ✨*Payment Details* ✨
@@ -509,10 +505,11 @@ const md=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
 
 /* ---------- form <-> state ---------- */
 const ageSel=$('#f-age');
+ageSel.insertAdjacentHTML('beforeend','<option value=""></option>');
 [1,2,3,4,5,6].forEach(a=>ageSel.insertAdjacentHTML('beforeend',`<option value="${a}">${a} tahun</option>`));
 const map={name:'#f-name',age:'#f-age',phone:'#f-phone',annualOv:'#f-annualOv',booking:'#f-booking',bookingDate:'#f-bookingDate'};
-for(const k in map){$(map[k]).addEventListener('input',e=>{cur[k]=k==='age'?+e.target.value:e.target.value;if(k==='age')cur.prog=cur.age>=4?'pre':'play';refresh()})}
-$$('#seg-prog button').forEach(b=>b.onclick=()=>{cur.prog=b.dataset.v;if(cur.prog==='pre'&&cur.age<4)cur.age=4;if(cur.prog==='play'&&cur.age>3)cur.age=3;ageSel.value=cur.age;refresh()});
+for(const k in map){$(map[k]).addEventListener('input',e=>{cur[k]=k==='age'?(e.target.value===''?'':+e.target.value):e.target.value;if(k==='age'&&cur.age!=='')cur.prog=cur.age>=4?'pre':'play';refresh()})}
+$$('#seg-prog button').forEach(b=>b.onclick=()=>{cur.prog=b.dataset.v;if(cur.age!==''){if(cur.prog==='pre'&&cur.age<4)cur.age=4;if(cur.prog==='play'&&cur.age>3)cur.age=3}ageSel.value=cur.age;refresh()});
 $('#f-rebate').addEventListener('change',e=>{cur.rebate=e.target.checked;refresh()});
 $$('#seg-type button').forEach(b=>b.onclick=()=>{cur.type=b.dataset.v;refresh()});
 $$('#seg-pkg button').forEach(b=>b.onclick=()=>{cur.pkg=b.dataset.v;cur.rebate=cur.pkg==='full';refresh()});
@@ -535,7 +532,7 @@ function drawPays(){
       <label>Tarikh akhir bayar<input type="date" value="${p.due||''}" data-f="due"></label>
       <label>Status<select data-f="paid"><option value="0"${p.paid?'':' selected'}>Belum bayar${late?' (lewat)':''}</option><option value="1"${p.paid?' selected':''}>Dah bayar</option></select></label>
       <label>Tarikh terima<input type="date" value="${p.date||''}" data-f="date"${p.paid?'':' disabled'}></label>
-      <label class="note">Catatan<input type="text" value="${esc(p.note||'').replace(/"/g,'&quot;')}" data-f="note" placeholder="cth: Ansuran 1/3"></label>
+      <label class="note">Catatan<input type="text" value="${esc(p.note||'').replace(/"/g,'&quot;')}" data-f="note"></label>
       <button class="btn danger sm" type="button" aria-label="Buang baris">Buang</button>`;
     d.querySelectorAll('input,select').forEach(inp=>inp.addEventListener(inp.tagName==='SELECT'?'change':'input',e=>{
       const f=inp.dataset.f;
@@ -608,6 +605,7 @@ $('#copyMsg').onclick=()=>copy(message(cur));
 $('#copyRemind').onclick=()=>copy(reminder(cur),'Peringatan baki disalin');
 $('#save').onclick=()=>{
   if(!cur.name.trim()){toast('Sila isi nama pelajar');$('#f-name').focus();return}
+  if(cur.age===''||cur.age==null){toast('Sila pilih umur');$('#f-age').focus();return}
   const s=clone(cur);s.example=false;
   if(s.id){const i=students.findIndex(x=>x.id===s.id);if(i>=0)students[i]=s;else students.push(s)}
   else{s.id='s'+Date.now();students.push(s)}
@@ -784,7 +782,6 @@ function show(t){
 }
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 
-if(students[0])cur=clone(students[0]);
 drawCfg();fillForm();drawList();
 })();
 </script>
