@@ -1,0 +1,534 @@
+<title>Keedsflix Fee Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: sticky logo header over a fixed space backdrop; two-column workbench (form | WhatsApp preview) with list and settings tabs.
+   Colour split: blue ~60% (backdrop, panels), yellow ~20% (actions, highlights), white ~20% (cards, inputs). Single committed look. */
+:root{
+  --blue:#1f45c4; --blue-deep:#0f2a8a; --navy:#08123a;
+  --yellow:#ffb81f; --yellow-soft:#ffe39a;
+  --white:#ffffff; --ink:#0f1d52; --mute:#5d6a9c; --line:#d9e0f5;
+  --ok:#14804a; --warn:#b26a00; --bad:#c62c3b;
+  --font-display:'Baloo 2','Trebuchet MS',system-ui,sans-serif;
+  --font-body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:var(--font-body);font-size:15px;line-height:1.5;color:var(--white);
+  background:var(--navy) url(bg.jpg) center top/cover fixed no-repeat;
+  min-height:100vh;
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 48px;
+}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(8,18,58,.55),rgba(15,42,138,.55));z-index:-1}
+.wrap{max-width:1120px;margin:0 auto}
+header{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px 0;
+}
+header .brand{display:flex;align-items:center;gap:12px;min-width:0}
+header img{width:58px;height:58px;border-radius:14px;border:3px solid var(--white);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+header h1{font-family:var(--font-display);font-size:1.45rem;line-height:1.1;margin:0;font-weight:800}
+header p{margin:0;color:var(--yellow-soft);font-size:.85rem;font-weight:600}
+nav{margin-left:auto;display:flex;gap:6px;background:rgba(8,18,58,.7);padding:5px;border-radius:999px;backdrop-filter:blur(6px)}
+nav button{
+  font:700 .9rem var(--font-body);color:var(--white);background:transparent;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;
+}
+nav button[aria-selected="true"]{background:var(--yellow);color:var(--ink)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+h2{font-family:var(--font-display);font-size:1.25rem;margin:0 0 12px;font-weight:700}
+.panel{background:rgba(31,69,196,.92);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.card{background:var(--white);color:var(--ink);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.stack{display:grid;gap:18px;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields .full{grid-column:1/-1}
+label{display:grid;gap:4px;font-weight:700;font-size:.8rem;letter-spacing:.03em;text-transform:uppercase;color:var(--yellow-soft)}
+label small{text-transform:none;letter-spacing:0;font-weight:600;color:#c7d3ff}
+input,select,textarea{
+  font:600 1rem var(--font-body);color:var(--ink);background:var(--white);border:2px solid transparent;border-radius:12px;padding:10px 12px;width:100%;min-width:0;
+}
+input::placeholder{color:#9aa5cf;font-weight:400}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{
+  flex:1 1 90px;font:700 .95rem var(--font-body);padding:10px 8px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:transparent;color:var(--white);cursor:pointer;
+}
+.seg button[aria-pressed="true"]{background:var(--white);color:var(--blue-deep);border-color:var(--white)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:800;font-size:.78rem;background:var(--yellow);color:var(--ink)}
+.badge.ghost{background:rgba(255,255,255,.18);color:var(--white)}
+.btn{
+  font:800 .95rem var(--font-body);border:0;border-radius:12px;padding:11px 18px;cursor:pointer;background:var(--yellow);color:var(--ink);
+}
+.btn.alt{background:var(--white);color:var(--blue-deep)}
+.btn.line{background:transparent;color:var(--white);border:2px solid rgba(255,255,255,.5)}
+.btn.sm{padding:6px 12px;font-size:.82rem;border-radius:10px}
+.btn.danger{background:var(--bad);color:var(--white)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pay-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.2fr) auto;gap:8px;align-items:end}
+
+/* calc summary */
+.sum{display:grid;gap:8px}
+.sum .line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.sum .line:last-child{border:0}
+.sum .num{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.sum .big{font-family:var(--font-display);font-size:1.6rem;color:var(--blue-deep)}
+.sum .out{background:var(--yellow-soft);border-radius:12px;padding:10px 12px;border:0}
+.hint{font-size:.82rem;color:var(--mute);margin:0}
+
+/* whatsapp preview */
+.wa{background:#e8f0ff;border-radius:16px;padding:14px;color:var(--ink)}
+.wa pre{margin:0;white-space:pre-wrap;word-break:break-word;font:600 .92rem/1.55 var(--font-body);background:var(--white);border-radius:4px 14px 14px 14px;padding:14px;box-shadow:0 2px 6px rgba(15,42,138,.12)}
+
+/* list */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--white);color:var(--ink);border-radius:16px;padding:14px 16px}
+.tile span{display:block;font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.tile b{font-family:var(--font-display);font-size:1.55rem;font-variant-numeric:tabular-nums}
+.tile.hot{background:var(--yellow)}
+.tile.hot span{color:var(--ink)}
+.tablebox{overflow-x:auto;background:var(--white);color:var(--ink);border-radius:18px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th{background:var(--blue-deep);color:var(--white);text-align:left;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;padding:11px 12px;white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
+td.r,th.r{text-align:right}
+tr:last-child td{border:0}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:800;white-space:nowrap}
+.pill.ok{background:#d6f3e3;color:var(--ok)}
+.pill.part{background:#ffe9bf;color:var(--warn)}
+.pill.none{background:#ffd9dd;color:var(--bad)}
+.ex{font-size:.7rem;background:var(--yellow);color:var(--ink);padding:1px 7px;border-radius:999px;margin-left:6px;font-weight:800}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input,.toolbar select{width:auto;flex:1 1 200px}
+.empty{padding:32px;text-align:center;color:var(--mute)}
+
+/* settings */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.panel h3{font-family:var(--font-display);margin:18px 0 8px;font-size:1.05rem;color:var(--yellow-soft)}
+textarea{min-height:90px;font-size:.8rem;resize:vertical}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--white);padding:11px 20px;border-radius:999px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:50}
+@media (max-width:860px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  nav{margin-left:0;width:100%;justify-content:space-between}
+  nav button{flex:1;padding:8px 6px}
+}
+@media (max-width:480px){
+  .fields{grid-template-columns:minmax(0,1fr)}
+  .pay-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pay-row .note{grid-column:1/-1}
+  header img{width:48px;height:48px}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.seg button,nav button{transition:transform .12s,background .15s}.btn:hover{transform:translateY(-1px)}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="logo.jpg" alt="Keedsflix Campus Kangar Jaya">
+      <div>
+        <h1>Sistem Yuran Pelajar</h1>
+        <p>Keedsflix Campus Kangar Jaya · Sesi 2027</p>
+      </div>
+    </div>
+    <nav role="tablist" aria-label="Menu">
+      <button role="tab" id="tab-reg" aria-selected="true" data-tab="reg">Pendaftaran</button>
+      <button role="tab" id="tab-list" aria-selected="false" data-tab="list">Senarai Pelajar</button>
+      <button role="tab" id="tab-set" aria-selected="false" data-tab="set">Tetapan</button>
+    </nav>
+  </header>
+
+  <!-- PENDAFTARAN -->
+  <main id="view-reg">
+    <div class="grid2">
+      <div class="stack">
+        <section class="panel">
+          <h2>Maklumat Pelajar</h2>
+          <div class="fields">
+            <label class="full">Nama pelajar
+              <input id="f-name" type="text" placeholder="cth: Aina Batrisya Binti Rozman" autocomplete="off">
+            </label>
+            <label>Umur (tahun)
+              <select id="f-age"></select>
+            </label>
+            <label>Program
+              <span id="f-prog" style="padding:10px 0"></span>
+            </label>
+            <div class="full">
+              <label style="margin-bottom:4px">Jenis pelajar</label>
+              <div class="seg" id="seg-type">
+                <button type="button" data-v="existing">Pelajar sedia ada</button>
+                <button type="button" data-v="new">Pelajar baru 2027</button>
+              </div>
+            </div>
+            <div class="full">
+              <label style="margin-bottom:4px">Pakej</label>
+              <div class="seg" id="seg-pkg">
+                <button type="button" data-v="full">Full day</button>
+                <button type="button" data-v="quarter">Quarter day</button>
+                <button type="button" data-v="half">Half day</button>
+              </div>
+            </div>
+            <label class="full">No. telefon penjaga <small>(pilihan)</small>
+              <input id="f-phone" type="tel" placeholder="cth: 012-3456789">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Yuran Bulanan &amp; Tahunan</h2>
+          <div class="fields">
+            <label>Yuran tahunan <small>(kosongkan = ikut kadar)</small>
+              <input id="f-annualOv" type="number" min="0" inputmode="numeric" placeholder="auto">
+            </label>
+            <label>Tempoh yuran biasa
+              <input id="f-regPeriod" type="text" placeholder="Jan - Dec 2027">
+            </label>
+            <label>Yuran promosi bulanan <small>(pilihan)</small>
+              <input id="f-promo" type="number" min="0" inputmode="numeric" placeholder="cth: 549">
+            </label>
+            <label>Tempoh promosi
+              <input id="f-promoPeriod" type="text" placeholder="Jan - March 2027">
+            </label>
+          </div>
+          <p class="hint" style="color:#c7d3ff;margin-top:10px">Jika ada promosi, tempoh yuran biasa ialah bulan selepas promosi (cth: April - Dec 2027).</p>
+        </section>
+
+        <section class="panel">
+          <h2>Bayaran Diterima</h2>
+          <div class="fields">
+            <label>Booking fee (RM)
+              <input id="f-booking" type="number" min="0" inputmode="numeric" placeholder="500">
+            </label>
+            <label>Tarikh terima
+              <input id="f-bookingDate" type="date">
+            </label>
+          </div>
+          <h3 style="margin-top:16px">Bayaran lain</h3>
+          <div id="pays" class="stack" style="gap:10px"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn alt sm" type="button" id="addPay">+ Tambah bayaran</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack" style="position:sticky;top:calc(88px + env(safe-area-inset-top,0px))">
+        <section class="card">
+          <h2 style="color:var(--blue-deep)">Pengiraan</h2>
+          <div class="sum" id="sum"></div>
+        </section>
+        <section class="card">
+          <h2 style="color:var(--blue-deep)">Mesej WhatsApp</h2>
+          <div class="wa"><pre id="msg"></pre></div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn" type="button" id="copyMsg">Salin mesej</button>
+            <button class="btn alt" type="button" id="save" style="background:var(--blue);color:var(--white)">Simpan pelajar</button>
+            <button class="btn alt" type="button" id="reset" style="background:#eef2ff">Borang baru</button>
+          </div>
+          <p class="hint" id="editNote" style="margin-top:10px"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- SENARAI -->
+  <main id="view-list" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Cari nama pelajar…" style="background:var(--white)">
+      <select id="fProg"><option value="">Semua program</option><option value="play">Playschool (1-3 thn)</option><option value="pre">Preschool (4-6 thn)</option></select>
+      <select id="fStat"><option value="">Semua status</option><option value="none">Belum bayar</option><option value="part">Bayaran separa</option><option value="ok">Lunas</option></select>
+    </div>
+    <div class="tablebox"><table>
+      <thead><tr><th>Pelajar</th><th>Umur</th><th>Pakej</th><th class="r">Yuran tahunan</th><th class="r">Bulanan</th><th class="r">Dibayar</th><th class="r">Baki</th><th>Status</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </main>
+
+  <!-- TETAPAN -->
+  <main id="view-set" hidden>
+    <div class="stack">
+      <section class="panel">
+        <h2>Kadar Yuran 2027</h2>
+        <h3 style="margin-top:0">Preschool (4-6 tahun) · yuran tahunan</h3>
+        <div class="sgrid">
+          <label>Pelajar sedia ada<input type="number" data-k="annual.pre.existing"></label>
+          <label>Pelajar baru<input type="number" data-k="annual.pre.new"></label>
+        </div>
+        <h3>Playschool · yuran tahunan</h3>
+        <div class="sgrid">
+          <label>Sedia ada 1-2 thn<input type="number" data-k="annual.play.ex12"></label>
+          <label>Sedia ada 3 thn<input type="number" data-k="annual.play.ex3"></label>
+          <label>Baru 1-2 thn<input type="number" data-k="annual.play.new12"></label>
+          <label>Baru 3 thn<input type="number" data-k="annual.play.new3"></label>
+        </div>
+        <h3>Yuran bulanan</h3>
+        <div class="sgrid">
+          <label>Full day<input type="number" data-k="monthly.full"></label>
+          <label>Quarter day<input type="number" data-k="monthly.quarter"></label>
+          <label>Half day<input type="number" data-k="monthly.half"></label>
+        </div>
+        <h3>Tarikh peringatan (dalam mesej)</h3>
+        <div class="sgrid">
+          <label>Yuran tahunan sebelum<input type="date" data-k="annualDue"></label>
+          <label>Yuran bulanan mula<input type="date" data-k="monthStart"></label>
+          <label>Yuran bulanan akhir<input type="date" data-k="monthEnd"></label>
+        </div>
+        <div class="row" style="margin-top:16px"><button class="btn line sm" id="resetCfg" type="button">Pulihkan kadar asal</button></div>
+      </section>
+
+      <section class="panel">
+        <h2>Simpanan Data</h2>
+        <p style="margin-top:0">Data pelajar disimpan dalam pelayar peranti ini sahaja. Salin sandaran dan tampal di peranti lain untuk pindahkan data.</p>
+        <div class="row"><button class="btn" id="exportBtn" type="button">Salin sandaran</button></div>
+        <label style="margin-top:14px">Tampal sandaran di sini untuk import
+          <textarea id="importBox" placeholder='[{"name":"…"}]'></textarea>
+        </label>
+        <div class="row" style="margin-top:10px"><button class="btn alt" id="importBtn" type="button">Import</button></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+const LS_S='kf-students-v1', LS_C='kf-config-v1';
+const DEF={
+  annual:{pre:{existing:1999,new:2299},play:{ex12:1300,ex3:1500,new12:1500,new3:1700}},
+  monthly:{full:599,quarter:569,half:499},
+  annualDue:'2026-12-01',monthStart:'2026-12-25',monthEnd:'2027-01-05'
+};
+const PKG={full:'Full day',quarter:'Quarter day',half:'Half day'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+function merge(base,over){for(const k in base){if(over&&over[k]!==undefined){if(typeof base[k]==='object')merge(base[k],over[k]);else base[k]=over[k]}}return base}
+let cfg=merge(clone(DEF),store.get(LS_C,{}));
+
+const blank=()=>({id:null,name:'',age:6,type:'new',pkg:'full',phone:'',annualOv:'',regPeriod:'',promo:'',promoPeriod:'',booking:'',bookingDate:'',pays:[],example:false});
+const EXAMPLES=[
+  {id:'ex1',name:'Aina Batrisya Binti Rozman',age:6,type:'existing',pkg:'full',phone:'',annualOv:'',regPeriod:'April - Dec 2027',promo:549,promoPeriod:'Jan - March 2027',booking:500,bookingDate:'2026-11-23',pays:[],example:true},
+  {id:'ex2',name:'Muhammad Hakimi Bin Azman',age:2,type:'new',pkg:'half',phone:'',annualOv:'',regPeriod:'',promo:'',promoPeriod:'',booking:300,bookingDate:'2026-11-20',pays:[{amt:1200,date:'2026-11-27',note:'Yuran tahunan'}],example:true}
+];
+let students=store.get(LS_S,null);
+if(!Array.isArray(students)){students=EXAMPLES;store.set(LS_S,students)}
+let cur=blank();
+
+/* ---------- calc ---------- */
+const n=v=>(v===''||v==null||isNaN(+v))?0:+v;
+const rm=v=>'RM '+Math.round(v).toLocaleString('en-US');
+function isPre(s){return +s.age>=4}
+function annualRate(s){
+  const a=+s.age;
+  if(a>=4)return cfg.annual.pre[s.type];
+  return cfg.annual.play[(s.type==='existing'?'ex':'new')+(a>=3?'3':'12')];
+}
+function calc(s){
+  const annual=(s.annualOv!==''&&s.annualOv!=null)?n(s.annualOv):annualRate(s);
+  const regular=cfg.monthly[s.pkg];
+  const hasPromo=n(s.promo)>0;
+  const m1=hasPromo?n(s.promo):regular;
+  const total=annual+m1;
+  const extra=(s.pays||[]).reduce((t,p)=>t+n(p.amt),0);
+  const paid=n(s.booking)+extra;
+  const out=Math.max(0,total-paid);
+  const outAnnual=Math.max(0,annual-paid);
+  const outMonthly=Math.max(0,m1-Math.max(0,paid-annual));
+  return{annual,regular,hasPromo,m1,total,paid,out,outAnnual,outMonthly,over:Math.max(0,paid-total)};
+}
+const status=c=>c.out<=0?'ok':(c.paid>0?'part':'none');
+
+/* ---------- dates ---------- */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function parts(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?{y:+m[1],m:+m[2]-1,d:+m[3]}:null}
+function short(iso){const p=parts(iso);return p?`${p.d} ${MON[p.m]} ${p.y}`:''}
+function ord(d){const s=['th','st','nd','rd'],v=d%100;return d+(s[(v-20)%10]||s[v]||s[0])}
+function long(iso){const p=parts(iso);return p?`${ord(p.d)} ${MONL[p.m]} ${p.y}`:''}
+
+/* ---------- message ---------- */
+function message(s){
+  const c=calc(s);
+  const regP=s.regPeriod||(c.hasPromo?'April - Dec 2027':'Jan - Dec 2027');
+  let monthly='';
+  if(c.hasPromo){monthly=`${rm(c.m1)} ( ${s.promoPeriod||'Jan - March 2027'} )\n${rm(c.regular)} ( ${regP} ) `}
+  else monthly=`${rm(c.regular)} ( ${regP} ) `;
+  let paidLines='';
+  if(n(s.booking)>0){paidLines+=`*Booking Fee* : ${rm(n(s.booking))}\n`+(s.bookingDate?` ( payment received on ${short(s.bookingDate)} ) \n`:'')}
+  (s.pays||[]).filter(p=>n(p.amt)>0).forEach((p,i)=>{
+    paidLines+=`\n*Payment ${i+2}* : ${rm(n(p.amt))}\n`+((p.date||p.note)?` ( ${[p.note,p.date?'received on '+short(p.date):''].filter(Boolean).join(' - ')} ) \n`:'');
+  });
+  const breakdown=`( ${rm(c.outAnnual)} + ${rm(c.outMonthly)} )`;
+  const due=`*Annual Fee* : kindly make the annual payment *before ${long(cfg.annualDue)}*`;
+  const mdue=`*Monthly Fee* : Payment is due *between ${long(cfg.monthStart)}- ${long(cfg.monthEnd)}*`;
+  return `🧸 *Student Registration Details* 🧸
+
+*Name*:  ${s.name||'-'}
+*Age* :  ${s.age} years old
+*Package* : ${PKG[s.pkg]}
+
+✨*Payment Details* ✨
+
+*Annual Fee* : ${rm(c.annual)}
+*Monthly Fee* :
+${monthly}
+
+${paidLines||'*Booking Fee* : RM 0\n'}
+🌹 *Payment Summary* 🌹
+*Total Amount* : ${rm(c.total)}
+ ( ${rm(c.annual)} + ${rm(c.m1)} )
+*Amount Paid* : ${rm(c.paid)}
+
+*Outstanding Balance* :*${rm(c.out)}*
+${breakdown}
+
+🐻*PAYMENT REMINDER*🐻
+${due}
+
+${mdue}`;
+}
+const esc=t=>t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const md=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
+
+/* ---------- form <-> state ---------- */
+const ageSel=$('#f-age');
+[1,2,3,4,5,6].forEach(a=>ageSel.insertAdjacentHTML('beforeend',`<option value="${a}">${a} tahun</option>`));
+const map={name:'#f-name',age:'#f-age',phone:'#f-phone',annualOv:'#f-annualOv',regPeriod:'#f-regPeriod',promo:'#f-promo',promoPeriod:'#f-promoPeriod',booking:'#f-booking',bookingDate:'#f-bookingDate'};
+for(const k in map){$(map[k]).addEventListener('input',e=>{cur[k]=k==='age'?+e.target.value:e.target.value;refresh(false)})}
+$$('#seg-type button').forEach(b=>b.onclick=()=>{cur.type=b.dataset.v;refresh(true)});
+$$('#seg-pkg button').forEach(b=>b.onclick=()=>{cur.pkg=b.dataset.v;refresh(true)});
+$('#addPay').onclick=()=>{cur.pays.push({amt:'',date:'',note:''});drawPays();refresh(false)};
+
+function drawPays(){
+  const box=$('#pays');box.innerHTML='';
+  if(!cur.pays.length){box.innerHTML='<p class="hint" style="color:#c7d3ff;margin:0">Tiada bayaran lain. Tekan “Tambah bayaran” jika ada bayaran ansuran.</p>';return}
+  cur.pays.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='pay-row';
+    d.innerHTML=`<label>Jumlah (RM)<input type="number" min="0" inputmode="numeric" value="${p.amt}" data-f="amt"></label>
+      <label>Tarikh<input type="date" value="${p.date}" data-f="date"></label>
+      <label class="note">Catatan<input type="text" value="${esc(p.note||'').replace(/"/g,'&quot;')}" data-f="note" placeholder="cth: Yuran tahunan"></label>
+      <button class="btn danger sm" type="button" aria-label="Buang bayaran">Buang</button>`;
+    d.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',e=>{p[inp.dataset.f]=e.target.value;refresh(false)}));
+    d.querySelector('button').onclick=()=>{cur.pays.splice(i,1);drawPays();refresh(false)};
+    box.appendChild(d);
+  });
+}
+function fillForm(){
+  for(const k in map){$(map[k]).value=cur[k]==null?'':cur[k]}
+  drawPays();refresh(true);
+}
+function refresh(){
+  $$('#seg-type button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur.type));
+  $$('#seg-pkg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur.pkg));
+  $('#f-prog').innerHTML=isPre(cur)?'<span class="badge">Preschool</span>':'<span class="badge">Playschool</span>';
+  $('#f-regPeriod').placeholder=n(cur.promo)>0?'April - Dec 2027':'Jan - Dec 2027';
+  const c=calc(cur);
+  const line=(a,b,cls='')=>`<div class="line ${cls}"><span>${a}</span><span class="num">${b}</span></div>`;
+  $('#sum').innerHTML=
+    line('Yuran tahunan'+((cur.annualOv!=='')?' (tukar manual)':''),rm(c.annual))+
+    line(`Bulan pertama (${PKG[cur.pkg]}${c.hasPromo?', promosi':''})`,rm(c.m1))+
+    (c.hasPromo?line('Yuran biasa selepas promosi',rm(c.regular)):'')+
+    line('<b>Jumlah perlu dibayar</b>',`<span class="big">${rm(c.total)}</span>`)+
+    line('Jumlah dibayar',rm(c.paid))+
+    line('<b>Baki tertunggak</b>',`<span class="big">${rm(c.out)}</span>`,'out')+
+    `<p class="hint">Baki = ${rm(c.outAnnual)} (tahunan) + ${rm(c.outMonthly)} (bulan pertama)${c.over?` · Lebihan bayaran ${rm(c.over)}`:''}</p>`;
+  $('#msg').innerHTML=md(message(cur));
+  $('#editNote').textContent=cur.id?(cur.example?'Ini data contoh. Simpan untuk menyimpan perubahan atau padam dari senarai.':'Sedang edit pelajar tersimpan. Tekan “Simpan pelajar” untuk kemas kini.'):'Pelajar baru belum disimpan.';
+}
+
+/* ---------- actions ---------- */
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2200)}
+async function copy(text,ok='Mesej disalin'){
+  try{await navigator.clipboard.writeText(text);toast(ok)}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+    let done=false;try{done=document.execCommand('copy')}catch(_){}
+    ta.remove();toast(done?ok:'Salin tidak berjaya. Pilih teks dan salin manual.');
+  }
+}
+$('#copyMsg').onclick=()=>copy(message(cur));
+$('#save').onclick=()=>{
+  if(!cur.name.trim()){toast('Sila isi nama pelajar');$('#f-name').focus();return}
+  const s=clone(cur);s.example=false;
+  if(s.id){const i=students.findIndex(x=>x.id===s.id);if(i>=0)students[i]=s;else students.push(s)}
+  else{s.id='s'+Date.now();students.push(s)}
+  cur=clone(s);store.set(LS_S,students);refresh();drawList();toast('Pelajar disimpan');
+};
+$('#reset').onclick=()=>{cur=blank();fillForm()};
+
+/* ---------- list ---------- */
+function drawList(){
+  const q=$('#q').value.trim().toLowerCase(),fp=$('#fProg').value,fs=$('#fStat').value;
+  const all=students.map(s=>({s,c:calc(s)}));
+  const sum=(arr,f)=>arr.reduce((t,x)=>t+f(x),0);
+  $('#tiles').innerHTML=
+    `<div class="tile"><span>Jumlah pelajar</span><b>${all.length}</b></div>
+     <div class="tile"><span>Playschool / Preschool</span><b>${all.filter(x=>!isPre(x.s)).length} / ${all.filter(x=>isPre(x.s)).length}</b></div>
+     <div class="tile"><span>Jumlah yuran</span><b>${rm(sum(all,x=>x.c.total))}</b></div>
+     <div class="tile"><span>Telah dibayar</span><b>${rm(sum(all,x=>x.c.paid))}</b></div>
+     <div class="tile hot"><span>Baki tertunggak</span><b>${rm(sum(all,x=>x.c.out))}</b></div>`;
+  const list=all.filter(({s,c})=>(!q||s.name.toLowerCase().includes(q))&&(!fp||(fp==='pre')===isPre(s))&&(!fs||status(c)===fs));
+  const tb=$('#rows');
+  if(!list.length){tb.innerHTML='<tr><td colspan="9"><div class="empty">Tiada pelajar sepadan. Daftar pelajar di tab Pendaftaran.</div></td></tr>';return}
+  const lab={ok:'Lunas',part:'Separa',none:'Belum bayar'};
+  tb.innerHTML=list.map(({s,c})=>`<tr>
+    <td><b>${esc(s.name)}</b>${s.example?'<span class="ex">Contoh</span>':''}<br><span class="hint">${isPre(s)?'Preschool':'Playschool'} · ${s.type==='existing'?'Sedia ada':'Baru'}${s.phone?' · '+esc(s.phone):''}</span></td>
+    <td>${s.age} thn</td><td>${PKG[s.pkg]}</td>
+    <td class="r">${rm(c.annual)}</td><td class="r">${rm(c.m1)}</td><td class="r">${rm(c.paid)}</td>
+    <td class="r"><b>${rm(c.out)}</b></td>
+    <td><span class="pill ${status(c)}">${lab[status(c)]}</span></td>
+    <td><div class="row" style="flex-wrap:nowrap;gap:6px">
+      <button class="btn sm" data-a="copy" data-id="${s.id}" type="button">Mesej</button>
+      <button class="btn alt sm" style="background:#eef2ff" data-a="edit" data-id="${s.id}" type="button">Edit</button>
+      <button class="btn danger sm" data-a="del" data-id="${s.id}" type="button">Padam</button></div></td></tr>`).join('');
+}
+let armed=null;
+$('#rows').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const s=students.find(x=>x.id===b.dataset.id);if(!s)return;
+  if(b.dataset.a==='copy')copy(message(s));
+  if(b.dataset.a==='edit'){cur=clone(s);fillForm();show('reg');window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.dataset.a==='del'){
+    if(armed!==s.id){armed=s.id;b.textContent='Pasti?';setTimeout(()=>{armed=null;if(b.isConnected)b.textContent='Padam'},3000);return}
+    students=students.filter(x=>x.id!==s.id);store.set(LS_S,students);armed=null;drawList();toast('Pelajar dipadam');
+    if(cur.id===s.id){cur=blank();fillForm()}
+  }
+});
+['#q','#fProg','#fStat'].forEach(s=>$(s).addEventListener('input',drawList));
+
+/* ---------- settings ---------- */
+function getK(o,k){return k.split('.').reduce((a,p)=>a[p],o)}
+function setK(o,k,v){const p=k.split('.');const l=p.pop();p.reduce((a,x)=>a[x],o)[l]=v}
+function drawCfg(){$$('[data-k]').forEach(i=>i.value=getK(cfg,i.dataset.k))}
+$$('[data-k]').forEach(i=>i.addEventListener('input',()=>{
+  setK(cfg,i.dataset.k,i.type==='number'?n(i.value):i.value);store.set(LS_C,cfg);refresh();drawList();
+}));
+$('#resetCfg').onclick=()=>{cfg=clone(DEF);store.set(LS_C,cfg);drawCfg();refresh();drawList();toast('Kadar asal dipulihkan')};
+$('#exportBtn').onclick=()=>copy(JSON.stringify(students),'Sandaran disalin');
+$('#importBtn').onclick=()=>{
+  try{
+    const a=JSON.parse($('#importBox').value);
+    if(!Array.isArray(a))throw 0;
+    a.forEach(s=>{if(!s.id)s.id='s'+Math.random().toString(36).slice(2);s.pays=s.pays||[]});
+    students=a;store.set(LS_S,students);drawList();toast(`${a.length} pelajar diimport`);$('#importBox').value='';
+  }catch(e){toast('Format sandaran tidak sah')}
+};
+
+/* ---------- tabs ---------- */
+function show(t){
+  ['reg','list','set'].forEach(k=>{$('#view-'+k).hidden=k!==t;$('#tab-'+k).setAttribute('aria-selected',k===t)});
+  if(t==='list')drawList();
+}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+
+if(students[0])cur=clone(students[0]);
+drawCfg();fillForm();drawList();
+})();
+</script>
