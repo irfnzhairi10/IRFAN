@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="ms"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sistem Yuran Keedsflix Kangar Jaya</title>
+<link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: sticky logo header over a fixed space backdrop; two-column workbench (form | WhatsApp preview) with list and settings tabs.
+   Colour split: blue ~60% (backdrop, panels), yellow ~20% (actions, highlights), white ~20% (cards, inputs). Single committed look. */
+:root{
+  --blue:#1f45c4; --blue-deep:#0f2a8a; --navy:#08123a;
+  --yellow:#ffb81f; --yellow-soft:#ffe39a;
+  --white:#ffffff; --ink:#0f1d52; --mute:#5d6a9c; --line:#d9e0f5;
+  --ok:#14804a; --warn:#b26a00; --bad:#c62c3b;
+  --font-display:'Baloo 2','Trebuchet MS',system-ui,sans-serif;
+  --font-body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+body,input,select,textarea,button,pre,th,td,.toast{text-transform:uppercase}
+::placeholder{text-transform:uppercase}
+input[type=checkbox]{width:auto}
+.check{display:flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:.02em;font-size:.85rem;color:var(--white);cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--yellow)}
+.check input:disabled+span{opacity:.5}
+body{
+  margin:0;font-family:var(--font-body);font-size:15px;line-height:1.5;color:var(--white);
+  background:var(--navy) url(bg.jpg) center top/cover fixed no-repeat;
+  min-height:100vh;
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 48px;
+}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(8,18,58,.55),rgba(15,42,138,.55));z-index:-1}
+.wrap{max-width:1120px;margin:0 auto}
+header{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px 0;
+}
+header .brand{display:flex;align-items:center;gap:12px;min-width:0}
+header img{width:58px;height:58px;border-radius:14px;border:3px solid var(--white);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+header h1{font-family:var(--font-display);font-size:1.45rem;line-height:1.1;margin:0;font-weight:800}
+header p{margin:0;color:var(--yellow-soft);font-size:.85rem;font-weight:600}
+nav{margin-left:auto;display:flex;gap:6px;background:rgba(8,18,58,.7);padding:5px;border-radius:999px;backdrop-filter:blur(6px)}
+nav button{
+  font:700 .9rem var(--font-body);color:var(--white);background:transparent;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;
+}
+nav button[aria-selected="true"]{background:var(--yellow);color:var(--ink)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+h2{font-family:var(--font-display);font-size:1.25rem;margin:0 0 12px;font-weight:700}
+.panel{background:rgba(31,69,196,.92);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.card{background:var(--white);color:var(--ink);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.stack{display:grid;gap:18px;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields .full{grid-column:1/-1}
+label{display:grid;gap:4px;font-weight:700;font-size:.8rem;letter-spacing:.03em;text-transform:uppercase;color:var(--yellow-soft)}
+label small{text-transform:none;letter-spacing:0;font-weight:600;color:#c7d3ff}
+input,select,textarea{
+  font:600 1rem var(--font-body);color:var(--ink);background:var(--white);border:2px solid transparent;border-radius:12px;padding:10px 12px;width:100%;min-width:0;
+}
+input::placeholder{color:#9aa5cf;font-weight:400}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{
+  flex:1 1 90px;font:700 .95rem var(--font-body);padding:10px 8px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:transparent;color:var(--white);cursor:pointer;
+}
+.seg button[aria-pressed="true"]{background:var(--white);color:var(--blue-deep);border-color:var(--white)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:800;font-size:.78rem;background:var(--yellow);color:var(--ink)}
+.badge.ghost{background:rgba(255,255,255,.18);color:var(--white)}
+.btn{
+  font:800 .95rem var(--font-body);border:0;border-radius:12px;padding:11px 18px;cursor:pointer;background:var(--yellow);color:var(--ink);
+}
+.btn.alt{background:var(--white);color:var(--blue-deep)}
+.btn.line{background:transparent;color:var(--white);border:2px solid rgba(255,255,255,.5)}
+.btn.sm{padding:6px 12px;font-size:.82rem;border-radius:10px}
+.btn.danger{background:var(--bad);color:var(--white)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pay-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;background:rgba(8,18,58,.38);padding:12px;border-radius:14px}
+.pay-row.paid{background:rgba(20,128,74,.35)}
+.pay-row.late{background:rgba(198,44,59,.45)}
+.planbox{background:rgba(8,18,58,.38);border-radius:14px;padding:12px;margin-top:6px}
+.late-txt{color:var(--bad);font-weight:800}
+
+/* calc summary */
+.sum{display:grid;gap:8px}
+.sum .line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.sum .line:last-child{border:0}
+.sum .num{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.sum .big{font-family:var(--font-display);font-size:1.6rem;color:var(--blue-deep)}
+.sum .out{background:var(--yellow-soft);border-radius:12px;padding:10px 12px;border:0}
+.hint{font-size:.82rem;color:var(--mute);margin:0}
+
+/* whatsapp preview */
+.wa{background:#e8f0ff;border-radius:16px;padding:14px;color:var(--ink)}
+.wa pre{margin:0;white-space:pre-wrap;word-break:break-word;font:600 .92rem/1.55 var(--font-body);background:var(--white);border-radius:4px 14px 14px 14px;padding:14px;box-shadow:0 2px 6px rgba(15,42,138,.12)}
+
+/* list */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--white);color:var(--ink);border-radius:16px;padding:14px 16px}
+.tile span{display:block;font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.tile b{font-family:var(--font-display);font-size:1.55rem;font-variant-numeric:tabular-nums}
+.tile.hot{background:var(--yellow)}
+.tile.hot span{color:var(--ink)}
+.tablebox{overflow-x:auto;background:var(--white);color:var(--ink);border-radius:18px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th{background:var(--blue-deep);color:var(--white);text-align:left;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;padding:11px 12px;white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
+td.r,th.r{text-align:right}
+tr:last-child td{border:0}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:800;white-space:nowrap}
+.pill.ok{background:#d6f3e3;color:var(--ok)}
+.pill.part{background:#ffe9bf;color:var(--warn)}
+.pill.none{background:#ffd9dd;color:var(--bad)}
+.ex{font-size:.7rem;background:var(--yellow);color:var(--ink);padding:1px 7px;border-radius:999px;margin-left:6px;font-weight:800}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input,.toolbar select{width:auto;flex:1 1 200px}
+.empty{padding:32px;text-align:center;color:var(--mute)}
+
+/* settings */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.panel h3{font-family:var(--font-display);margin:18px 0 8px;font-size:1.05rem;color:var(--yellow-soft)}
+textarea{min-height:90px;font-size:.8rem;resize:vertical}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--white);padding:11px 20px;border-radius:999px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:50}
+@media (max-width:860px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  nav{margin-left:0;width:100%;justify-content:space-between}
+  nav button{flex:1;padding:8px 6px}
+}
+@media (max-width:480px){
+  .fields{grid-template-columns:minmax(0,1fr)}
+  .pay-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pay-row .note{grid-column:1/-1}
+  header img{width:48px;height:48px}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.seg button,nav button{transition:transform .12s,background .15s}.btn:hover{transform:translateY(-1px)}}
+
+.login{position:fixed;inset:0;background:rgba(8,18,58,.9);display:grid;place-items:center;z-index:60;padding:16px}
+.loginbox{width:min(420px,100%);display:grid;gap:14px;text-align:center}
+.loginbox img{width:84px;height:84px;border-radius:18px;border:3px solid var(--white);margin:0 auto}
+.loginbox label{text-align:left}
+.syncbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:.8rem;font-weight:700;color:var(--yellow-soft)}
+.syncbar .grow{flex:1}
+.syncbar.local{color:var(--yellow)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="logo.jpg" alt="Keedsflix Campus Kangar Jaya">
+      <div>
+        <h1>Sistem Yuran Pelajar</h1>
+        <p>Keedsflix Campus Kangar Jaya · Sesi 2027</p>
+      </div>
+    </div>
+    <nav role="tablist" aria-label="Menu">
+      <button role="tab" id="tab-reg" aria-selected="true" data-tab="reg">Pendaftaran</button>
+      <button role="tab" id="tab-list" aria-selected="false" data-tab="list">Senarai Pelajar</button>
+      <button role="tab" id="tab-set" aria-selected="false" data-tab="set">Tetapan</button>
+    </nav>
+  </header>
+  <div class="syncbar" id="syncbar"><span id="syncTxt"></span><span class="grow"></span>
+    <button class="btn line sm" id="refreshBtn" type="button" hidden>Muat semula</button>
+    <button class="btn line sm" id="logoutBtn" type="button" hidden>Keluar</button></div>
+
+  <!-- PENDAFTARAN -->
+  <main id="view-reg">
+    <div class="grid2">
+      <div class="stack">
+        <section class="panel">
+          <h2>Tampal Mesej Ibu Bapa (WhatsApp)</h2>
+          <label>Tampal mesej pendaftaran di sini
+            <textarea id="pasteBox" placeholder="Student Registration Details&#10;Name: …&#10;Age: …&#10;Package: …"></textarea>
+          </label>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" type="button" id="parseBtn">Isi borang dari mesej</button>
+            <button class="btn line sm" type="button" id="clearPaste">Kosongkan</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Maklumat Pelajar</h2>
+          <div class="fields">
+            <label class="full">Nama pelajar
+              <input id="f-name" type="text" placeholder="cth: Aina Batrisya Binti Rozman" autocomplete="off">
+            </label>
+            <label>Umur (tahun)
+              <select id="f-age"></select>
+            </label>
+            <div>
+              <label style="margin-bottom:4px">Program</label>
+              <div class="seg" id="seg-prog">
+                <button type="button" data-v="pre">Preschool</button>
+                <button type="button" data-v="play">Playschool</button>
+              </div>
+            </div>
+            <div class="full">
+              <label style="margin-bottom:4px">Jenis pelajar</label>
+              <div class="seg" id="seg-type">
+                <button type="button" data-v="existing">Pelajar sedia ada</button>
+                <button type="button" data-v="new">Pelajar baru 2027</button>
+              </div>
+            </div>
+            <div class="full">
+              <label style="margin-bottom:4px">Pakej</label>
+              <div class="seg" id="seg-pkg">
+                <button type="button" data-v="full">Full day</button>
+                <button type="button" data-v="quarter">Quarter day</button>
+                <button type="button" data-v="half">Half day</button>
+              </div>
+            </div>
+            <label class="full">No. telefon penjaga <small>(pilihan)</small>
+              <input id="f-phone" type="tel" placeholder="cth: 012-3456789">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Yuran 2027</h2>
+          <div class="fields">
+            <label>Yuran tahunan <small>(kosongkan = kira automatik)</small>
+              <input id="f-annualOv" type="number" min="0" inputmode="numeric" placeholder="auto">
+            </label>
+            <div style="display:grid;align-content:end">
+              <label class="check"><input id="f-rebate" type="checkbox"><span>Rebate RM50 (Full day sahaja)</span></label>
+            </div>
+          </div>
+          <p class="hint" style="color:#c7d3ff;margin-top:10px" id="feeHint"></p>
+        </section>
+
+        <section class="panel">
+          <h2>Bayaran Diterima &amp; Baki</h2>
+          <div class="fields">
+            <label>Booking fee (RM)
+              <input id="f-booking" type="number" min="0" inputmode="numeric" placeholder="500">
+            </label>
+            <label>Tarikh terima
+              <input id="f-bookingDate" type="date">
+            </label>
+          </div>
+          <h3 style="margin-top:16px">Ansuran &amp; bayaran lain</h3>
+          <div id="pays" class="stack" style="gap:10px"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn alt sm" type="button" id="addPay">+ Tambah baris</button>
+          </div>
+          <div class="planbox">
+            <h3 style="margin:0 0 8px">Jana pelan ansuran</h3>
+            <div class="fields">
+              <label>Bilangan ansuran<input id="planN" type="number" min="1" max="24" value="3" inputmode="numeric"></label>
+              <label>Tarikh ansuran pertama<input id="planStart" type="date"></label>
+            </div>
+            <div class="row" style="margin-top:10px"><button class="btn" type="button" id="genPlan">Jana pelan</button></div>
+            <p class="hint" id="planInfo" style="color:#c7d3ff;margin-top:8px"></p>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack" style="position:sticky;top:calc(88px + env(safe-area-inset-top,0px))">
+        <section class="card">
+          <h2 style="color:var(--blue-deep)">Pengiraan</h2>
+          <div class="sum" id="sum"></div>
+        </section>
+        <section class="card">
+          <h2 style="color:var(--blue-deep)">Mesej WhatsApp</h2>
+          <div class="wa"><pre id="msg"></pre></div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn" type="button" id="copyMsg">Salin mesej</button>
+            <button class="btn alt" type="button" id="copyRemind" style="background:#dfe7ff">Salin peringatan baki</button>
+            <button class="btn alt" type="button" id="save" style="background:var(--blue);color:var(--white)">Simpan pelajar</button>
+            <button class="btn alt" type="button" id="reset" style="background:#eef2ff">Borang baru</button>
+          </div>
+          <p class="hint" id="editNote" style="margin-top:10px"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- SENARAI -->
+  <main id="view-list" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Cari nama pelajar…" style="background:var(--white)">
+      <select id="fProg"><option value="">Semua program</option><option value="play">Playschool (1-3 thn)</option><option value="pre">Preschool (4-6 thn)</option></select>
+      <button class="btn" id="dlBtn" type="button">Muat turun Excel</button>
+      <select id="fStat"><option value="">Semua status</option><option value="none">Belum bayar</option><option value="part">Bayaran separa</option><option value="ok">Lunas</option><option value="late">Ansuran lewat</option></select>
+    </div>
+    <div class="tablebox"><table>
+      <thead><tr><th>Pelajar</th><th>Muat turun</th><th>Umur</th><th>Pakej</th><th class="r">Yuran tahunan</th><th class="r">Bulanan</th><th class="r">Dibayar</th><th class="r">Baki</th><th>Status</th><th>Ansuran seterusnya</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </main>
+
+  <!-- TETAPAN -->
+  <main id="view-set" hidden>
+    <div class="stack">
+      <section class="panel">
+        <h2>Kadar Yuran 2027</h2>
+        <h3 style="margin-top:0">Preschool (4-6 tahun) · yuran tahunan</h3>
+        <div class="sgrid">
+          <label>Pelajar sedia ada<input type="number" data-k="annual.pre.existing"></label>
+          <label>Pelajar baru<input type="number" data-k="annual.pre.new"></label>
+        </div>
+        <h3>Playschool · yuran tahunan</h3>
+        <div class="sgrid">
+          <label>Sedia ada 1-2 thn<input type="number" data-k="annual.play.ex12"></label>
+          <label>Sedia ada 3 thn<input type="number" data-k="annual.play.ex3"></label>
+          <label>Baru 1-2 thn<input type="number" data-k="annual.play.new12"></label>
+          <label>Baru 3 thn<input type="number" data-k="annual.play.new3"></label>
+        </div>
+        <h3>Harga asal tahunan (untuk paparan jimat)</h3>
+        <div class="sgrid">
+          <label>Preschool<input type="number" data-k="normal"></label>
+          <label>Playschool sedia ada 1-2 thn<input type="number" data-k="normalPlay.ex12"></label>
+          <label>Playschool sedia ada 3 thn<input type="number" data-k="normalPlay.ex3"></label>
+          <label>Playschool baru 1-2 thn<input type="number" data-k="normalPlay.new12"></label>
+          <label>Playschool baru 3 thn<input type="number" data-k="normalPlay.new3"></label>
+        </div>
+        <h3>Yuran bulanan</h3>
+        <div class="sgrid">
+          <label>Full day<input type="number" data-k="monthly.full"></label>
+          <label>Quarter day<input type="number" data-k="monthly.quarter"></label>
+          <label>Half day<input type="number" data-k="monthly.half"></label>
+        </div>
+        <h3>Rebate Full day</h3>
+        <div class="sgrid">
+          <label>Jumlah rebate (RM)<input type="number" data-k="rebate.amount"></label>
+          <label>Tempoh rebate<input type="text" data-k="rebate.months"></label>
+          <label>Tempoh selepas rebate<input type="text" data-k="rebate.after"></label>
+          <label>Tempoh tanpa rebate<input type="text" data-k="rebate.full"></label>
+        </div>
+        <h3>Tarikh peringatan (dalam mesej)</h3>
+        <div class="sgrid">
+          <label>Yuran tahunan sebelum<input type="date" data-k="annualDue"></label>
+          <label>Yuran bulanan mula<input type="date" data-k="monthStart"></label>
+          <label>Yuran bulanan akhir<input type="date" data-k="monthEnd"></label>
+        </div>
+        <div class="row" style="margin-top:16px"><button class="btn line sm" id="resetCfg" type="button">Pulihkan kadar asal</button></div>
+      </section>
+
+      <section class="panel">
+        <h2>Simpanan Data</h2>
+        <p id="dataNote" style="margin-top:0"></p>
+        <div class="row"><button class="btn" id="exportBtn" type="button">Salin sandaran</button></div>
+        <label style="margin-top:14px">Tampal sandaran di sini untuk import
+          <textarea id="importBox" placeholder='[{"name":"…"}]'></textarea>
+        </label>
+        <div class="row" style="margin-top:10px"><button class="btn alt" id="importBtn" type="button">Import (tambah pelajar)</button></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="login" id="login" hidden>
+  <form class="panel loginbox" id="loginForm" autocomplete="off">
+    <img src="logo.jpg" alt="Keedsflix Campus Kangar Jaya">
+    <h2 style="margin:0">Log masuk cikgu</h2>
+    <label>Nama cikgu<input id="l-who" type="text" placeholder="cth: Cikgu Aisyah" required></label>
+    <label>PIN<input id="l-pin" type="password" inputmode="numeric" autocomplete="off" required></label>
+    <button class="btn" type="submit" id="l-btn">Masuk</button>
+    <p class="hint" id="l-err" style="color:var(--yellow-soft);margin:0"></p>
+  </form>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+const LS_S='kf-students-v1', LS_C='kf-config-v3';
+const DEF={
+  normal:2980,
+  normalPlay:{ex12:2900,ex3:3150,new12:3100,new3:3350},
+  annual:{pre:{existing:1999,new:2299},play:{ex12:1300,ex3:1500,new12:1500,new3:1700}},
+  monthly:{full:599,quarter:569,half:499},
+  rebate:{amount:50,months:'Jan - March 2027',after:'April - Dec 2027',full:'Jan - Dec 2027'},
+  annualDue:'2026-12-01',monthStart:'2026-12-25',monthEnd:'2027-01-05'
+};
+const PKG={full:'Full day',quarter:'Quarter day',half:'Half day'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+function merge(base,over){for(const k in base){if(over&&over[k]!==undefined){if(typeof base[k]==='object')merge(base[k],over[k]);else base[k]=over[k]}}return base}
+let cfg=merge(clone(DEF),store.get(LS_C,{}));
+
+const blank=()=>({id:null,name:'',age:6,prog:'pre',type:'new',pkg:'full',rebate:true,phone:'',annualOv:'',booking:'',bookingDate:'',pays:[],example:false});
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const norm=s=>{if(!s.prog)s.prog=+s.age>=4?'pre':'play';if(s.rebate===undefined)s.rebate=s.pkg==='full';s.pays=(s.pays||[]).map(p=>p.paid===undefined?{amt:p.amt,due:'',paid:true,date:p.date||'',note:p.note||''}:p);delete s.example;return s};
+const API=(window.KF&&window.KF.apiUrl)||'';
+const remote=!!API;
+let students=remote?[]:store.get(LS_S,[]).map(norm);
+let cur=blank();
+let PIN=store.get('kf-pin','')||'',WHO=store.get('kf-who','')||'',lastSync=null,syncErr=false;
+async function call(action,payload){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({pin:PIN,who:WHO,action},payload||{}))});
+  return r.json();
+}
+function rowFor(s,c){return{name:s.name,age:s.age,prog:isPre(s)?'Preschool':'Playschool',type:s.type==='existing'?'Sedia ada':'Baru 2027',pkg:PKG[s.pkg],phone:s.phone||'',annual:c.annual,m1:c.m1,total:c.total,paid:c.paid,out:c.out,status:c.out<=0?'LUNAS':(c.paid>0?'SEPARA':'BELUM BAYAR'),nextAmt:c.next?n(c.next.amt):'',nextDue:c.next?(c.next.due||''):'',late:c.late.length}}
+function updateSync(){
+  const el=$('#syncTxt'),bar=$('#syncbar');
+  if(!remote){bar.classList.add('local');el.textContent='Mod setempat: data hanya disimpan pada peranti ini. Sambungkan ke Google Sheet untuk kongsi dengan cikgu lain.';return}
+  $('#refreshBtn').hidden=!PIN;$('#logoutBtn').hidden=!PIN;
+  const t=lastSync?lastSync.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'}):'';
+  el.textContent=syncErr?'Tiada sambungan ke pelayan. Cuba lagi.':(lastSync?`Data kongsi disegerak ${t}${WHO?' · '+WHO:''}`:'Memuat data…');
+}
+function showLogin(msg){$('#login').hidden=false;$('#l-err').textContent=msg||'';$('#l-who').value=WHO;$('#l-pin').value='';setTimeout(()=>$((WHO?'#l-pin':'#l-who')).focus(),50)}
+function logout(msg){PIN='';store.set('kf-pin','');students=[];lastSync=null;drawList();updateSync();showLogin(msg||'')}
+async function load(quiet){
+  if(!remote||!PIN)return false;
+  try{
+    const j=await call('list');
+    if(!j.ok){
+      if(j.error==='PIN'||j.error==='LOCK'){logout(j.error==='LOCK'?'Terlalu banyak percubaan salah. Cuba lagi dalam 10 minit.':'PIN tidak betul.');return false}
+      if(!quiet)toast('Gagal memuat: '+j.error);
+      syncErr=true;updateSync();return false;
+    }
+    students=(j.students||[]).map(norm);
+    if(j.config){const nc=merge(clone(DEF),j.config);if(JSON.stringify(nc)!==JSON.stringify(cfg)){cfg=nc;if(!$('#view-set').contains(document.activeElement))drawCfg();refresh()}}
+    lastSync=new Date();syncErr=false;updateSync();drawList();return true;
+  }catch(e){syncErr=true;updateSync();if(!quiet)toast('Tiada sambungan ke pelayan');return false}
+}
+let cfgT;
+function saveCfg(){
+  store.set(LS_C,cfg);if(!remote)return;
+  clearTimeout(cfgT);
+  cfgT=setTimeout(async()=>{try{const j=await call('saveConfig',{config:cfg});if(!j.ok)toast('Gagal simpan tetapan')}catch(e){toast('Tiada sambungan. Tetapan belum disimpan.')}},800);
+}
+
+/* ---------- calc ---------- */
+const n=v=>(v===''||v==null||isNaN(+v))?0:+v;
+const rm=v=>'RM '+Math.round(v).toLocaleString('en-US');
+const isPre=s=>s.prog==='pre';
+const playKey=s=>(s.type==='existing'?'ex':'new')+(+s.age>=3?'3':'12');
+function annualRate(s){
+  if(s.prog==='pre')return cfg.annual.pre[s.type];
+  return cfg.annual.play[playKey(s)];
+}
+function normalRate(s){return s.prog==='pre'?cfg.normal:cfg.normalPlay[playKey(s)]}
+function calc(s){
+  const manual=(s.annualOv!==''&&s.annualOv!=null);
+  const annual=manual?n(s.annualOv):annualRate(s);
+  const regular=cfg.monthly[s.pkg];
+  const hasPromo=s.pkg==='full'&&!!s.rebate&&cfg.rebate.amount>0;
+  const m1=hasPromo?regular-cfg.rebate.amount:regular;
+  const total=annual+m1;
+  const rows=s.pays||[];
+  const paidRows=rows.filter(p=>p.paid);
+  const sched=rows.filter(p=>!p.paid&&n(p.amt)>0).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  const paid=n(s.booking)+paidRows.reduce((t,p)=>t+n(p.amt),0);
+  const out=Math.max(0,total-paid);
+  const outAnnual=Math.max(0,annual-paid);
+  const outMonthly=Math.max(0,m1-Math.max(0,paid-annual));
+  const save=manual?0:Math.max(0,normalRate(s)-annual);
+  const t=todayISO();
+  const late=sched.filter(p=>p.due&&p.due<t);
+  return{annual,regular,hasPromo,m1,total,paid,out,outAnnual,outMonthly,over:Math.max(0,paid-total),manual,save,
+    sched,schedTotal:sched.reduce((x,p)=>x+n(p.amt),0),late,next:sched[0]||null,paidRows};
+}
+const status=c=>c.out<=0?'ok':(c.paid>0?'part':'none');
+
+/* ---------- dates ---------- */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function parts(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?{y:+m[1],m:+m[2]-1,d:+m[3]}:null}
+function short(iso){const p=parts(iso);return p?`${p.d} ${MON[p.m]} ${p.y}`:''}
+function ord(d){const s=['th','st','nd','rd'],v=d%100;return d+(s[(v-20)%10]||s[v]||s[0])}
+function long(iso){const p=parts(iso);return p?`${ord(p.d)} ${MONL[p.m]} ${p.y}`:''}
+
+/* ---------- message ---------- */
+function message(s){
+  const c=calc(s);
+  const R=cfg.rebate;
+  const monthly=c.hasPromo?`${rm(c.m1)} ( ${R.months} )\n${rm(c.regular)} ( ${R.after} ) `:`${rm(c.regular)} ( ${R.full} ) `;
+  let paidLines='';
+  if(n(s.booking)>0){paidLines+=`*Booking Fee* : ${rm(n(s.booking))}\n`+(s.bookingDate?` ( payment received on ${short(s.bookingDate)} ) \n`:'')}
+  c.paidRows.filter(p=>n(p.amt)>0).forEach((p,i)=>{
+    paidLines+=`\n*Payment ${i+2}* : ${rm(n(p.amt))}\n`+((p.date||p.note)?` ( ${[p.note,p.date?'received on '+short(p.date):''].filter(Boolean).join(' - ')} ) \n`:'');
+  });
+  const plan=c.sched.length?`\n📅 *Installment Plan* 📅\n`+c.sched.map((p,i)=>`*Installment ${i+1}* : ${rm(n(p.amt))}${p.due?` ( due by ${long(p.due)} )`:''}`).join('\n')+'\n':'';
+  const due=c.sched.length?`*Installment* : kindly make each payment *on or before the due date*`:`*Annual Fee* : kindly make the annual payment *before ${long(cfg.annualDue)}*`;
+  const mdue=`*Monthly Fee* : Payment is due *between ${long(cfg.monthStart)}- ${long(cfg.monthEnd)}*`;
+  return `🧸 *Student Registration Details* 🧸
+
+*Name*:  ${s.name||'-'}
+*Age* :  ${s.age} years old
+*Package* : ${PKG[s.pkg]} 
+
+✨*Payment Details* ✨
+
+*Annual Fee* : ${rm(c.annual)}
+*Monthly Fee* : 
+${monthly}
+
+${paidLines||'*Booking Fee* : RM 0\n'}
+🌹 *Payment Summary* 🌹
+*Total Amount* : ${rm(c.total)}
+ ( ${rm(c.annual)} + ${rm(c.m1)} )
+*Amount Paid* : ${rm(c.paid)}
+
+*Outstanding Balance* :*${rm(c.out)}*
+( ${rm(c.outAnnual)} + ${rm(c.outMonthly)} ) 
+${plan}
+🐻*PAYMENT REMINDER*🐻
+${due}
+
+${mdue}`;
+}
+function reminder(s){
+  const c=calc(s);
+  const head=`🧸 *Payment Reminder* 🧸\n\nDear Parent/Guardian of *${s.name||'-'}*,\n`;
+  if(c.out<=0)return `${head}\nThank you! All fees for the 2027 session have been fully settled. 🌹\n\n*Keedsflix Campus Kangar Jaya*`;
+  let t=`${head}\nThis is a friendly reminder on the outstanding fees at Keedsflix Campus Kangar Jaya.\n\n*Package* : ${PKG[s.pkg]}\n*Total Amount* : ${rm(c.total)}\n*Amount Paid* : ${rm(c.paid)}\n\n*Outstanding Balance* : *${rm(c.out)}*\n( ${rm(c.outAnnual)} + ${rm(c.outMonthly)} )\n`;
+  if(c.sched.length){
+    const today=todayISO();
+    t+=`\n📅 *Installment Plan* 📅\n`+c.sched.map((p,i)=>`*Installment ${i+1}* : ${rm(n(p.amt))}${p.due?` ( due by ${long(p.due)} )`:''}${p.due&&p.due<today?' - *OVERDUE*':''}`).join('\n')+'\n';
+    if(c.late.length){
+      const lt=c.late.reduce((x,p)=>x+n(p.amt),0);
+      t+=`\n⚠️ *Overdue Amount* : *${rm(lt)}*\nKindly settle the overdue amount as soon as possible.\n`;
+    }else t+=`\nKindly make each payment *on or before the due date*.\n`;
+  }else{
+    t+='\n'+(c.outAnnual>0?`*Annual Fee* : kindly make the payment *before ${long(cfg.annualDue)}*\n`:'')+(c.outMonthly>0?`*Monthly Fee* : due *between ${long(cfg.monthStart)}- ${long(cfg.monthEnd)}*\n`:'');
+  }
+  return t+`\nThank you for your cooperation. 🌹\n*Keedsflix Campus Kangar Jaya*`;
+}
+const esc=t=>t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const md=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
+
+/* ---------- form <-> state ---------- */
+const ageSel=$('#f-age');
+[1,2,3,4,5,6].forEach(a=>ageSel.insertAdjacentHTML('beforeend',`<option value="${a}">${a} tahun</option>`));
+const map={name:'#f-name',age:'#f-age',phone:'#f-phone',annualOv:'#f-annualOv',booking:'#f-booking',bookingDate:'#f-bookingDate'};
+for(const k in map){$(map[k]).addEventListener('input',e=>{cur[k]=k==='age'?+e.target.value:e.target.value;if(k==='age')cur.prog=cur.age>=4?'pre':'play';refresh()})}
+$$('#seg-prog button').forEach(b=>b.onclick=()=>{cur.prog=b.dataset.v;if(cur.prog==='pre'&&cur.age<4)cur.age=4;if(cur.prog==='play'&&cur.age>3)cur.age=3;ageSel.value=cur.age;refresh()});
+$('#f-rebate').addEventListener('change',e=>{cur.rebate=e.target.checked;refresh()});
+$$('#seg-type button').forEach(b=>b.onclick=()=>{cur.type=b.dataset.v;refresh()});
+$$('#seg-pkg button').forEach(b=>b.onclick=()=>{cur.pkg=b.dataset.v;cur.rebate=cur.pkg==='full';refresh()});
+$('#addPay').onclick=()=>{cur.pays.push({amt:'',due:'',paid:false,date:'',note:''});drawPays();refresh()};
+
+const addMonths=(iso,k)=>{
+  const p=parts(iso);if(!p)return '';
+  const t=p.m+k,y=p.y+Math.floor(t/12),m=((t%12)+12)%12;
+  const dim=new Date(y,m+1,0).getDate();
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(Math.min(p.d,dim)).padStart(2,'0')}`;
+};
+function drawPays(){
+  const box=$('#pays');box.innerHTML='';
+  if(!cur.pays.length){box.innerHTML='<p class="hint" style="color:#c7d3ff;margin:0">Belum ada ansuran atau bayaran lain. Guna “Jana pelan ansuran” di bawah atau tambah baris sendiri.</p>';return}
+  const t=todayISO();
+  cur.pays.forEach((p,i)=>{
+    const late=!p.paid&&p.due&&p.due<t;
+    const d=document.createElement('div');d.className='pay-row'+(p.paid?' paid':late?' late':'');
+    d.innerHTML=`<label>Jumlah (RM)<input type="number" min="0" inputmode="numeric" value="${p.amt}" data-f="amt"></label>
+      <label>Tarikh akhir bayar<input type="date" value="${p.due||''}" data-f="due"></label>
+      <label>Status<select data-f="paid"><option value="0"${p.paid?'':' selected'}>Belum bayar${late?' (lewat)':''}</option><option value="1"${p.paid?' selected':''}>Dah bayar</option></select></label>
+      <label>Tarikh terima<input type="date" value="${p.date||''}" data-f="date"${p.paid?'':' disabled'}></label>
+      <label class="note">Catatan<input type="text" value="${esc(p.note||'').replace(/"/g,'&quot;')}" data-f="note" placeholder="cth: Ansuran 1/3"></label>
+      <button class="btn danger sm" type="button" aria-label="Buang baris">Buang</button>`;
+    d.querySelectorAll('input,select').forEach(inp=>inp.addEventListener(inp.tagName==='SELECT'?'change':'input',e=>{
+      const f=inp.dataset.f;
+      if(f==='paid'){p.paid=e.target.value==='1';if(p.paid&&!p.date)p.date=todayISO();drawPays();refresh();return}
+      p[f]=e.target.value;
+      if(f==='due')d.className='pay-row'+(p.paid?' paid':(p.due&&p.due<todayISO())?' late':'');
+      refresh();
+    }));
+    d.querySelector('button').onclick=()=>{cur.pays.splice(i,1);drawPays();refresh()};
+    box.appendChild(d);
+  });
+}
+$('#genPlan').onclick=()=>{
+  const k=Math.min(24,Math.max(1,Math.round(+$('#planN').value||0)));
+  const start=$('#planStart').value||cfg.monthStart;
+  cur.pays=cur.pays.filter(p=>p.paid);
+  const bal=calc(cur).out;
+  if(bal<=0){drawPays();refresh();toast('Tiada baki untuk diansurkan');return}
+  const base=Math.floor(bal/k);
+  for(let i=0;i<k;i++){
+    cur.pays.push({amt:i===k-1?bal-base*(k-1):base,due:addMonths(start,i),paid:false,date:'',note:`Ansuran ${i+1}/${k}`});
+  }
+  drawPays();refresh();toast(`Pelan ${k} ansuran dijana`);
+};
+function fillForm(){
+  for(const k in map){$(map[k]).value=cur[k]==null?'':cur[k]}
+  drawPays();refresh();
+}
+function refresh(){
+  $$('#seg-type button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur.type));
+  $$('#seg-pkg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur.pkg));
+  $$('#seg-prog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur.prog));
+  const rb=$('#f-rebate');rb.disabled=cur.pkg!=='full';rb.checked=cur.pkg==='full'&&!!cur.rebate;
+  const c=calc(cur);
+  $('#feeHint').textContent=cur.pkg==='full'
+    ?`Full day: rebate RM${cfg.rebate.amount} (${rm(cfg.monthly.full)} jadi ${rm(cfg.monthly.full-cfg.rebate.amount)}) untuk ${cfg.rebate.months}, kemudian ${rm(cfg.monthly.full)} untuk ${cfg.rebate.after}.`
+    :'Rebate RM50 hanya untuk Full day. Quarter day dan Half day tiada rebate.';
+  const line=(a,b,cls='')=>`<div class="line ${cls}"><span>${a}</span><span class="num">${b}</span></div>`;
+  $('#sum').innerHTML=
+    (c.manual?'':line(`Harga asal tahunan <s>${rm(normalRate(cur))}</s>`,`Jimat ${rm(c.save)}`))+
+    line('Yuran tahunan'+(c.manual?' (tukar manual)':` (${cur.type==='existing'?'sedia ada':'baru 2027'})`),rm(c.annual))+
+    line(`Bulan pertama (${PKG[cur.pkg]}${c.hasPromo?', rebate':''})`,rm(c.m1))+
+    (c.hasPromo?line(`Bulan ke-4 dan seterusnya (${cfg.rebate.after}), automatik`,rm(c.regular)):'')+
+    line('<b>Jumlah perlu dibayar</b>',`<span class="big">${rm(c.total)}</span>`)+
+    line('Jumlah dibayar',rm(c.paid))+
+    line('<b>Baki tertunggak</b>',`<span class="big">${rm(c.out)}</span>`,'out')+
+    `<p class="hint">Jumlah di atas hanya termasuk bulan pertama. Bulan ke-4 dan seterusnya tidak dimasukkan dan automatik ikut harga asal.</p>`+
+    `<p class="hint">Baki = ${rm(c.outAnnual)} (tahunan) + ${rm(c.outMonthly)} (bulan pertama)${c.over?` · Lebihan bayaran ${rm(c.over)}`:''}</p>`;
+  const pi=$('#planInfo');
+  if(c.sched.length){
+    const diff=c.out-c.schedTotal;
+    pi.innerHTML=`${c.sched.length} ansuran dijadual: ${rm(c.schedTotal)} daripada baki ${rm(c.out)}.`+(diff===0?' Jumlah sepadan.':` <b>${diff>0?'Kurang':'Lebih'} ${rm(Math.abs(diff))} berbanding baki.</b>`)+(c.late.length?` <b class="late-txt" style="color:var(--yellow)">${c.late.length} ansuran lewat.</b>`:'');
+  }else pi.textContent='Pelan membahagikan baki semasa sama rata, setiap bulan pada tarikh yang sama.';
+  if(!$('#planStart').value)$('#planStart').value=cfg.monthStart;
+  $('#msg').innerHTML=md(message(cur));
+  $('#editNote').textContent=cur.id?(cur.example?'Ini data contoh. Simpan untuk menyimpan perubahan atau padam dari senarai.':'Sedang edit pelajar tersimpan. Tekan “Simpan pelajar” untuk kemas kini.'):'Pelajar baru belum disimpan.';
+}
+
+/* ---------- actions ---------- */
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2200)}
+async function copy(text,ok='Mesej disalin'){
+  try{await navigator.clipboard.writeText(text);toast(ok)}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+    let done=false;try{done=document.execCommand('copy')}catch(_){}
+    ta.remove();toast(done?ok:'Salin tidak berjaya. Pilih teks dan salin manual.');
+  }
+}
+$('#copyMsg').onclick=()=>copy(message(cur));
+$('#copyRemind').onclick=()=>copy(reminder(cur),'Peringatan baki disalin');
+$('#save').onclick=async()=>{
+  if(!cur.name.trim()){toast('Sila isi nama pelajar');$('#f-name').focus();return}
+  const s=clone(cur);delete s.example;
+  if(!remote){
+    if(s.id){const i=students.findIndex(x=>x.id===s.id);if(i>=0)students[i]=s;else students.push(s)}
+    else{s.id='s'+Date.now();students.push(s)}
+    cur=clone(s);store.set(LS_S,students);refresh();drawList();toast('Pelajar disimpan');return;
+  }
+  if(!s.id)s.id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const btn=$('#save');btn.disabled=true;btn.textContent='Menyimpan…';
+  try{
+    const j=await call('save',{student:s,row:rowFor(s,calc(s)),base:s.updatedAt||''});
+    if(j.ok){
+      s.updatedAt=j.updatedAt;s.updatedBy=WHO;
+      const i=students.findIndex(x=>x.id===s.id);if(i>=0)students[i]=s;else students.push(s);
+      cur=clone(s);refresh();drawList();toast('Pelajar disimpan');
+    }else if(j.conflict){
+      toast(`Pelajar ini baru dikemas kini oleh ${j.by||'cikgu lain'}. Data terkini dimuat, sila semak dan simpan semula.`);
+      await load(true);const f=students.find(x=>x.id===s.id);if(f){cur=clone(f);fillForm()}
+    }else if(j.error==='PIN'||j.error==='LOCK')logout('PIN tidak sah.');
+    else toast('Gagal simpan: '+j.error);
+  }catch(e){toast('Tiada sambungan. Data BELUM disimpan.')}
+  btn.disabled=false;btn.textContent='Simpan pelajar';
+};
+$('#reset').onclick=()=>{cur=blank();fillForm()};
+
+/* ---------- paste from WhatsApp ---------- */
+function parseWS(t){
+  const clean=t.replace(/\*/g,'').replace(/\r/g,'');
+  const g=re=>{const m=re.exec(clean);return m?m[1].trim():''};
+  const num=x=>+String(x).replace(/,/g,'');
+  const s=blank();
+  s.name=g(/(?:name|nama)\s*:\s*(.+)/i).replace(/\s+/g,' ');
+  const age=g(/(?:age|umur)\s*:\s*(\d+)/i);
+  if(!s.name&&!age)return null;
+  if(age)s.age=Math.min(6,Math.max(1,+age));
+  s.prog=s.age>=4?'pre':'play';
+  const pk=g(/(?:package|pakej)\s*:\s*(.+)/i).toLowerCase();
+  s.pkg=/quarter/.test(pk)?'quarter':/half/.test(pk)?'half':'full';
+  s.rebate=s.pkg==='full';
+  const af=g(/annual fee\s*:\s*RM\s*([\d,]+)/i);
+  if(af){
+    s.type='existing';
+    if(annualRate(s)!==num(af)){s.type='new';if(annualRate(s)!==num(af))s.annualOv=num(af)}
+  }
+  const toISO=m=>{const mi=MON.findIndex(x=>x.toLowerCase()===m[2].slice(0,3).toLowerCase());return mi<0?'':`${m[3]}-${String(mi+1).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`};
+  const dre=/received on\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/i;
+  // booking fee + its date
+  const bk=g(/booking fee\s*:\s*RM\s*([\d,]+)/i);
+  if(bk){
+    s.booking=num(bk);
+    const bi=clean.search(/booking fee/i);let seg=clean.slice(bi,bi+200);
+    const cut=seg.search(/payment\s*\d+\s*:/i);if(cut>0)seg=seg.slice(0,cut);
+    const dm=dre.exec(seg);if(dm)s.bookingDate=toISO(dm);
+  }
+  // other payments: "Payment 2 : RM 1,000 ( note - received on 27 Nov 2026 )"
+  const pre=/payment\s*\d+\s*:\s*RM\s*([\d,]+)\s*(?:\(([^)]*)\))?/gi;let pm;
+  while((pm=pre.exec(clean))){
+    const info=pm[2]||'';const dm=dre.exec(info);
+    const note=info.replace(/-?\s*received on.*$/i,'').trim();
+    s.pays.push({amt:num(pm[1]),due:'',paid:true,date:dm?toISO(dm):'',note});
+  }
+  // amount paid is the final truth: top up any difference
+  const ap=g(/amount paid\s*:\s*RM\s*([\d,]+)/i);
+  if(ap){
+    const listed=n(s.booking)+s.pays.reduce((t,x)=>t+n(x.amt),0);
+    if(!listed)s.booking=num(ap);
+    else if(num(ap)>listed)s.pays.push({amt:num(ap)-listed,due:'',paid:true,date:'',note:'Bayaran lain (dari mesej)'});
+  }
+  const mo=g(/outstanding balance\s*:\s*RM\s*([\d,]+)/i);
+  return{s,msgOut:mo?num(mo):null};
+}
+$('#parseBtn').onclick=()=>{
+  const r=parseWS($('#pasteBox').value);
+  if(!r){toast('Mesej tidak dikenali. Pastikan ada Name dan Age');return}
+  cur=r.s;fillForm();
+  const c=calc(cur);
+  if(r.msgOut!=null&&r.msgOut!==c.out)toast(`Semak: baki dalam mesej ${rm(r.msgOut)}, sistem ${rm(c.out)}`);
+  else toast('Borang diisi. Semak dan tekan Simpan');
+};
+$('#clearPaste').onclick=()=>{$('#pasteBox').value=''};
+
+/* ---------- list ---------- */
+function nextTxt(c){
+  if(!c.next)return '<span class="hint">-</span>';
+  const late=c.late.length>0;
+  return `<span class="${late?'late-txt':''}">${rm(n(c.next.amt))}<br><span class="hint ${late?'late-txt':''}">${c.next.due?short(c.next.due):'tiada tarikh'}${c.sched.length>1?' · '+c.sched.length+' ansuran':''}</span></span>`;
+}
+function drawList(){
+  const q=$('#q').value.trim().toLowerCase(),fp=$('#fProg').value,fs=$('#fStat').value;
+  const all=students.map(s=>({s,c:calc(s)}));
+  const sum=(arr,f)=>arr.reduce((t,x)=>t+f(x),0);
+  $('#tiles').innerHTML=
+    `<div class="tile"><span>Jumlah pelajar</span><b>${all.length}</b></div>
+     <div class="tile"><span>Playschool / Preschool</span><b>${all.filter(x=>!isPre(x.s)).length} / ${all.filter(x=>isPre(x.s)).length}</b></div>
+     <div class="tile"><span>Jumlah yuran</span><b>${rm(sum(all,x=>x.c.total))}</b></div>
+     <div class="tile"><span>Telah dibayar</span><b>${rm(sum(all,x=>x.c.paid))}</b></div>
+     <div class="tile hot"><span>Baki tertunggak</span><b>${rm(sum(all,x=>x.c.out))}</b></div>
+     <div class="tile"><span>Pelajar ansuran lewat</span><b style="color:${all.some(x=>x.c.late.length)?'var(--bad)':'inherit'}">${all.filter(x=>x.c.late.length).length}</b></div>`;
+  const list=all.filter(({s,c})=>(!q||s.name.toLowerCase().includes(q))&&(!fp||(fp==='pre')===isPre(s))&&(!fs||(fs==='late'?c.late.length>0:status(c)===fs)));
+  const tb=$('#rows');
+  if(!list.length){tb.innerHTML='<tr><td colspan="11"><div class="empty">Tiada pelajar sepadan. Daftar pelajar di tab Pendaftaran.</div></td></tr>';return}
+  const lab={ok:'Lunas',part:'Separa',none:'Belum bayar'};
+  tb.innerHTML=list.map(({s,c})=>`<tr>
+    <td><b>${esc(s.name)}</b>${s.example?'<span class="ex">Contoh</span>':''}<br><span class="hint">${isPre(s)?'Preschool':'Playschool'} · ${s.type==='existing'?'Sedia ada':'Baru'}${s.phone?' · '+esc(s.phone):''}</span></td>
+    <td><button class="btn alt sm" style="background:#eef2ff" data-a="dl" data-id="${s.id}" type="button">Excel</button></td>
+    <td>${s.age} thn</td><td>${PKG[s.pkg]}</td>
+    <td class="r">${rm(c.annual)}</td><td class="r">${rm(c.m1)}</td><td class="r">${rm(c.paid)}</td>
+    <td class="r"><b>${rm(c.out)}</b></td>
+    <td><span class="pill ${status(c)}">${lab[status(c)]}</span>${c.late.length?' <span class="pill none">Lewat</span>':''}</td>
+    <td>${nextTxt(c)}</td>
+    <td><div class="row" style="flex-wrap:nowrap;gap:6px">
+      <button class="btn sm" data-a="copy" data-id="${s.id}" type="button">Mesej</button>
+      <button class="btn sm" style="background:var(--blue);color:var(--white)" data-a="remind" data-id="${s.id}" type="button">Peringatan baki</button>
+      <button class="btn alt sm" style="background:#eef2ff" data-a="edit" data-id="${s.id}" type="button">Edit</button>
+      <button class="btn danger sm" data-a="del" data-id="${s.id}" type="button">Padam</button></div></td></tr>`).join('');
+}
+let armed=null;
+async function removeStudent(s){
+  if(remote){
+    try{const j=await call('delete',{id:s.id});if(!j.ok){toast('Gagal padam: '+j.error);return false}}
+    catch(e){toast('Tiada sambungan. Pelajar tidak dipadam.');return false}
+  }
+  students=students.filter(x=>x.id!==s.id);if(!remote)store.set(LS_S,students);
+  drawList();toast('Pelajar dipadam');return true;
+}
+$('#rows').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const s=students.find(x=>x.id===b.dataset.id);if(!s)return;
+  if(b.dataset.a==='copy')copy(message(s));
+  if(b.dataset.a==='dl')exportXlsx([{s,c:calc(s)}],(s.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30))||'pelajar');
+  if(b.dataset.a==='remind')copy(reminder(s),'Peringatan baki disalin');
+  if(b.dataset.a==='edit'){cur=clone(s);fillForm();show('reg');window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.dataset.a==='del'){
+    if(armed!==s.id){armed=s.id;b.textContent='Pasti?';setTimeout(()=>{armed=null;if(b.isConnected)b.textContent='Padam'},3000);return}
+    armed=null;
+    if(await removeStudent(s)&&cur.id===s.id){cur=blank();fillForm()}
+  }
+});
+['#q','#fProg','#fStat'].forEach(s=>$(s).addEventListener('input',drawList));
+function filtered(){
+  const q=$('#q').value.trim().toLowerCase(),fp=$('#fProg').value,fs=$('#fStat').value;
+  return students.map(s=>({s,c:calc(s)})).filter(({s,c})=>(!q||s.name.toLowerCase().includes(q))&&(!fp||(fp==='pre')===isPre(s))&&(!fs||(fs==='late'?c.late.length>0:status(c)===fs)));
+}
+async function exportXlsx(list,label){
+  const lab={ok:'LUNAS',part:'SEPARA',none:'BELUM BAYAR'};
+  if(!list.length){toast('Tiada data untuk dimuat turun');return}
+  const head=['Nama','Umur','Program','Jenis Pelajar','Pakej','No Telefon','Yuran Tahunan (RM)','Yuran Bulan Pertama (RM)','Yuran Bulanan Biasa (RM)','Jumlah Perlu Dibayar (RM)','Jumlah Dibayar (RM)','Baki (RM)','Status','Tarikh Booking','Ansuran Seterusnya (RM)','Tarikh Ansuran Seterusnya','Bilangan Ansuran Lewat'];
+  const rows=list.map(({s,c})=>[s.name,+s.age,isPre(s)?'Preschool':'Playschool',s.type==='existing'?'Sedia ada':'Baru 2027',PKG[s.pkg],s.phone||'',c.annual,c.m1,c.regular,c.total,c.paid,c.out,lab[status(c)]+(c.late.length?' (LEWAT)':''),s.bookingDate||'',c.next?n(c.next.amt):'',c.next?(c.next.due||''):'',c.late.length]);
+  const tot=['JUMLAH','','','','','',0,0,0,0,0,0,'','','','',''];
+  [6,7,8,9,10,11].forEach(i=>{tot[i]=rows.reduce((t,r)=>t+n(r[i]),0)});
+  if(typeof XLSX==='undefined'){toast('Pustaka Excel tidak dapat dimuat. Semak sambungan internet.');return}
+  const ws=XLSX.utils.aoa_to_sheet([head,...rows,tot]);
+  ws['!cols']=[{wch:32},{wch:6},{wch:11},{wch:13},{wch:12},{wch:14},...Array(6).fill({wch:16}),{wch:16},{wch:14},{wch:16},{wch:18},{wch:14}];
+  ws['!freeze']={xSplit:1,ySplit:1};
+  const ins=[['Nama','Ansuran / Bayaran','Jumlah (RM)','Tarikh Akhir Bayar','Status','Tarikh Terima','Catatan']];
+  list.forEach(({s})=>{(s.pays||[]).filter(p=>n(p.amt)>0).forEach((p,i)=>{
+    const late=!p.paid&&p.due&&p.due<todayISO();
+    ins.push([s.name,p.paid?'Bayaran diterima':'Ansuran',n(p.amt),p.due||'',p.paid?'DAH BAYAR':(late?'LEWAT':'BELUM BAYAR'),p.date||'',p.note||'']);
+  })});
+  const ws2=XLSX.utils.aoa_to_sheet(ins);
+  ws2['!cols']=[{wch:32},{wch:18},{wch:14},{wch:18},{wch:14},{wch:14},{wch:26}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Pelajar');
+  XLSX.utils.book_append_sheet(wb,ws2,'Ansuran');
+  const d=new Date();const stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  try{XLSX.writeFile(wb,`yuran-${label}-${stamp}.xlsx`);toast('Fail Excel dimuat turun')}
+  catch(e){toast('Muat turun tidak berjaya')}
+}
+$('#dlBtn').onclick=()=>exportXlsx(filtered(),'pelajar');
+
+/* ---------- settings ---------- */
+function getK(o,k){return k.split('.').reduce((a,p)=>a[p],o)}
+function setK(o,k,v){const p=k.split('.');const l=p.pop();p.reduce((a,x)=>a[x],o)[l]=v}
+function drawCfg(){$$('[data-k]').forEach(i=>i.value=getK(cfg,i.dataset.k))}
+$$('[data-k]').forEach(i=>i.addEventListener('input',()=>{
+  setK(cfg,i.dataset.k,i.type==='number'?n(i.value):i.value);saveCfg();refresh();drawList();
+}));
+$('#resetCfg').onclick=()=>{cfg=clone(DEF);saveCfg();drawCfg();refresh();drawList();toast('Kadar asal dipulihkan')};
+$('#exportBtn').onclick=()=>copy(JSON.stringify(students),'Sandaran disalin');
+$('#importBtn').onclick=async()=>{
+  let a;
+  try{a=JSON.parse($('#importBox').value);if(!Array.isArray(a))throw 0}catch(e){toast('Format sandaran tidak sah');return}
+  a.forEach(x=>{if(!x.id)x.id='s'+Math.random().toString(36).slice(2);norm(x)});
+  if(remote){
+    try{
+      const j=await call('import',{items:a.map(x=>({student:x,row:rowFor(x,calc(x))}))});
+      if(!j.ok){toast('Gagal import: '+j.error);return}
+      await load(true);toast(`${j.added} pelajar ditambah`);$('#importBox').value='';
+    }catch(e){toast('Tiada sambungan. Import tidak berjaya.')}
+    return;
+  }
+  const ids=new Set(students.map(x=>x.id));let add=0;
+  a.forEach(x=>{if(!ids.has(x.id)){students.push(x);add++}});
+  store.set(LS_S,students);drawList();toast(`${add} pelajar ditambah`);$('#importBox').value='';
+};
+
+/* ---------- tabs ---------- */
+function show(t){
+  ['reg','list','set'].forEach(k=>{$('#view-'+k).hidden=k!==t;$('#tab-'+k).setAttribute('aria-selected',k===t)});
+  if(t==='list')drawList();
+}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+
+drawCfg();fillForm();drawList();
+$('#dataNote').textContent=remote?'Data pelajar disimpan dalam Google Sheet dan dikongsi semua cikgu. Import menambah pelajar yang belum ada. Pelajar sedia ada tidak diganti.':'Mod setempat: data pelajar hanya di pelayar peranti ini. Salin sandaran dan tampal di peranti lain untuk pindahkan data.';
+updateSync();
+if(remote){
+  $('#loginForm').onsubmit=async e=>{
+    e.preventDefault();
+    WHO=$('#l-who').value.trim();PIN=$('#l-pin').value.trim();
+    if(!WHO||!PIN)return;
+    $('#l-btn').disabled=true;$('#l-err').textContent='Menyemak…';
+    const ok=await load(true);
+    $('#l-btn').disabled=false;
+    if(ok){store.set('kf-pin',PIN);store.set('kf-who',WHO);$('#login').hidden=true;$('#l-err').textContent=''}
+    else if(!/PIN|percubaan/.test($('#l-err').textContent))$('#l-err').textContent='Tidak dapat menyambung. Semak internet dan tetapan config.js.';
+  };
+  $('#refreshBtn').onclick=async()=>{if(await load())toast('Data dikemas kini')};
+  $('#logoutBtn').onclick=()=>logout('');
+  if(PIN)load();else showLogin('');
+  setInterval(()=>{if(!document.hidden&&PIN)load(true)},30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PIN)load(true)});
+}
+})();
+</script>
+</body>
+</html>
