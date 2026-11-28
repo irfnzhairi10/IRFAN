@@ -521,7 +521,7 @@ function refresh(){
     :'Rebate RM50 hanya untuk Full day. Quarter day dan Half day tiada rebate.';
   const line=(a,b,cls='')=>`<div class="line ${cls}"><span>${a}</span><span class="num">${b}</span></div>`;
   $('#sum').innerHTML=
-    (c.manual?'':line(`Harga asal tahunan <s>${rm(cfg.normal)}</s>`,`Jimat ${rm(c.save)}`))+
+    (c.manual?'':line(`Harga asal tahunan <s>${rm(normalRate(cur))}</s>`,`Jimat ${rm(c.save)}`))+
     line('Yuran tahunan'+(c.manual?' (tukar manual)':` (${cur.type==='existing'?'sedia ada':'baru 2027'})`),rm(c.annual))+
     line(`Bulan pertama (${PKG[cur.pkg]}${c.hasPromo?', rebate':''})`,rm(c.m1))+
     (c.hasPromo?line(`Bulan ke-4 dan seterusnya (${cfg.rebate.after}), automatik`,rm(c.regular)):'')+
@@ -579,16 +579,40 @@ function parseWS(t){
     s.type='existing';
     if(annualRate(s)!==num(af)){s.type='new';if(annualRate(s)!==num(af))s.annualOv=num(af)}
   }
-  const bk=g(/booking fee\s*:\s*RM\s*([\d,]+)/i)||g(/amount paid\s*:\s*RM\s*([\d,]+)/i);
-  if(bk)s.booking=num(bk);
-  const d=/received on\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/i.exec(clean);
-  if(d){const mi=MON.findIndex(m=>m.toLowerCase()===d[2].slice(0,3).toLowerCase());if(mi>=0)s.bookingDate=`${d[3]}-${String(mi+1).padStart(2,'0')}-${String(d[1]).padStart(2,'0')}`}
-  return s;
+  const toISO=m=>{const mi=MON.findIndex(x=>x.toLowerCase()===m[2].slice(0,3).toLowerCase());return mi<0?'':`${m[3]}-${String(mi+1).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`};
+  const dre=/received on\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/i;
+  // booking fee + its date
+  const bk=g(/booking fee\s*:\s*RM\s*([\d,]+)/i);
+  if(bk){
+    s.booking=num(bk);
+    const bi=clean.search(/booking fee/i);let seg=clean.slice(bi,bi+200);
+    const cut=seg.search(/payment\s*\d+\s*:/i);if(cut>0)seg=seg.slice(0,cut);
+    const dm=dre.exec(seg);if(dm)s.bookingDate=toISO(dm);
+  }
+  // other payments: "Payment 2 : RM 1,000 ( note - received on 27 Nov 2026 )"
+  const pre=/payment\s*\d+\s*:\s*RM\s*([\d,]+)\s*(?:\(([^)]*)\))?/gi;let pm;
+  while((pm=pre.exec(clean))){
+    const info=pm[2]||'';const dm=dre.exec(info);
+    const note=info.replace(/-?\s*received on.*$/i,'').trim();
+    s.pays.push({amt:num(pm[1]),due:'',paid:true,date:dm?toISO(dm):'',note});
+  }
+  // amount paid is the final truth: top up any difference
+  const ap=g(/amount paid\s*:\s*RM\s*([\d,]+)/i);
+  if(ap){
+    const listed=n(s.booking)+s.pays.reduce((t,x)=>t+n(x.amt),0);
+    if(!listed)s.booking=num(ap);
+    else if(num(ap)>listed)s.pays.push({amt:num(ap)-listed,due:'',paid:true,date:'',note:'Bayaran lain (dari mesej)'});
+  }
+  const mo=g(/outstanding balance\s*:\s*RM\s*([\d,]+)/i);
+  return{s,msgOut:mo?num(mo):null};
 }
 $('#parseBtn').onclick=()=>{
   const r=parseWS($('#pasteBox').value);
   if(!r){toast('Mesej tidak dikenali. Pastikan ada Name dan Age');return}
-  cur=r;fillForm();toast('Borang diisi. Semak dan tekan Simpan');
+  cur=r.s;fillForm();
+  const c=calc(cur);
+  if(r.msgOut!=null&&r.msgOut!==c.out)toast(`Semak: baki dalam mesej ${rm(r.msgOut)}, sistem ${rm(c.out)}`);
+  else toast('Borang diisi. Semak dan tekan Simpan');
 };
 $('#clearPaste').onclick=()=>{$('#pasteBox').value=''};
 
