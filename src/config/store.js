@@ -10,9 +10,9 @@ export const STORE = {
 
   /* ★ NOMBOR WHATSAPP — format antarabangsa, tanpa "+" atau ruang.
        Contoh: 60123456789 (Malaysia: 60 + nombor tanpa 0 di hadapan) */
-  whatsappNumber: '60123456789',
+  whatsappNumber: '601123103231',
 
-  email: 'hello@qaveofficial.com',
+  email: 'qaveofficial26@gmail.com',
   currency: 'RM',
 
   social: {

@@ -53,7 +53,7 @@ export default function Footer({ onInfo }) {
         <div>
           <h3>Hubungi Kami</h3>
           <a href={`mailto:${STORE.email}`}>{STORE.email}</a>
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">+{STORE.whatsappNumber}</a>
+          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">+{STORE.whatsappNumber.slice(0, 2)} {STORE.whatsappNumber.slice(2, 4)}-{STORE.whatsappNumber.slice(4, 8)} {STORE.whatsappNumber.slice(8)}</a>
           <p className="small">{STORE.operatingHours}</p>
         </div>
       </div>
