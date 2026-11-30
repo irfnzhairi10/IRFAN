@@ -9,6 +9,7 @@ import Product from './components/Product'
 import Why from './components/Why'
 import Iran from './components/Iran'
 import Enjoy from './components/Enjoy'
+import Practice from './components/Practice'
 import HowToOrder from './components/HowToOrder'
 import Testimonials from './components/Testimonials'
 import Faq from './components/Faq'
@@ -50,6 +51,7 @@ function Store({ isAdmin }) {
         <Why />
         <Iran />
         <Enjoy />
+        <Practice />
         <HowToOrder />
         <Testimonials />
         <Faq />

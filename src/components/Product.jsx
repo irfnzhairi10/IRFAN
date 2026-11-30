@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PRODUCTS, IMAGES } from '../config/store'
+import { PRODUCTS, IMAGES, SITE } from '../config/store'
 import { formatRM } from '../lib/utils'
 import { useCart } from '../state/CartContext'
 import { Jar, Threads, Visual } from './Art'
@@ -32,6 +32,7 @@ export default function Product({ product = PRODUCTS[0] }) {
   return (
     <section className="sec product" id="produk">
       <div className="wrap">
+        {SITE.promoLine && <p className="promostrip reveal"><span aria-hidden="true" /> {SITE.promoLine} <span aria-hidden="true" /></p>}
         <div className="sec__head">
           <p className="eyebrow reveal">Koleksi</p>
           <h2 className="h2 reveal">{product.name}</h2>

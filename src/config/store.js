@@ -132,6 +132,8 @@ export const TESTIMONIALS = [
 ]
 /* Nota di bawah ulasan (kosongkan '' untuk sembunyikan) */
 export const SITE = {
+  /* Ayat promosi (kosongkan untuk sembunyikan) */
+  promoLine: 'Dapatkan sekarang, stok terhad!',
   testimonialNote: 'Ini ialah pengalaman peribadi seorang pelanggan. Hasil berbeza bagi setiap individu.',
 }
 
@@ -205,6 +207,7 @@ export function applyConfig(c) {
   if (Array.isArray(c.variants) && c.variants.length) PRODUCTS[0].variants = c.variants
   if (Array.isArray(c.testimonials)) TESTIMONIALS.splice(0, TESTIMONIALS.length, ...c.testimonials)
   if (typeof c.testimonialNote === 'string') SITE.testimonialNote = c.testimonialNote
+  if (typeof c.promoLine === 'string') SITE.promoLine = c.promoLine
   if (c.promos && typeof c.promos === 'object') {
     // konfigurasi yang dibakar menggantikan kod lalai sepenuhnya (supaya kod yang dimatikan kekal mati)
     for (const k of Object.keys(PROMOS)) delete PROMOS[k]
@@ -233,6 +236,7 @@ export function snapshotConfig() {
     variants: clone(PRODUCTS[0].variants),
     testimonials: clone(TESTIMONIALS),
     testimonialNote: SITE.testimonialNote,
+    promoLine: SITE.promoLine,
     promos: clone(PROMOS),
   }
 }

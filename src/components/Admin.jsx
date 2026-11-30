@@ -552,6 +552,14 @@ function SettingsTab({ cfg, edit }) {
   return (
     <section className="ad-sec">
       <div className="ad-card">
+        <h2 className="ad-h2">Ayat promosi</h2>
+        <label>Dipaparkan di atas bahagian produk dan di bahagian "Amalkan" (kosongkan untuk sembunyikan)
+          <input id="ad-promo" maxLength={80} value={cfg.promoLine || ''} onChange={(e) => edit((c) => { c.promoLine = e.target.value })} />
+        </label>
+        <p className="ad-muted">Elakkan ayat yang mendakwa saffron merawat penyakit atau masalah kesihatan.</p>
+      </div>
+
+      <div className="ad-card">
         <h2 className="ad-h2">Hubungan</h2>
         <div className="ad-grid2">
           <label>No. WhatsApp (tanpa +)<input id="ad-wa" value={cfg.store.whatsappNumber} onChange={(e) => edit((c) => { c.store.whatsappNumber = e.target.value.replace(/\D/g, '') })} inputMode="numeric" /></label>
