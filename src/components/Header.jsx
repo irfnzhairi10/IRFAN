@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useCart } from '../state/CartContext'
+import { STORE } from '../config/store'
 
 const LINKS = [
   ['#kisah', 'Kisah Kami'],
@@ -10,7 +11,7 @@ const LINKS = [
 ]
 
 export default function Header() {
-  const { count, openCart } = useCart()
+  const { count, openCart, notify } = useCart()
   const [scrolled, setScrolled] = useState(false)
   const [menu, setMenu] = useState(false)
 
@@ -25,6 +26,18 @@ export default function Header() {
     document.body.classList.toggle('lock', menu)
     return () => document.body.classList.remove('lock')
   }, [menu])
+
+  const share = async () => {
+    const url = STORE.shareUrl || location.href.split('#')[0]
+    const data = { title: 'QAVE Official', text: 'Premium Iranian Super Negin Saffron', url }
+    try {
+      if (navigator.share) { await navigator.share(data); return }
+    } catch (e) { if (e && e.name === 'AbortError') return }
+    try { await navigator.clipboard.writeText(url); notify('Pautan disalin. Tampal untuk kongsi') } catch {
+      window.prompt?.('Salin pautan ini:', url); notify(url)
+    }
+  }
+  const videos = STORE.tiktokVideos || []
 
   return (
     <>
@@ -54,6 +67,21 @@ export default function Header() {
           ))}
           <a href="#produk" className="btn btn--burgundy" onClick={() => setMenu(false)}>BELI SEKARANG</a>
         </nav>
+        <div className="mnav__social">
+          <p className="mnav__h">Ikuti &amp; kongsi</p>
+          <div className="mnav__row">
+            <a className="mnav__pill" href={STORE.social.tiktok} target="_blank" rel="noopener noreferrer"><span>TikTok</span><small>Follow &amp; like</small></a>
+            <a className="mnav__pill" href={STORE.social.instagram} target="_blank" rel="noopener noreferrer"><span>Instagram</span><small>Follow</small></a>
+          </div>
+          <button className="mnav__pill mnav__share" type="button" onClick={share}><span>Kongsi laman ini</span><small>Kepada rakan &amp; keluarga</small></button>
+          <p className="mnav__h">Video TikTok</p>
+          <ul className="mnav__vids">
+            {videos.map((v, i) => (
+              <li key={v.url}><a href={v.url} target="_blank" rel="noopener noreferrer">{v.title || `Video ${i + 1}`}</a></li>
+            ))}
+            <li><a href={STORE.social.tiktok} target="_blank" rel="noopener noreferrer">Lihat semua video di TikTok →</a></li>
+          </ul>
+        </div>
         <p className="mnav__foot">Premium Iranian Super Negin Saffron</p>
       </div>
     </>

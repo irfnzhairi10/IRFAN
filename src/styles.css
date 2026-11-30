@@ -488,3 +488,20 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .rv-done h2 { margin: 0; }
 .rv-form .btn { margin-top: 8px; }
 .testi__card--long figcaption .testi__stars { display: block; }
+
+/* ---------- menu hamburger: ikuti, kongsi & video ---------- */
+.mnav { justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; padding: calc(84px + env(safe-area-inset-top)) var(--gut) calc(36px + env(safe-area-inset-bottom)); }
+.mnav nav a:not(.btn) { font-size: clamp(28px, 8.4vw, 40px); line-height: 1.2; }
+.mnav .btn { margin-top: 18px; }
+.mnav__foot { position: static; margin-top: 28px; }
+.mnav__social { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.mnav__h { font-size: 10.5px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); margin: 6px 0 2px; }
+.mnav__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mnav__pill { display: grid; gap: 1px; justify-items: start; text-align: left; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, .55); min-height: 62px; transition: border-color .3s, transform .2s var(--ease); width: 100%; }
+.mnav__pill:active { transform: scale(.98); }
+.mnav__pill:hover { border-color: var(--burgundy); }
+.mnav__pill span { font: 500 20px/1.1 var(--serif); color: var(--burgundy); }
+.mnav__pill small { font-size: 11.5px; color: var(--muted); }
+.mnav__vids { display: grid; gap: 2px; }
+.mnav__vids a { display: block; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--espresso); }
+.mnav__vids li:last-child a { color: var(--burgundy); font-weight: 500; border-bottom: 0; }

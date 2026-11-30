@@ -13,6 +13,12 @@ export const STORE = {
   whatsappNumber: '601123103231',
 
   email: 'qaveofficial26@gmail.com',
+
+  /* Pautan laman yang dikongsi apabila pelanggan tekan "Kongsi" (tukar kepada domain sebenar) */
+  shareUrl: 'https://claude.ai/artifact/HGUWrW98wUHjUVFxpUfBfS',
+
+  /* Video TikTok dalam menu hamburger. Isi pautan video: { url: 'https://www.tiktok.com/@qave.official/video/…', title: 'Tajuk' } */
+  tiktokVideos: [],
   currency: 'RM',
 
   social: {
@@ -186,6 +192,8 @@ export function snapshotConfig() {
       email: STORE.email,
       deliveryEstimate: STORE.deliveryEstimate,
       operatingHours: STORE.operatingHours,
+      shareUrl: STORE.shareUrl,
+      tiktokVideos: clone(STORE.tiktokVideos),
       social: clone(STORE.social),
     },
     shipping: clone(SHIPPING),

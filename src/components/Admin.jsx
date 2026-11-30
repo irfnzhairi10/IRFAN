@@ -22,6 +22,8 @@ function cfgErrors(c) {
   const e = []
   if (!/^60\d{8,10}$/.test(String(c.store.whatsappNumber))) e.push('No. WhatsApp mesti format antarabangsa tanpa + (cth: 601123103231).')
   if (!/^\S+@\S+\.\S+$/.test(c.store.email)) e.push('E-mel tidak sah.')
+  if (!/^https:\/\/\S+$/.test(c.store.shareUrl || '')) e.push('Pautan laman untuk dikongsi mesti bermula dengan https://')
+  ;(c.store.tiktokVideos || []).forEach((v, i) => { if (!/^https:\/\/(www\.|vt\.|vm\.)?tiktok\.com\/\S+$/.test(v.url)) e.push(`Video TikTok ${i + 1}: pautan tidak sah (mesti dari tiktok.com).`) })
   const f = c.shipping
   if (!(f.zones.west.fee >= 0) || !(f.zones.east.fee >= 0) || !(f.freeShippingThreshold >= 0)) e.push('Kadar penghantaran mesti nombor 0 atau lebih.')
   c.variants.forEach((v) => {
@@ -534,7 +536,14 @@ function SettingsTab({ cfg, edit }) {
           <label>Instagram<input value={cfg.store.social.instagram} onChange={(e) => edit((c) => { c.store.social.instagram = e.target.value.trim() })} /></label>
           <label>Linktree<input value={cfg.store.social.linktree || ''} onChange={(e) => edit((c) => { c.store.social.linktree = e.target.value.trim() })} /></label>
           <label>Waktu operasi<input value={cfg.store.operatingHours} onChange={(e) => edit((c) => { c.store.operatingHours = e.target.value })} /></label>
+          <label>Pautan laman untuk dikongsi<input id="ad-share" value={cfg.store.shareUrl || ''} onChange={(e) => edit((c) => { c.store.shareUrl = e.target.value.trim() })} /></label>
         </div>
+        <label>Video TikTok dalam menu (satu baris satu video: pautan | tajuk pilihan)
+          <textarea id="ad-vids" rows="6" placeholder="https://www.tiktok.com/@qave.official/video/1234567890 | Cara buat air saffron"
+            value={(cfg.store.tiktokVideos || []).map((v) => (v.title ? `${v.url} | ${v.title}` : v.url)).join('\n')}
+            onChange={(e) => edit((c) => { c.store.tiktokVideos = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [url, ...t] = l.split('|'); return { url: url.trim(), title: t.join('|').trim() } }) })} />
+        </label>
+        <p className="ad-muted">Pautan "Lihat semua video di TikTok" sentiasa ada di hujung senarai. Salin pautan setiap video dari TikTok (Kongsi → Salin pautan).</p>
       </div>
 
       <div className="ad-card">

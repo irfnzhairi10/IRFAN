@@ -62,7 +62,7 @@ export function CartProvider({ children }) {
   const closeCart = useCallback(() => setOpen(false), [])
 
   const value = {
-    lines, count, subtotal, discount, promo, open, view, setView, toast,
+    lines, count, subtotal, discount, promo, open, notify: (m) => setToast(m), view, setView, toast,
     openCart, closeCart,
     add: (productId, variantId, qty = 1, { silent } = {}) => {
       dispatch({ type: 'add', productId, variantId, qty })
