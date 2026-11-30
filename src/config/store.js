@@ -97,7 +97,21 @@ export const STATES = [
    Kosongkan/ganti dengan ulasan SEBENAR sahaja (dengan kebenaran pelanggan).
    Selagi senarai ini kosong, ruang penanda akan dipaparkan. Contoh:
    { name: 'Nama Pelanggan', location: 'Shah Alam', text: 'Ulasan sebenar...' }  */
-export const TESTIMONIALS = []
+export const TESTIMONIALS = [
+  {
+    name: 'Akmal',
+    label: 'Pengalaman peribadi pelanggan',
+    text: [
+      'Saya sebelum ni pernah pergi klinik dan doktor maklumkan bacaan tekanan darah saya tinggi. Lepas tu, saya tertarik untuk cuba saffron original Super Negin dan beli secara hand-to-hand.',
+      'Keesokan harinya saya mula mengambil saffron tersebut. Bila saya pergi semula berjumpa doktor pada hari berikutnya, bacaan tekanan darah saya didapati lebih rendah berbanding sebelum ini.',
+      'Saya sendiri terkejut dengan perubahan bacaan tersebut. Bagi saya, pengalaman ini cukup menarik dan membuatkan saya lebih mengenali saffron asli.',
+    ],
+  },
+]
+/* Nota di bawah ulasan (kosongkan '' untuk sembunyikan) */
+export const TESTIMONIAL_NOTE =
+  'Ini ialah pengalaman peribadi seorang pelanggan. Hasil berbeza bagi setiap individu. Saffron ialah bahan makanan, bukan ubat.'
+
 
 /* ★ GAMBAR
    Letak fail dalam src/assets/ dan import di sini. Tukar fail dengan nama sama

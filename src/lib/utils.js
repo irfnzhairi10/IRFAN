@@ -47,7 +47,7 @@ export function buildWhatsAppMessage({ lines, subtotal, shipping, total, form, r
   const shipLine = shipping.free
     ? `Penghantaran (${shipping.label}): PERCUMA`
     : `Penghantaran (${shipping.label}): ${formatRM(shipping.fee)}`
-  const msg = [
+  return [
     `*PESANAN BARU — ${STORE.brand}*`,
     `No. Rujukan: ${ref}`,
     '',
@@ -59,18 +59,17 @@ export function buildWhatsAppMessage({ lines, subtotal, shipping, total, form, r
     `*JUMLAH BAYARAN: ${formatRM(total)}*`,
     '',
     '*MAKLUMAT PENGHANTARAN*',
-    `Nama: ${form.name.trim()}`,
+    `Nama: ${form.name.trim().toUpperCase()}`,
     `No. Telefon: ${form.phone.trim()}`,
-    `Alamat: ${form.address.trim()}`,
+    `Alamat: ${form.address.trim().toUpperCase()}`,
     `Poskod: ${form.postcode.trim()}`,
     `Negeri: ${form.state}`,
-    form.notes.trim() ? `Catatan: ${form.notes.trim()}` : null,
+    form.notes.trim() ? `Catatan: ${form.notes.trim().toUpperCase()}` : null,
     '',
     'Terima kasih. Mohon sahkan pesanan dan cara pembayaran. 🙏',
   ]
     .filter((x) => x !== null)
     .join('\n')
-  return msg.toUpperCase()
 }
 
 export const whatsappLink = (text = '') =>
