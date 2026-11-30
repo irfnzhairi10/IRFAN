@@ -53,7 +53,7 @@ function PromoBox() {
     <div className="promobox">
       <label htmlFor="f-promo">Ada kod diskaun?</label>
       <div className="promobox__row">
-        <input id="f-promo" value={val} maxLength={9} autoCapitalize="characters" autoComplete="off" spellCheck="false" placeholder="XXXX-XXXX"
+        <input id="f-promo" value={val} maxLength={14} autoCapitalize="characters" autoComplete="off" spellCheck="false" placeholder="XXXX-XXXX"
           onChange={(e) => { setVal(e.target.value); setMsg(null) }}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submit() } }} />
         <button type="button" className="btn btn--outline" onClick={submit} disabled={busy}>{busy ? '...' : 'GUNA'}</button>

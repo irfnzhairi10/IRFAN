@@ -174,12 +174,16 @@ export const IMAGES = {
    ========================================================================== */
 
 /* Kod diskaun: hanya cap jari satu-hala (hash) disimpan; kod sebenar tidak. */
-/* Kod lalai (dibakar): QVS-SALE = 5% bagi pembelian RM150 ke atas; QVS-SHIP = penghantaran percuma.
-   Kedua-duanya hanya sah pada tarikh kembar: 12.12.2026, 1.1.2027 dan 2.2.2027 (waktu Malaysia). */
-const DOUBLE_DATES = ['2026-12-12', '2027-01-01', '2027-02-02']
+/* Kod lalai (dibakar), satu set bagi setiap tarikh kembar (sah pada hari itu sahaja, waktu Malaysia):
+   QVS-SALE1212 / QVS-SALE0101 / QVS-SALE0202 = 5% bagi pembelian RM150 ke atas
+   QVS-SHIP1212 / QVS-SHIP0101 / QVS-SHIP0202 = penghantaran percuma (bagi pembelian di bawah RM150) */
 export const PROMOS = {
-  '92f660202c3b39f7464caadfa3df69de02716dd46c05dca24cfa3315ba5c9037': { t: 'pct', v: 5, min: 150, on: DOUBLE_DATES },
-  '43e73f3c32c7f91363bd540dc64ac97f3449e5831064b7d8ae6fe65a898dff33': { t: 'ship', v: 0, on: DOUBLE_DATES },
+  'e38fd9656587fd72c647b4d13efe3bf72f4126ef30aa191946ac2fe5c181c5e6': { t: 'pct', v: 5, min: 150, on: ['2026-12-12'] }, // QVS-SALE1212
+  'da165597c2ea4a8c7863b28df333f8dfe0468ef40d253b29a215681c0095c00e': { t: 'ship', v: 0, on: ['2026-12-12'] }, // QVS-SHIP1212
+  '5e076d3d2d674ac16a7b5d346f635e64f896c3c5f139247c9a9ae4ae877c1dc1': { t: 'pct', v: 5, min: 150, on: ['2027-01-01'] }, // QVS-SALE0101
+  'b680cd3a607069ed4c072e0065bb3be780eec09511afdc85397f99218af2f697': { t: 'ship', v: 0, on: ['2027-01-01'] }, // QVS-SHIP0101
+  'f071b9facb5622245fbeabcb9b46c03850f2e382b16e20418aa0d7d90c99a073': { t: 'pct', v: 5, min: 150, on: ['2027-02-02'] }, // QVS-SALE0202
+  'e5ec08aaf2646440de7bf2bbec5922fd115b162ed356b153e1b5a65dbc35dbae': { t: 'ship', v: 0, on: ['2027-02-02'] }, // QVS-SHIP0202
 }
 
 export function applyConfig(c) {
