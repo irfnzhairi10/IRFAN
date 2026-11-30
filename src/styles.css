@@ -228,7 +228,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .iran__bg { position: absolute; inset: 0; z-index: -1; }
 .iran__visual, .iran__field { width: 100%; height: 100%; }
 .iran__visual > img { width: 100%; height: 100%; object-fit: cover; }
-.iran__veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(74, 20, 37, .9) 0%, rgba(74, 20, 37, .62) 45%, rgba(48, 40, 32, .85) 100%); }
+.iran__veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(74, 20, 37, .78) 0%, rgba(74, 20, 37, .55) 45%, rgba(48, 40, 32, .8) 100%); }
 .iran__in { text-align: center; }
 .iran__in .h2 { max-width: 20ch; margin: 0 auto; }
 .iran__steps { display: grid; gap: 40px; margin-top: clamp(48px, 8vw, 88px); }
@@ -374,3 +374,22 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- gambar sebenar & corak mandala ---------- */
+.visual > img { width: 100%; height: 100%; object-fit: cover; }
+.hero__mandala { position: absolute; inset: 0; z-index: -1; background: var(--mandala) center top / cover no-repeat; mix-blend-mode: multiply; opacity: .85; pointer-events: none; }
+@media (min-width: 900px) { .hero__mandala { background-size: 1000px auto; background-position: center -40px; opacity: .6; -webkit-mask-image: radial-gradient(ellipse 34% 70% at 50% 24%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 34% 70% at 50% 24%, #000 30%, transparent 100%); } }
+.hero__glow { opacity: .8; }
+.story, .order, .faq { position: relative; isolation: isolate; }
+.story::before, .order::before, .faq::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--mandala) center top / min(900px, 140%) auto no-repeat; mix-blend-mode: multiply; opacity: .45; pointer-events: none; }
+.order::before { background-position: center bottom; }
+.faq::before { background-position: center bottom; opacity: .35; }
+.story__img > img { object-position: 72% center; }
+.iran__visual > img { object-position: 64% 40%; }
+@media (max-width: 799px) { .iran__veil { background: linear-gradient(180deg, rgba(74, 20, 37, .86), rgba(74, 20, 37, .74) 50%, rgba(48, 40, 32, .88)) !important; } }
+.iran__band { margin-top: clamp(48px, 8vw, 88px); aspect-ratio: 16/9; max-height: 560px; border-radius: 20px; overflow: hidden; }
+.iran__band > img { object-position: center 70%; }
+.gallery__main > img, .thumb > img { object-fit: cover; }
+.final__bg { position: absolute; inset: 0; z-index: -2; }
+.final__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(100, 30, 50, .8), rgba(74, 20, 37, .88)); }
+.final__threads { display: none; }

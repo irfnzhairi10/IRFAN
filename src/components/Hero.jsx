@@ -19,9 +19,8 @@ export default function Hero() {
 
   return (
     <section className="hero" id="atas" ref={ref}>
+      <div className="hero__mandala" aria-hidden="true" />
       <div className="hero__glow" aria-hidden="true" />
-      <div className="hero__threads hero__threads--a" aria-hidden="true"><Threads count={26} seed={31} w={500} h={400} spread={1.1} /></div>
-      <div className="hero__threads hero__threads--b" aria-hidden="true"><Threads count={18} seed={44} w={500} h={400} spread={1.1} /></div>
 
       <div className="hero__in">
         <p className="eyebrow hero__eyebrow hero__a1">Premium Iranian Super Negin Saffron</p>

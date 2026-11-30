@@ -27,6 +27,7 @@ export default function Iran() {
             </div>
           ))}
         </div>
+        <Visual slot="iranBand" alt="Petani memetik bunga saffron di ladang Iran" className="iran__band" />
       </div>
     </section>
   )

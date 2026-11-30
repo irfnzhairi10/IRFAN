@@ -87,16 +87,27 @@ export const STATES = [
    { name: 'Nama Pelanggan', location: 'Shah Alam', text: 'Ulasan sebenar...' }  */
 export const TESTIMONIALS = []
 
-/* ★ GAMBAR (pilihan)
-   Letakkan foto anda dalam folder public/images/ lalu isi laluan di bawah,
-   contohnya hero: '/images/hero.jpg'. Jika null, visual ilustrasi lalai digunakan. */
+/* ★ GAMBAR
+   Letak fail dalam src/assets/ dan import di sini. Tukar fail dengan nama sama
+   untuk menggantikan gambar. Jika null, ilustrasi lalai digunakan. */
+import mandala from '../assets/mandala.webp'
+import iranSunset from '../assets/iran-sunset.webp'
+import storyHarvester from '../assets/story-harvester.webp'
+import harvestGroup from '../assets/harvest-group.webp'
+import threadsDark from '../assets/threads-dark.webp'
+import threadsGold from '../assets/threads-gold.webp'
+import threadsLight from '../assets/threads-light.webp'
+
 export const IMAGES = {
-  hero: null,
-  story: null,
-  productMain: null,
-  productThreads: null,
-  productFlat: null,
-  iran: null,
+  mandala,                       // corak latar (hero & beberapa seksyen)
+  hero: null,                    // foto balang produk (belum ada, guna ilustrasi)
+  story: storyHarvester,
+  productMain: null,             // foto balang produk
+  productThreads: threadsDark,
+  productFlat: threadsLight,
+  iran: iranSunset,
+  iranBand: harvestGroup,
+  finalBg: threadsGold,
   waterGlass: null,
   tea: null,
   cooking: null,
