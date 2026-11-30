@@ -3,6 +3,7 @@ import { PRODUCTS, IMAGES, SITE } from '../config/store'
 import { formatRM } from '../lib/utils'
 import { useCart } from '../state/CartContext'
 import { Jar, Threads, Visual } from './Art'
+import PromoLine from './PromoLine'
 
 function Qty({ value, onChange, label = 'Kuantiti' }) {
   return (
@@ -32,7 +33,7 @@ export default function Product({ product = PRODUCTS[0] }) {
   return (
     <section className="sec product" id="produk">
       <div className="wrap">
-        {SITE.promoLine && <p className="promostrip reveal"><span aria-hidden="true" /> {SITE.promoLine} <span aria-hidden="true" /></p>}
+        {SITE.promoLine && <div className="promostrip reveal"><PromoLine text={SITE.promoLine} tone="dark" /></div>}
         <div className="sec__head">
           <p className="eyebrow reveal">Koleksi</p>
           <h2 className="h2 reveal">{product.name}</h2>

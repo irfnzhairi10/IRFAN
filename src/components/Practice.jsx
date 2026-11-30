@@ -1,4 +1,5 @@
 import { SITE } from '../config/store'
+import PromoLine from './PromoLine'
 
 const ITEMS = [
   ['Ritual Harian', 'Luangkan beberapa minit setiap hari untuk menyediakan secawan air saffron hangat. Satu rutin kecil yang cantik untuk diri sendiri.'],
@@ -25,7 +26,7 @@ export default function Practice() {
           ))}
         </div>
         <div className="practice__cta reveal">
-          {SITE.promoLine && <p className="practice__promo">{SITE.promoLine}</p>}
+          {SITE.promoLine && <PromoLine text={SITE.promoLine} tone="light" />}
           <a href="#produk" className="btn btn--burgundy">AMALKAN QAVE SAFFRON</a>
         </div>
         <p className="fine reveal">Saffron ialah bahan makanan dan setiap orang berbeza. Untuk sebarang masalah kesihatan atau emosi yang berterusan, sila berjumpa doktor atau pakar.</p>
