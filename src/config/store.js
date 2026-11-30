@@ -127,6 +127,7 @@ export const SITE = {
 /* ★ GAMBAR
    Letak fail dalam src/assets/ dan import di sini. Tukar fail dengan nama sama
    untuk menggantikan gambar. Jika null, ilustrasi lalai digunakan. */
+import logo from '../assets/logo.webp'
 import mandala from '../assets/mandala.webp'
 import iranSunset from '../assets/iran-sunset.webp'
 import storyHarvester from '../assets/story-harvester.webp'
@@ -139,6 +140,7 @@ import enjoyTea from '../assets/enjoy-tea.webp'
 import enjoyBand from '../assets/enjoy-band.webp'
 
 export const IMAGES = {
+  logo,                          // logo QAVE (lut sinar)
   mandala,                       // corak latar (hero & beberapa seksyen)
   hero: null,                    // foto balang produk (null = ilustrasi)
   story: storyHarvester,

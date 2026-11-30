@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useCart } from '../state/CartContext'
-import { STORE } from '../config/store'
+import { STORE, IMAGES } from '../config/store'
 
 const LINKS = [
   ['#kisah', 'Kisah Kami'],
@@ -49,7 +49,7 @@ export default function Header() {
           <nav className="nav nav--l" aria-label="Navigasi utama">
             {LINKS.slice(0, 2).map(([h, t]) => <a key={h} href={h}>{t}</a>)}
           </nav>
-          <a href="#atas" className="logo" aria-label="QAVE Official — ke atas">QAVE</a>
+          <a href="#atas" className="logo logo--mark" aria-label="QAVE Official — ke atas"><img src={IMAGES.logo} alt="" width="40" height="40" /><span>QAVE</span></a>
           <nav className="nav nav--r" aria-label="Navigasi sekunder">
             {LINKS.slice(2, 4).map(([h, t]) => <a key={h} href={h}>{t}</a>)}
             <a href="#faq">FAQ</a>

@@ -1,4 +1,4 @@
-import { SHIPPING, STORE } from '../config/store'
+import { SHIPPING, STORE, IMAGES } from '../config/store'
 import { whatsappLink } from '../lib/utils'
 
 export const INFO = {
@@ -34,6 +34,7 @@ export default function Footer({ onInfo, isAdmin }) {
     <footer className="footer">
       <div className="wrap footer__grid">
         <div className="footer__brand">
+          <img className="footer__emblem" src={IMAGES.logo} alt="" width="84" height="84" loading="lazy" />
           <a href="#atas" className="logo logo--light">QAVE</a>
           <p>Premium Iranian Super Negin Saffron.<br />Keindahan Saffron, Dalam Setiap Titis Keistimewaan.</p>
         </div>
