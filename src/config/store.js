@@ -113,8 +113,9 @@ export const TESTIMONIALS = [
   },
 ]
 /* Nota di bawah ulasan (kosongkan '' untuk sembunyikan) */
-export const TESTIMONIAL_NOTE =
-  'Ini ialah pengalaman peribadi seorang pelanggan. Hasil berbeza bagi setiap individu.'
+export const SITE = {
+  testimonialNote: 'Ini ialah pengalaman peribadi seorang pelanggan. Hasil berbeza bagi setiap individu.',
+}
 
 
 /* ★ GAMBAR
@@ -146,3 +147,56 @@ export const IMAGES = {
   tea: enjoyTea,
   enjoyBand,
 }
+
+
+/* ==========================================================================
+   KONFIGURASI "DIBAKAR" OLEH ADMIN
+   Apabila admin menekan "Simpan & terbitkan" di halaman admin, tetapan terkini
+   (harga, pakej, penghantaran, testimoni, kod diskaun) ditulis ke dalam halaman
+   sebagai <script id="qave-config"> dan dimuatkan di sini sebelum laman dipaparkan.
+   ========================================================================== */
+
+/* Kod diskaun: hanya cap jari satu-hala (hash) disimpan; kod sebenar tidak. */
+export const PROMOS = {} // hash -> { t: 'rm' | 'pct', v: nombor }
+
+export function applyConfig(c) {
+  if (!c || typeof c !== 'object') return
+  if (c.store) {
+    const { social, ...rest } = c.store
+    Object.assign(STORE, rest)
+    if (social) Object.assign(STORE.social, social)
+  }
+  if (c.shipping) {
+    if (typeof c.shipping.freeShippingThreshold === 'number') SHIPPING.freeShippingThreshold = c.shipping.freeShippingThreshold
+    if (c.shipping.zones) for (const k of Object.keys(c.shipping.zones)) Object.assign(SHIPPING.zones[k] || (SHIPPING.zones[k] = {}), c.shipping.zones[k])
+  }
+  if (Array.isArray(c.variants) && c.variants.length) PRODUCTS[0].variants = c.variants
+  if (Array.isArray(c.testimonials)) TESTIMONIALS.splice(0, TESTIMONIALS.length, ...c.testimonials)
+  if (typeof c.testimonialNote === 'string') SITE.testimonialNote = c.testimonialNote
+  if (c.promos && typeof c.promos === 'object') Object.assign(PROMOS, c.promos)
+}
+
+/* Salinan data semasa yang boleh disunting admin */
+export function snapshotConfig() {
+  const clone = (x) => JSON.parse(JSON.stringify(x))
+  return {
+    v: 1,
+    store: {
+      whatsappNumber: STORE.whatsappNumber,
+      email: STORE.email,
+      deliveryEstimate: STORE.deliveryEstimate,
+      operatingHours: STORE.operatingHours,
+      social: clone(STORE.social),
+    },
+    shipping: clone(SHIPPING),
+    variants: clone(PRODUCTS[0].variants),
+    testimonials: clone(TESTIMONIALS),
+    testimonialNote: SITE.testimonialNote,
+    promos: clone(PROMOS),
+  }
+}
+
+try {
+  const el = typeof document !== 'undefined' && document.getElementById('qave-config')
+  if (el) applyConfig(JSON.parse(el.textContent))
+} catch { /* abaikan konfigurasi rosak */ }

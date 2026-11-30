@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CartProvider } from './state/CartContext'
 import useReveal from './hooks/useReveal'
 import { PRODUCTS, SHIPPING } from './config/store'
@@ -17,6 +17,8 @@ import Footer from './components/Footer'
 import CartDrawer from './components/CartDrawer'
 import FloatingWhatsApp from './components/FloatingWhatsApp'
 import InfoModal from './components/InfoModal'
+import Admin from './components/Admin'
+import { useRuntime } from './lib/admin'
 
 function Schema() {
   const p = PRODUCTS[0]
@@ -34,7 +36,7 @@ function Schema() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
 }
 
-export default function App() {
+function Store({ isAdmin }) {
   const [info, setInfo] = useState(null)
   useReveal()
   return (
@@ -53,11 +55,23 @@ export default function App() {
         <Faq />
         <FinalCTA />
       </main>
-      <Footer onInfo={setInfo} />
+      <Footer onInfo={setInfo} isAdmin={isAdmin} />
       <CartDrawer />
       <FloatingWhatsApp />
       <InfoModal id={info} onClose={() => setInfo(null)} />
       <Schema />
     </CartProvider>
   )
+}
+
+export default function App() {
+  const rt = useRuntime()
+  const [hash, setHash] = useState(() => (typeof location !== 'undefined' ? location.hash : ''))
+  useEffect(() => {
+    const on = () => setHash(location.hash)
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  if (hash === '#admin') return <Admin rt={rt} />
+  return <Store isAdmin={rt.isAdmin} />
 }

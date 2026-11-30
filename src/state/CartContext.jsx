@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, useCallback } from 'react'
 import { findLine, shippingFor } from '../lib/utils'
+import { checkKod, discountFor } from '../lib/promo'
 
 const KEY = 'qave-cart-v1'
 const Ctx = createContext(null)
@@ -40,6 +41,7 @@ export function CartProvider({ children }) {
   const [open, setOpen] = useState(false)
   const [view, setView] = useState('cart') // 'cart' | 'checkout' | 'done'
   const [toast, setToast] = useState(null)
+  const [promo, setPromo] = useState(null)
 
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(items)) } catch { /* abaikan */ }
@@ -54,12 +56,13 @@ export function CartProvider({ children }) {
   const lines = useMemo(() => items.map(findLine).filter(Boolean), [items])
   const count = lines.reduce((n, l) => n + l.qty, 0)
   const subtotal = lines.reduce((n, l) => n + l.lineTotal, 0)
+  const discount = promo && subtotal ? discountFor(subtotal, promo) : 0
 
   const openCart = useCallback((v = 'cart') => { setView(v); setOpen(true) }, [])
   const closeCart = useCallback(() => setOpen(false), [])
 
   const value = {
-    lines, count, subtotal, open, view, setView, toast,
+    lines, count, subtotal, discount, promo, open, view, setView, toast,
     openCart, closeCart,
     add: (productId, variantId, qty = 1, { silent } = {}) => {
       dispatch({ type: 'add', productId, variantId, qty })
@@ -72,7 +75,21 @@ export function CartProvider({ children }) {
     changeQty: (productId, variantId, delta) => dispatch({ type: 'qty', productId, variantId, delta }),
     remove: (productId, variantId) => dispatch({ type: 'remove', productId, variantId }),
     clear: () => dispatch({ type: 'clear' }),
-    shippingFor: (stateName) => shippingFor(subtotal, stateName),
+    shippingFor: (stateName) => shippingFor(subtotal - discount, stateName),
+    /* pulangkan { ok, msg } */
+    applyPromo: async (raw) => {
+      if (!String(raw || '').trim()) return { ok: false, msg: 'Sila masukkan kod diskaun.' }
+      try {
+        const r = await checkKod(raw)
+        if (r === 'expired') return { ok: false, msg: 'Kod ini telah tamat tempoh.' }
+        if (!r) return { ok: false, msg: 'Kod tidak sah. Sila semak ejaan dan cuba lagi.' }
+        setPromo(r)
+        return { ok: true, promo: r }
+      } catch {
+        return { ok: false, msg: 'Kod diskaun tidak dapat disemak pada pelayar ini.' }
+      }
+    },
+    clearPromo: () => setPromo(null),
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

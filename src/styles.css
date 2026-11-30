@@ -435,3 +435,56 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .testi__note { text-align: center; font-size: 12.5px; color: var(--muted); max-width: 52ch; margin: 28px auto 0; }
 .testi__grid--two { grid-template-columns: 1fr; align-items: start; }
 @media (min-width: 900px) { .testi__grid--two { grid-template-columns: 1fr 1fr; gap: 24px; } }
+
+/* ---------- kod diskaun & amaran borang ---------- */
+.promobox { margin: 18px 0 6px; padding-top: 16px; border-top: 1px dashed var(--line); display: grid; gap: 8px; }
+.promobox label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.promobox__row { display: flex; gap: 8px; }
+.promobox__row input { flex: 1; min-width: 0; font: 600 16px var(--sans); letter-spacing: .14em; text-transform: uppercase; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; min-height: 48px; }
+.promobox__row input:focus { outline: 0; border-color: var(--burgundy); box-shadow: 0 0 0 3px rgba(100, 30, 50, .12); }
+.promobox__row .btn { min-height: 48px; padding: 0 20px; }
+.promobox__ok { font-size: 14px; color: #2f6b3f; background: #e7ecd9; border-radius: 12px; padding: 12px 14px; margin: 0; }
+.promobox__bad { font-size: 13px; color: #b3382c; margin: 0; }
+.sum--d { color: #2f6b3f; }
+.totals__d { color: #2f6b3f; }
+.field.warn input, .field.warn select { border-color: #c98a1a; }
+.field .warnmsg { color: #8a5a00; font-size: 12.5px; }
+.problems { margin: 18px 0 10px; padding: 14px 16px; border-radius: 14px; font-size: 13.5px; line-height: 1.55; }
+.problems--info { background: var(--ivory-2); color: var(--muted); }
+.problems--ok { background: #e7ecd9; color: #2f6b3f; font-weight: 500; }
+.problems--warn { background: #f8ebcf; color: #7a4f00; }
+.problems--bad { background: #fdf0ef; color: #b3382c; }
+.problems ul { margin: 6px 0 0; padding-left: 18px; list-style: disc; display: grid; gap: 3px; }
+.problems li button { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- ulasan ---------- */
+.testi__stars { color: var(--gold); letter-spacing: .12em; font-size: 15px; margin-bottom: 4px; }
+.testi__stars i { font-style: normal; color: rgba(185, 154, 89, .3); }
+.testi__cta { text-align: center; margin: 36px auto 0; display: grid; gap: 14px; justify-items: center; }
+.testi__cta p { font: italic 400 22px var(--serif); color: var(--burgundy); }
+.modal__box--rv { max-width: 480px; }
+.rv-form { display: grid; gap: 4px; }
+.rv-lead { font-size: 14px; color: var(--muted); margin-bottom: 8px !important; }
+.rv-lbl { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.rv-form .field input, .rv-form .field textarea { width: 100%; font: 16px/1.4 var(--sans); background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; }
+.rv-form .field input:focus, .rv-form .field textarea:focus { outline: 0; border-color: var(--burgundy); box-shadow: 0 0 0 3px rgba(100, 30, 50, .12); }
+.rv-form .field.err input, .rv-form .field.err textarea { border-color: #b3382c; }
+.rv-form .field.warn textarea, .rv-form .field.warn input { border-color: #c98a1a; }
+.rv-form .field { margin-bottom: 8px; }
+.rv-form small { font-size: 12.5px; color: #b3382c; }
+.rv-form small.warnmsg { color: #8a5a00; }
+.rv-count { font-size: 11.5px; color: var(--muted); text-align: right; }
+.rv-stars { display: flex; gap: 4px; }
+.rv-stars button { font-size: 34px; line-height: 1; width: 44px; height: 44px; color: rgba(185, 154, 89, .35); transition: transform .2s var(--ease), color .2s; }
+.rv-stars button.on { color: var(--gold); }
+.rv-stars button:active { transform: scale(.9); }
+.rv-stars.err button { color: rgba(179, 56, 44, .4); }
+.rv-consent { margin: 4px 0 8px; font-size: 14px; }
+.rv-consent label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; color: var(--espresso); }
+.rv-consent input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--burgundy); }
+.rv-consent.err span { color: #b3382c; }
+.rv-done { display: grid; gap: 14px; justify-items: start; }
+.rv-done p { color: var(--muted); }
+.rv-done h2 { margin: 0; }
+.rv-form .btn { margin-top: 8px; }
+.testi__card--long figcaption .testi__stars { display: block; }

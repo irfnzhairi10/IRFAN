@@ -18,3 +18,12 @@ npm run build      # keluaran ke dist/
 - `IMAGES` — letak foto sebenar dalam `public/images/` dan isi laluan
 
 Harga & kadar dalam fail itu hanyalah contoh; sila ganti.
+
+## Halaman admin (`#admin`)
+Berfungsi apabila laman dibuka sebagai Artifact oleh pemilik/editor (perlukan keupayaan `db`, `user`, `artifact`, `downloads`).
+- **Pesanan:** pelanggan menghantar pesanan melalui WhatsApp; admin tampal mesej, semak, simpan; kemas kini status bayaran/hantar/tracking/nota; eksport CSV.
+- **Ulasan:** pelanggan menghantar ulasan (butang "Tulis ulasan anda"); admin tampal, semak, kemudian "Tambah ke testimoni".
+- **Kod diskaun:** jana kod (% atau RM, tarikh tamat), salin mesej, matikan. Hanya hash disimpan dalam halaman awam.
+- **Tetapan:** harga/pakej/kandungan, penghantaran, WhatsApp, e-mel, pautan sosial.
+Perubahan yang pelanggan perlu nampak (harga, kod, testimoni) "dibakar" ke dalam halaman melalui butang **Simpan & terbitkan**.
+Binaan statik biasa (`npm run build`) tidak mempunyai pangkalan data, jadi halaman admin dipaparkan sebagai tidak tersedia.

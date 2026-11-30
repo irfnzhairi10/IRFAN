@@ -29,7 +29,7 @@ export const INFO = {
   },
 }
 
-export default function Footer({ onInfo }) {
+export default function Footer({ onInfo, isAdmin }) {
   return (
     <footer className="footer">
       <div className="wrap footer__grid">
@@ -60,6 +60,7 @@ export default function Footer({ onInfo }) {
       </div>
       <div className="wrap footer__legal">
         <span>© {new Date().getFullYear()} {STORE.brand}. Hak cipta terpelihara.</span>
+        {isAdmin && <a href="#admin">Admin</a>}
       </div>
     </footer>
   )

@@ -1,6 +1,11 @@
-import { TESTIMONIALS, TESTIMONIAL_NOTE } from '../config/store'
+import { useState } from 'react'
+import { TESTIMONIALS, SITE } from '../config/store'
+import ReviewModal from './ReviewModal'
+
+const Stars = ({ n }) => <span className="testi__stars" role="img" aria-label={`${n} daripada 5 bintang`}>{'★'.repeat(n)}<i>{'★'.repeat(5 - n)}</i></span>
 
 export default function Testimonials() {
+  const [reviewing, setReviewing] = useState(false)
   const real = TESTIMONIALS.length > 0
   const list = real ? TESTIMONIALS : [0, 1, 2]
   const grid = real ? (list.length === 1 ? 'testi__grid--one' : 'testi__grid--two') : ''
@@ -20,7 +25,7 @@ export default function Testimonials() {
                 {real ? (
                   <>
                     <blockquote>{paras.map((p, j) => <p key={j}>{p}</p>)}</blockquote>
-                    <figcaption><b>{t.name}</b>{(t.label || t.location) && <span>{t.label || t.location}</span>}</figcaption>
+                    <figcaption>{t.rating ? <Stars n={t.rating} /> : null}<b>{t.name}</b>{(t.label || t.location) && <span>{[t.label, t.location].filter(Boolean).join(' · ')}</span>}</figcaption>
                   </>
                 ) : (
                   <>
@@ -32,8 +37,13 @@ export default function Testimonials() {
             )
           })}
         </div>
-        {real && TESTIMONIAL_NOTE && <p className="testi__note reveal">{TESTIMONIAL_NOTE}</p>}
+        <div className="testi__cta reveal">
+          <p>Sudah mencuba saffron QAVE?</p>
+          <button className="btn btn--outline" onClick={() => setReviewing(true)}>TULIS ULASAN ANDA</button>
+        </div>
+        {real && SITE.testimonialNote && <p className="testi__note reveal">{SITE.testimonialNote}</p>}
       </div>
+      {reviewing && <ReviewModal onClose={() => setReviewing(false)} />}
     </section>
   )
 }

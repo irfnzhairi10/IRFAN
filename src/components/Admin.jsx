@@ -1,0 +1,566 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { snapshotConfig } from '../config/store'
+import { fmtKod, genKod, hashKod, promoLabel } from '../lib/promo'
+import { buildDocument, ordersToCSV, parseOrderMessage, parseReviewMessage, rm } from '../lib/admin'
+import './admin.css'
+
+const BAYAR = { belum: 'Belum bayar', deposit: 'Deposit', sudah: 'Sudah bayar' }
+const HANTAR = { baru: 'Baru', dibungkus: 'Dibungkus', dihantar: 'Dihantar', selesai: 'Selesai', dibatal: 'Dibatalkan' }
+const clone = (x) => JSON.parse(JSON.stringify(x))
+const waPhone = (p) => { const d = String(p).replace(/\D/g, ''); return d.startsWith('0') ? '6' + d : d }
+const fmtDate = (ts) => new Date(ts).toLocaleDateString('ms-MY', { day: '2-digit', month: 'short', year: 'numeric' })
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true } catch {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select()
+    let ok = false; try { ok = document.execCommand('copy') } catch { /* abaikan */ }
+    ta.remove(); return ok
+  }
+}
+
+function cfgErrors(c) {
+  const e = []
+  if (!/^60\d{8,10}$/.test(String(c.store.whatsappNumber))) e.push('No. WhatsApp mesti format antarabangsa tanpa + (cth: 601123103231).')
+  if (!/^\S+@\S+\.\S+$/.test(c.store.email)) e.push('E-mel tidak sah.')
+  const f = c.shipping
+  if (!(f.zones.west.fee >= 0) || !(f.zones.east.fee >= 0) || !(f.freeShippingThreshold >= 0)) e.push('Kadar penghantaran mesti nombor 0 atau lebih.')
+  c.variants.forEach((v) => {
+    if (!v.name.trim()) e.push(`Nama pakej ${v.id} kosong.`)
+    if (!(v.price > 0)) e.push(`Harga ${v.name || v.id} mesti lebih daripada 0.`)
+    if (!v.includes.length) e.push(`${v.name || v.id}: senarai kandungan kosong.`)
+  })
+  c.testimonials.forEach((t, i) => {
+    if (!t.name.trim()) e.push(`Testimoni ${i + 1}: nama kosong.`)
+    if (!(Array.isArray(t.text) ? t.text.join('') : t.text).trim()) e.push(`Testimoni ${i + 1}: teks kosong.`)
+  })
+  return e
+}
+
+export default function Admin({ rt }) {
+  const { ready, db, artifact, downloads, isAdmin } = rt
+  const [tab, setTab] = useState('pesanan')
+  const [cfg, setCfg] = useState(() => snapshotConfig())
+  const [dirty, setDirty] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState(null)
+  const [orders, setOrders] = useState(null)
+  const [reviews, setReviews] = useState(null)
+  const [kods, setKods] = useState(null)
+  const [loadWarn, setLoadWarn] = useState(false)
+
+  const ok = (text) => setNote({ kind: 'ok', text })
+  const bad = (text) => setNote({ kind: 'bad', text })
+  const edit = (fn) => { setCfg((c) => { const n = clone(c); fn(n); return n }); setDirty(true) }
+
+  useEffect(() => {
+    if (!db || !isAdmin) return
+    const timer = setTimeout(() => setLoadWarn(true), 10000)
+    const clear = () => { clearTimeout(timer); setLoadWarn(false) }
+    const err = () => bad('Data tidak dapat dimuatkan. Cuba muat semula halaman.')
+    const u1 = db.collection('orders').onSnapshot((s) => { if (!s.metadata.fromCache) clear(); setOrders(s.docs.map((d) => ({ id: d.id, ...d.data() }))) }, err)
+    const u2 = db.collection('reviews').onSnapshot((s) => setReviews(s.docs.map((d) => ({ id: d.id, ...d.data() }))), err)
+    const u3 = db.collection('kod').onSnapshot((s) => setKods(s.docs.map((d) => ({ id: d.id, ...d.data() }))), err)
+    return () => { clearTimeout(timer); u1(); u2(); u3() }
+  }, [db, isAdmin])
+
+  async function publish(next = cfg) {
+    const errs = cfgErrors(next)
+    if (errs.length) { setNote({ kind: 'bad', text: 'Tidak dapat menerbitkan:', list: errs }); return false }
+    if (!artifact) { bad('Penerbitan tidak tersedia dalam paparan ini.'); return false }
+    setBusy(true)
+    try {
+      await artifact.publish(buildDocument(next))
+      ok('Berjaya diterbitkan. Halaman akan dimuat semula sebentar lagi.')
+      setDirty(false)
+      return true
+    } catch (e) {
+      const msg = {
+        conflict: 'Versi yang lebih baharu telah diterbitkan oleh orang lain. Halaman akan dimuat semula, sila ulang perubahan anda.',
+        not_writer: 'Akaun anda tidak mempunyai kebenaran menerbitkan halaman ini.',
+        not_granted: 'Akaun anda tidak mempunyai kebenaran menerbitkan halaman ini.',
+        too_large: 'Halaman terlalu besar untuk diterbitkan.',
+        rate_limited: 'Terlalu kerap menerbitkan. Tunggu sebentar dan cuba lagi.',
+      }[e?.code] || e?.message || 'Penerbitan gagal. Cuba lagi.'
+      bad(msg)
+      return false
+    } finally { setBusy(false) }
+  }
+
+  if (!ready) return <div className="ad ad--center"><p>Memuatkan…</p></div>
+  if (!db || !isAdmin) {
+    return (
+      <div className="ad ad--center">
+        <h1>Halaman Admin</h1>
+        <p>{!db && !isAdmin
+          ? 'Halaman ini hanya berfungsi apabila dibuka sebagai admin melalui pautan Artifact (pangkalan data diperlukan).'
+          : 'Hanya admin yang dibenarkan membuka halaman ini. Sila log masuk dengan akaun admin.'}</p>
+        <a className="ad-btn" href="#atas">← Kembali ke kedai</a>
+      </div>
+    )
+  }
+
+  const tabs = [['pesanan', 'Pesanan'], ['ulasan', 'Ulasan'], ['kod', 'Kod diskaun'], ['tetapan', 'Tetapan']]
+  const newReviews = (reviews || []).filter((r) => (r.status || 'baru') === 'baru').length
+
+  return (
+    <div className="ad">
+      <header className="ad-head">
+        <div>
+          <h1>QAVE Admin</h1>
+          <a href="#atas" className="ad-link">← Kembali ke kedai</a>
+        </div>
+        <nav className="ad-tabs" role="tablist">
+          {tabs.map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+              {l}{k === 'ulasan' && newReviews > 0 ? <b>{newReviews}</b> : null}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      {note && (
+        <div className={`ad-note ad-note--${note.kind}`} role={note.kind === 'bad' ? 'alert' : 'status'}>
+          <span>{note.text}</span>
+          {note.list && <ul>{note.list.map((x) => <li key={x}>{x}</li>)}</ul>}
+          <button onClick={() => setNote(null)} aria-label="Tutup">×</button>
+        </div>
+      )}
+      {loadWarn && <div className="ad-note ad-note--warn">Data belum dapat dicapai. Mungkin tidak terkini.</div>}
+
+      {tab === 'pesanan' && <OrdersTab db={db} orders={orders} downloads={downloads} kods={kods} ok={ok} bad={bad} />}
+      {tab === 'ulasan' && <ReviewsTab db={db} reviews={reviews} cfg={cfg} edit={edit} publish={publish} busy={busy} ok={ok} bad={bad} />}
+      {tab === 'kod' && <CodesTab db={db} kods={kods} orders={orders} cfg={cfg} setCfg={setCfg} publish={publish} busy={busy} ok={ok} bad={bad} />}
+      {tab === 'tetapan' && <SettingsTab cfg={cfg} edit={edit} />}
+
+      {dirty && (
+        <div className="ad-bar" role="region" aria-label="Perubahan belum diterbitkan">
+          <span>Ada perubahan yang belum diterbitkan ke laman pelanggan.</span>
+          <div>
+            <button className="ad-btn ad-btn--ghost" disabled={busy} onClick={() => { setCfg(snapshotConfig()); setDirty(false) }}>Buang</button>
+            <button className="ad-btn" disabled={busy} onClick={() => publish()}>{busy ? 'Menerbitkan…' : 'Simpan & terbitkan'}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* =====================  PESANAN  ===================== */
+function OrdersTab({ db, orders, downloads, kods, ok, bad }) {
+  const [text, setText] = useState('')
+  const [prev, setPrev] = useState(null)
+  const [q, setQ] = useState('')
+  const [fb, setFb] = useState('')
+  const [fh, setFh] = useState('')
+
+  const list = useMemo(() => (orders || []).slice().sort((a, b) => (b.tarikh || 0) - (a.tarikh || 0)), [orders])
+  const shown = list.filter((o) => {
+    if (fb && o.bayar !== fb) return false
+    if (fh && o.hantar !== fh) return false
+    if (q) {
+      const hay = `${o.ref} ${o.nama} ${o.telefon} ${o.alamat} ${o.poskod} ${o.nota || ''}`.toLowerCase()
+      if (!hay.includes(q.trim().toLowerCase())) return false
+    }
+    return true
+  })
+  const active = list.filter((o) => o.hantar !== 'dibatal')
+  const stats = {
+    n: active.length,
+    all: active.reduce((a, o) => a + (o.total || 0), 0),
+    paid: active.filter((o) => o.bayar === 'sudah').reduce((a, o) => a + (o.total || 0), 0),
+    unpaid: active.filter((o) => o.bayar !== 'sudah').length,
+    todo: active.filter((o) => ['baru', 'dibungkus'].includes(o.hantar)).length,
+  }
+
+  const check = () => {
+    const r = parseOrderMessage(text)
+    const dup = list.find((o) => o.ref === r.d.ref)
+    const kodUsed = r.d.kod ? list.filter((o) => o.kod === r.d.kod) : []
+    setPrev({ ...r, dup, kodUsed })
+  }
+  const save = async () => {
+    try {
+      const { d } = prev
+      const ref = db.doc('orders/' + d.ref)
+      const ex = await ref.get()
+      if (ex.exists) { bad('Tempahan ini sudah ada. Tidak disimpan semula.'); return }
+      await ref.set({ ...d, bayar: 'belum', deposit: 0, hantar: 'baru', tracking: '', nota: '', createdAt: Date.now() })
+      ok(`Tempahan ${d.ref} disimpan.`); setPrev(null); setText('')
+    } catch { bad('Tempahan tidak dapat disimpan. Cuba lagi.') }
+  }
+  const exportCsv = async () => {
+    if (!downloads) return bad('Muat turun tidak tersedia dalam paparan ini.')
+    try { await downloads.save({ filename: `tempahan-qave-${new Date().toISOString().slice(0, 10)}.csv`, data: ordersToCSV(list) }) } catch (e) { if (e?.code !== 'declined') bad('Fail tidak dapat disimpan.') }
+  }
+
+  return (
+    <section className="ad-sec">
+      <details className="ad-card" open>
+        <summary>Masukkan pesanan dari WhatsApp</summary>
+        <p className="ad-muted">Salin mesej pesanan pelanggan dari WhatsApp, tampal di bawah, kemudian tekan Semak.</p>
+        <textarea id="ad-imp" rows="8" value={text} onChange={(e) => { setText(e.target.value); setPrev(null) }} placeholder="Tampal mesej PESANAN BARU di sini" />
+        <button className="ad-btn" disabled={!text.trim()} onClick={check}>Semak</button>
+        {prev && (
+          <div className="ad-prev">
+            {prev.errs.length > 0 && <div className="ad-alert ad-alert--bad"><b>Tidak dapat disimpan:</b><ul>{prev.errs.map((e) => <li key={e}>{e}</li>)}</ul></div>}
+            {prev.dup && <div className="ad-alert ad-alert--bad">No. rujukan {prev.d.ref} sudah ada dalam senarai. Tidak disimpan dua kali.</div>}
+            {prev.warns.map((w) => <div key={w} className="ad-alert ad-alert--warn">{w}</div>)}
+            {prev.kodUsed.length > 0 && <div className="ad-alert ad-alert--warn">Kod {fmtKod(prev.d.kod)} sudah digunakan dalam {prev.kodUsed.length} pesanan lain ({prev.kodUsed.map((o) => o.ref).join(', ')}). Satu kod sepatutnya sekali sahaja.</div>}
+            {!prev.errs.length && (
+              <>
+                <dl className="ad-dl">
+                  <dt>Rujukan</dt><dd>{prev.d.ref}</dd>
+                  <dt>Penerima</dt><dd>{prev.d.nama} · {prev.d.telefon}</dd>
+                  <dt>Alamat</dt><dd>{prev.d.alamat}, {prev.d.poskod} {prev.d.negeri}</dd>
+                  <dt>Item</dt><dd>{prev.d.items.map((i) => `${i.qty} × ${i.nama}`).join('; ')}</dd>
+                  <dt>Jumlah</dt><dd>{rm(prev.d.total)}{prev.d.kod ? ` (kod ${fmtKod(prev.d.kod)}, −${rm(prev.d.diskaun)})` : ''}</dd>
+                </dl>
+                <button className="ad-btn" disabled={!!prev.dup} onClick={save}>Simpan tempahan</button>
+              </>
+            )}
+          </div>
+        )}
+      </details>
+
+      <div className="ad-stats">
+        <div><b>{stats.n}</b><span>Tempahan</span></div>
+        <div><b>{rm(stats.all)}</b><span>Jumlah nilai</span></div>
+        <div><b>{rm(stats.paid)}</b><span>Sudah dibayar</span></div>
+        <div><b>{stats.unpaid}</b><span>Belum langsai</span></div>
+        <div><b>{stats.todo}</b><span>Perlu dihantar</span></div>
+      </div>
+
+      <div className="ad-filters">
+        <input id="ad-q" type="search" placeholder="Cari nama, telefon, no. rujukan…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select id="ad-fb" value={fb} onChange={(e) => setFb(e.target.value)} aria-label="Tapis bayaran"><option value="">Semua bayaran</option>{Object.entries(BAYAR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        <select id="ad-fh" value={fh} onChange={(e) => setFh(e.target.value)} aria-label="Tapis penghantaran"><option value="">Semua status hantar</option>{Object.entries(HANTAR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        <button className="ad-btn ad-btn--ghost" onClick={exportCsv} disabled={!list.length}>Muat turun CSV</button>
+      </div>
+
+      {orders === null ? <p className="ad-muted">Memuatkan tempahan…</p> : shown.length === 0 ? (
+        <p className="ad-empty">{list.length ? 'Tiada tempahan sepadan dengan tapisan.' : 'Belum ada tempahan. Tampal pesanan WhatsApp pertama di atas.'}</p>
+      ) : (
+        <div className="ad-list">{shown.map((o) => <OrderCard key={o.id} o={o} db={db} used={o.kod ? list.filter((x) => x.kod === o.kod).length : 0} ok={ok} bad={bad} />)}</div>
+      )}
+    </section>
+  )
+}
+
+function OrderCard({ o, db, used, bad }) {
+  const [del, setDel] = useState(false)
+  const upd = async (patch) => { try { await db.doc('orders/' + o.id).update(patch) } catch { bad('Perubahan tidak dapat disimpan.') } }
+  return (
+    <article className={`ad-order ${o.hantar === 'dibatal' ? 'is-off' : ''}`}>
+      <header>
+        <div><b>{o.ref}</b><span className="ad-muted"> · {fmtDate(o.tarikh || o.createdAt)}</span></div>
+        <b className="ad-total">{rm(o.total)}</b>
+      </header>
+      <p className="ad-who"><b>{o.nama}</b> · <a href={`https://wa.me/${waPhone(o.telefon)}`} target="_blank" rel="noopener noreferrer">{o.telefon}</a></p>
+      <p className="ad-addr">{o.alamat}, {o.poskod} {o.negeri}</p>
+      <ul className="ad-items">{(o.items || []).map((i, k) => <li key={k}><span>{i.qty} × {i.nama}</span><span>{rm(i.jumlah)}</span></li>)}</ul>
+      <p className="ad-muted ad-sub">Kecil {rm(o.subtotal)}{o.kod ? ` · kod ${fmtKod(o.kod)} −${rm(o.diskaun)}` : ''} · hantar {o.shipping === 0 ? 'percuma' : rm(o.shipping)}</p>
+      {o.kod && used > 1 && <p className="ad-alert ad-alert--warn">Kod {fmtKod(o.kod)} digunakan dalam {used} pesanan.</p>}
+      {o.catatan && <p className="ad-sub"><b>Catatan pelanggan:</b> {o.catatan}</p>}
+      <div className="ad-ctrl">
+        <label>Bayaran
+          <select value={o.bayar || 'belum'} onChange={(e) => upd({ bayar: e.target.value })} className={`ad-pill ad-pill--${o.bayar || 'belum'}`}>
+            {Object.entries(BAYAR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        {o.bayar === 'deposit' && (
+          <label>Deposit (RM)
+            <input type="number" min="0" step="0.01" defaultValue={o.deposit || ''} key={'d' + o.deposit} onBlur={(e) => { const v = parseFloat(e.target.value) || 0; if (v !== (o.deposit || 0)) upd({ deposit: v }) }} />
+          </label>
+        )}
+        <label>Status hantar
+          <select value={o.hantar || 'baru'} onChange={(e) => upd({ hantar: e.target.value })}>
+            {Object.entries(HANTAR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        <label>No. tracking
+          <input defaultValue={o.tracking || ''} key={'t' + o.tracking} placeholder="Pilihan" onBlur={(e) => { const v = e.target.value.trim(); if (v !== (o.tracking || '')) upd({ tracking: v }) }} />
+        </label>
+      </div>
+      <label className="ad-nota">Nota admin
+        <textarea rows="2" defaultValue={o.nota || ''} key={'n' + o.nota} placeholder="Nota dalaman" onBlur={(e) => { const v = e.target.value.trim(); if (v !== (o.nota || '')) upd({ nota: v }) }} />
+      </label>
+      <footer>
+        {del
+          ? <><span className="ad-muted">Padam tempahan ini?</span><button className="ad-link ad-link--bad" onClick={async () => { try { await db.doc('orders/' + o.id).delete() } catch { bad('Tidak dapat dipadam.') } }}>Ya, padam</button><button className="ad-link" onClick={() => setDel(false)}>Batal</button></>
+          : <button className="ad-link" onClick={() => setDel(true)}>Padam</button>}
+      </footer>
+    </article>
+  )
+}
+
+/* =====================  ULASAN  ===================== */
+const textToParas = (t) => String(t || '').split(/\n{2,}/).map((s) => s.trim()).filter(Boolean)
+const parasToText = (t) => (Array.isArray(t) ? t.join('\n\n') : t || '')
+
+function ReviewsTab({ db, reviews, cfg, edit, publish, busy, ok, bad }) {
+  const [text, setText] = useState('')
+  const [prev, setPrev] = useState(null)
+  const [confirmId, setConfirmId] = useState(null)
+  const [man, setMan] = useState({ name: '', location: '', rating: 0, text: '' })
+  const sorted = (reviews || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+
+  const save = async () => {
+    try {
+      const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)
+      await db.doc('reviews/' + id).set({ ...prev.d, status: 'baru', createdAt: Date.now() })
+      ok('Ulasan disimpan dalam peti masuk.'); setPrev(null); setText('')
+    } catch { bad('Ulasan tidak dapat disimpan.') }
+  }
+  const addToTesti = async (r) => {
+    if (!r.consent && confirmId !== r.id) { setConfirmId(r.id); return }
+    const t = { name: r.name, location: r.location || '', rating: r.rating || 0, text: r.text }
+    const next = clone(cfg); next.testimonials.push(t)
+    try { await db.doc('reviews/' + r.id).update({ status: 'ditambah' }) } catch { return bad('Status ulasan tidak dapat dikemas kini.') }
+    edit((c) => c.testimonials.push(t))
+    await publish(next)
+  }
+  const setStatus = async (r, status) => { try { await db.doc('reviews/' + r.id).update({ status }) } catch { bad('Tidak dapat dikemas kini.') } }
+  const addManual = () => {
+    if (!man.name.trim() || man.text.trim().length < 10) return bad('Isi nama dan teks testimoni (sekurang-kurangnya 10 aksara).')
+    edit((c) => c.testimonials.push({ name: man.name.trim(), location: man.location.trim(), rating: man.rating || 0, text: textToParas(man.text) }))
+    setMan({ name: '', location: '', rating: 0, text: '' })
+    ok('Testimoni ditambah. Tekan "Simpan & terbitkan" untuk memaparkannya.')
+  }
+
+  return (
+    <section className="ad-sec">
+      <details className="ad-card" open>
+        <summary>Masukkan ulasan dari WhatsApp</summary>
+        <p className="ad-muted">Pelanggan menghantar ulasan melalui butang "Tulis ulasan anda" di laman. Tampal mesej itu di sini.</p>
+        <textarea id="ad-rimp" rows="7" value={text} onChange={(e) => { setText(e.target.value); setPrev(null) }} placeholder="Tampal mesej ULASAN PELANGGAN di sini" />
+        <button className="ad-btn" disabled={!text.trim()} onClick={() => setPrev(parseReviewMessage(text))}>Semak</button>
+        {prev && (
+          <div className="ad-prev">
+            {prev.errs.length > 0 && <div className="ad-alert ad-alert--bad"><b>Tidak dapat disimpan:</b><ul>{prev.errs.map((e) => <li key={e}>{e}</li>)}</ul></div>}
+            {prev.warns.map((w) => <div key={w} className="ad-alert ad-alert--warn">{w}</div>)}
+            {!prev.errs.length && (
+              <>
+                <blockquote className="ad-quote"><b>{prev.d.name}</b>{prev.d.location ? ` · ${prev.d.location}` : ''} · {'★'.repeat(prev.d.rating)}<p>{prev.d.text}</p></blockquote>
+                <button className="ad-btn" onClick={save}>Simpan ke peti masuk</button>
+              </>
+            )}
+          </div>
+        )}
+      </details>
+
+      <h2 className="ad-h2">Peti masuk ulasan</h2>
+      {reviews === null ? <p className="ad-muted">Memuatkan…</p> : sorted.length === 0 ? <p className="ad-empty">Tiada ulasan lagi.</p> : (
+        <div className="ad-list">
+          {sorted.map((r) => (
+            <article key={r.id} className={`ad-order ${r.status === 'ditolak' ? 'is-off' : ''}`}>
+              <header><div><b>{r.name}</b>{r.location ? <span className="ad-muted"> · {r.location}</span> : null} <span className="ad-stars">{'★'.repeat(r.rating || 0)}</span></div><span className={`ad-tag ad-tag--${r.status || 'baru'}`}>{r.status === 'ditambah' ? 'Sudah dipaparkan' : r.status === 'ditolak' ? 'Ditolak' : 'Baru'}</span></header>
+              <p className="ad-body">{r.text}</p>
+              {r.orderRef && <p className="ad-muted ad-sub">No. pesanan: {r.orderRef}</p>}
+              {!r.consent && <p className="ad-alert ad-alert--warn">Tiada kebenaran paparan daripada pelanggan.</p>}
+              <footer>
+                {(r.status || 'baru') === 'baru' && <>
+                  <button className="ad-btn" disabled={busy} onClick={() => addToTesti(r)}>{confirmId === r.id ? 'Tiada kebenaran. Tambah juga?' : 'Tambah ke testimoni'}</button>
+                  <button className="ad-link" onClick={() => setStatus(r, 'ditolak')}>Tolak</button>
+                </>}
+                {r.status === 'ditolak' && <button className="ad-link" onClick={() => setStatus(r, 'baru')}>Pulihkan</button>}
+                <button className="ad-link ad-link--bad" onClick={async () => { try { await db.doc('reviews/' + r.id).delete() } catch { bad('Tidak dapat dipadam.') } }}>Padam</button>
+              </footer>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <h2 className="ad-h2">Testimoni di laman ({cfg.testimonials.length})</h2>
+      <p className="ad-muted">Ubah, susun atau buang testimoni. Tekan "Simpan & terbitkan" untuk mengemas kini laman pelanggan.</p>
+      <div className="ad-list">
+        {cfg.testimonials.map((t, i) => (
+          <article className="ad-order" key={i}>
+            <div className="ad-grid2">
+              <label>Nama<input value={t.name} onChange={(e) => edit((c) => { c.testimonials[i].name = e.target.value })} /></label>
+              <label>Lokasi / label<input value={t.location || t.label || ''} onChange={(e) => edit((c) => { c.testimonials[i].location = e.target.value; delete c.testimonials[i].label })} /></label>
+              <label>Bintang<select value={t.rating || 0} onChange={(e) => edit((c) => { c.testimonials[i].rating = +e.target.value })}><option value={0}>Tiada</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+            </div>
+            <label>Teks (asingkan perenggan dengan baris kosong)
+              <textarea rows="5" value={parasToText(t.text)} onChange={(e) => edit((c) => { c.testimonials[i].text = textToParas(e.target.value).length > 1 ? textToParas(e.target.value) : e.target.value })} />
+            </label>
+            <footer>
+              <button className="ad-link" disabled={i === 0} onClick={() => edit((c) => { const [x] = c.testimonials.splice(i, 1); c.testimonials.splice(i - 1, 0, x) })}>↑ Naik</button>
+              <button className="ad-link" disabled={i === cfg.testimonials.length - 1} onClick={() => edit((c) => { const [x] = c.testimonials.splice(i, 1); c.testimonials.splice(i + 1, 0, x) })}>↓ Turun</button>
+              <button className="ad-link ad-link--bad" onClick={() => edit((c) => { c.testimonials.splice(i, 1) })}>Buang</button>
+            </footer>
+          </article>
+        ))}
+      </div>
+
+      <details className="ad-card">
+        <summary>Tambah testimoni terus (tanpa WhatsApp)</summary>
+        <div className="ad-grid2">
+          <label>Nama<input id="ad-mn" value={man.name} onChange={(e) => setMan({ ...man, name: e.target.value })} /></label>
+          <label>Lokasi (pilihan)<input value={man.location} onChange={(e) => setMan({ ...man, location: e.target.value })} /></label>
+          <label>Bintang<select value={man.rating} onChange={(e) => setMan({ ...man, rating: +e.target.value })}><option value={0}>Tiada</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+        </div>
+        <label>Teks<textarea id="ad-mt" rows="5" value={man.text} onChange={(e) => setMan({ ...man, text: e.target.value })} /></label>
+        <button className="ad-btn" onClick={addManual}>Tambah</button>
+      </details>
+
+      <label className="ad-nota">Nota di bawah testimoni (kosongkan untuk sembunyikan)
+        <input value={cfg.testimonialNote} onChange={(e) => edit((c) => { c.testimonialNote = e.target.value })} />
+      </label>
+    </section>
+  )
+}
+
+/* =====================  KOD DISKAUN  ===================== */
+function CodesTab({ db, kods, orders, cfg, setCfg, publish, busy, ok, bad }) {
+  const [f, setF] = useState({ t: 'pct', v: 10, n: 1, exp: '', note: '' })
+  const [err, setErr] = useState('')
+  const usage = useMemo(() => {
+    const m = {}
+    ;(orders || []).forEach((o) => { if (o.kod) (m[o.kod] ||= []).push(o.ref) })
+    return m
+  }, [orders])
+  const list = (kods || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+  const url = typeof location !== 'undefined' ? location.href.split('#')[0] : ''
+
+  const generate = async () => {
+    const v = Number(f.v), n = Number(f.n)
+    if (!(v > 0)) return setErr('Nilai diskaun mesti lebih daripada 0.')
+    if (f.t === 'pct' && v > 100) return setErr('Peratus tidak boleh melebihi 100.')
+    if (f.t === 'rm' && v > 1000) return setErr('Nilai RM terlalu besar (maksimum RM 1,000).')
+    if (!Number.isInteger(n) || n < 1 || n > 50) return setErr('Bilangan kod mesti antara 1 dan 50.')
+    if (f.exp && new Date(f.exp + 'T23:59:59') < new Date()) return setErr('Tarikh tamat sudah lepas.')
+    setErr('')
+    const have = new Set((kods || []).map((k) => k.id))
+    const codes = []
+    while (codes.length < n) { const c = genKod(); if (!have.has(c) && !codes.includes(c)) codes.push(c) }
+    try {
+      const promos = clone(cfg.promos)
+      for (const c of codes) {
+        const entry = { t: f.t, v }
+        if (f.exp) entry.exp = f.exp
+        promos[await hashKod(c)] = entry
+        await db.doc('kod/' + c).set({ code: c, t: f.t, v, exp: f.exp || '', note: f.note.trim(), active: true, createdAt: Date.now() })
+      }
+      const next = { ...clone(cfg), promos }
+      setCfg(next)
+      ok(`${n} kod dijana dan sedang diterbitkan…`)
+      await publish(next)
+    } catch { bad('Kod tidak dapat dijana. Cuba lagi.') }
+  }
+  const toggle = async (k, active) => {
+    try {
+      const promos = clone(cfg.promos)
+      const h = await hashKod(k.code)
+      if (active) { promos[h] = { t: k.t, v: k.v, ...(k.exp ? { exp: k.exp } : {}) } } else delete promos[h]
+      await db.doc('kod/' + k.code).update({ active })
+      const next = { ...clone(cfg), promos }
+      setCfg(next)
+      await publish(next)
+    } catch { bad('Tidak dapat dikemas kini.') }
+  }
+  const remove = async (k) => {
+    try {
+      const promos = clone(cfg.promos); delete promos[await hashKod(k.code)]
+      await db.doc('kod/' + k.code).delete()
+      const next = { ...clone(cfg), promos }; setCfg(next); await publish(next)
+    } catch { bad('Tidak dapat dipadam.') }
+  }
+  const copyMsg = async (k) => {
+    const lbl = k.t === 'pct' ? `${k.v}%` : `RM ${k.v}`
+    const okc = await copyText(`Kod diskaun QAVE anda: ${fmtKod(k.code)} (diskaun ${lbl}). Masukkan kod ini di bahagian Troli semasa membuat pesanan: ${url}`)
+    okc ? ok('Mesej disalin. Tampal kepada pelanggan.') : bad('Salin tidak berjaya. Salin kod secara manual.')
+  }
+  const status = (k) => {
+    if (!k.active) return ['off', 'Dimatikan']
+    if (k.exp && new Date(k.exp + 'T23:59:59') < new Date()) return ['off', 'Tamat']
+    return ['on', 'Aktif']
+  }
+
+  return (
+    <section className="ad-sec">
+      <div className="ad-card">
+        <h2 className="ad-h2">Jana kod diskaun</h2>
+        <div className="ad-grid2">
+          <label>Jenis<select value={f.t} onChange={(e) => setF({ ...f, t: e.target.value })}><option value="pct">Peratus (%)</option><option value="rm">Ringgit (RM)</option></select></label>
+          <label>Nilai {f.t === 'pct' ? '(%)' : '(RM)'}<input id="ad-kv" type="number" min="1" step="1" value={f.v} onChange={(e) => setF({ ...f, v: e.target.value })} /></label>
+          <label>Bilangan kod<input id="ad-kn" type="number" min="1" max="50" value={f.n} onChange={(e) => setF({ ...f, n: e.target.value })} /></label>
+          <label>Tamat pada (pilihan)<input type="date" value={f.exp} onChange={(e) => setF({ ...f, exp: e.target.value })} /></label>
+        </div>
+        <label>Nota (pilihan, cth: hadiah giveaway TikTok)<input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
+        {err && <p className="ad-alert ad-alert--bad" role="alert">{err}</p>}
+        <button className="ad-btn" id="ad-kgen" disabled={busy} onClick={generate}>{busy ? 'Menerbitkan…' : 'Jana & terbitkan'}</button>
+        <p className="ad-muted">Kod baharu aktif selepas diterbitkan ke laman. Satu kod boleh digunakan berulang kali sehingga anda mematikannya. Selepas pelanggan menggunakannya, tekan "Matikan" jika ia untuk sekali guna.</p>
+      </div>
+
+      <h2 className="ad-h2">Senarai kod ({list.length})</h2>
+      {kods === null ? <p className="ad-muted">Memuatkan…</p> : list.length === 0 ? <p className="ad-empty">Belum ada kod.</p> : (
+        <div className="ad-list">
+          {list.map((k) => {
+            const [cls, lbl] = status(k)
+            const used = usage[k.code] || []
+            return (
+              <article key={k.id} className="ad-code">
+                <div>
+                  <code>{fmtKod(k.code)}</code>
+                  <span className={`ad-tag ad-tag--${cls}`}>{lbl}</span>
+                  <span className="ad-muted"> · {promoLabel(k)}{k.exp ? ` · tamat ${k.exp}` : ''}{k.note ? ` · ${k.note}` : ''}</span>
+                  <div className={`ad-sub ${used.length ? 'ad-used' : 'ad-muted'}`}>{used.length ? `Digunakan ${used.length} kali: ${used.join(', ')}` : 'Belum digunakan'}</div>
+                </div>
+                <div className="ad-acts">
+                  <button className="ad-link" onClick={() => copyMsg(k)}>Salin mesej</button>
+                  {k.active ? <button className="ad-link" disabled={busy} onClick={() => toggle(k, false)}>Matikan</button> : <button className="ad-link" disabled={busy} onClick={() => toggle(k, true)}>Aktifkan</button>}
+                  <button className="ad-link ad-link--bad" disabled={busy} onClick={() => remove(k)}>Padam</button>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      )}
+    </section>
+  )
+}
+
+/* =====================  TETAPAN  ===================== */
+function SettingsTab({ cfg, edit }) {
+  const num = (v) => (v === '' ? '' : Number(v))
+  return (
+    <section className="ad-sec">
+      <div className="ad-card">
+        <h2 className="ad-h2">Hubungan</h2>
+        <div className="ad-grid2">
+          <label>No. WhatsApp (tanpa +)<input id="ad-wa" value={cfg.store.whatsappNumber} onChange={(e) => edit((c) => { c.store.whatsappNumber = e.target.value.replace(/\D/g, '') })} inputMode="numeric" /></label>
+          <label>E-mel<input value={cfg.store.email} onChange={(e) => edit((c) => { c.store.email = e.target.value.trim() })} /></label>
+          <label>TikTok<input value={cfg.store.social.tiktok} onChange={(e) => edit((c) => { c.store.social.tiktok = e.target.value.trim() })} /></label>
+          <label>Instagram<input value={cfg.store.social.instagram} onChange={(e) => edit((c) => { c.store.social.instagram = e.target.value.trim() })} /></label>
+          <label>Linktree<input value={cfg.store.social.linktree || ''} onChange={(e) => edit((c) => { c.store.social.linktree = e.target.value.trim() })} /></label>
+          <label>Waktu operasi<input value={cfg.store.operatingHours} onChange={(e) => edit((c) => { c.store.operatingHours = e.target.value })} /></label>
+        </div>
+      </div>
+
+      <div className="ad-card">
+        <h2 className="ad-h2">Penghantaran</h2>
+        <div className="ad-grid2">
+          <label>{cfg.shipping.zones.west.label} (RM)<input id="ad-sw" type="number" min="0" step="0.5" value={cfg.shipping.zones.west.fee} onChange={(e) => edit((c) => { c.shipping.zones.west.fee = num(e.target.value) })} /></label>
+          <label>{cfg.shipping.zones.east.label} (RM)<input type="number" min="0" step="0.5" value={cfg.shipping.zones.east.fee} onChange={(e) => edit((c) => { c.shipping.zones.east.fee = num(e.target.value) })} /></label>
+          <label>Penghantaran percuma bagi pembelian (RM, 0 = tiada)<input type="number" min="0" step="1" value={cfg.shipping.freeShippingThreshold} onChange={(e) => edit((c) => { c.shipping.freeShippingThreshold = num(e.target.value) })} /></label>
+          <label>Anggaran tempoh hantar<input value={cfg.store.deliveryEstimate} onChange={(e) => edit((c) => { c.store.deliveryEstimate = e.target.value })} /></label>
+        </div>
+      </div>
+
+      {cfg.variants.map((v, i) => (
+        <div className="ad-card" key={v.id}>
+          <h2 className="ad-h2">Pakej: {v.name || v.id}</h2>
+          <div className="ad-grid2">
+            <label>Nama pakej<input value={v.name} onChange={(e) => edit((c) => { const x = c.variants[i]; x.name = e.target.value; x.label = `${x.name.replace(/^QAVE\s+/i, '')} · ${parseInt(x.weight, 10) || ''} gram` })} /></label>
+            <label>Berat (gram)<input type="number" min="1" value={parseInt(v.weight, 10) || ''} onChange={(e) => edit((c) => { const x = c.variants[i]; x.weight = `${e.target.value}g`; x.label = `${x.name.replace(/^QAVE\s+/i, '')} · ${e.target.value} gram` })} /></label>
+            <label>Harga (RM)<input id={`ad-p${i}`} type="number" min="0" step="1" value={v.price} onChange={(e) => edit((c) => { c.variants[i].price = num(e.target.value) })} /></label>
+            <label>Ayat konsep<input value={v.concept || ''} onChange={(e) => edit((c) => { c.variants[i].concept = e.target.value })} /></label>
+          </div>
+          <label>Kandungan pakej (satu baris satu item)
+            <textarea rows="6" value={v.includes.join('\n')} onChange={(e) => edit((c) => { c.variants[i].includes = e.target.value.split('\n').map((s) => s.trim()).filter(Boolean) })} />
+          </label>
+        </div>
+      ))}
+    </section>
+  )
+}
