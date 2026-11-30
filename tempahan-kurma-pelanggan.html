@@ -1086,9 +1086,13 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
       .then(function (a) { return { state: "ok", url: a.url, id: a.id }; })
       .catch(function () { return { state: "fail" }; });
   }
+  /* No. rujukan: LXZ-K + 4 huruf atau nombor (tanpa I, O, 0, 1 supaya tak keliru). Elak yang sudah ada dalam jadual. */
+  var REF_PREFIX = "LXZ-K";
   function makeRef() {
-    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "LX-";
-    for (var i = 0; i < 4; i++) s += a.charAt(Math.floor(Math.random() * a.length));
+    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", taken = {};
+    (typeof orders !== "undefined" ? orders : []).forEach(function (o) { if (o.ref) taken[o.ref] = 1; });
+    var s;
+    do { s = REF_PREFIX; for (var i = 0; i < 4; i++) s += a.charAt(Math.floor(Math.random() * a.length)); } while (taken[s]);
     return s;
   }
   /* semua isian penerima ditukar kepada huruf besar semasa menaip */
