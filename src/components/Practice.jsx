@@ -17,6 +17,11 @@ export default function Practice() {
           <h2 className="h2 reveal">Satu Kebiasaan Kecil, <em>Setiap Hari.</em></h2>
           <p className="lead practice__lead reveal">Jadikan saffron sebahagian daripada rutin harian anda. Mudah disediakan, wangi dan istimewa untuk dinikmati.</p>
         </div>
+        {SITE.taglines?.length > 0 && (
+          <ul className="practice__tags reveal">
+            {SITE.taglines.map((t) => <li key={t}>{t}</li>)}
+          </ul>
+        )}
         <div className="practice__grid">
           {ITEMS.map(([t, d], i) => (
             <article className="practice__item reveal" key={t} style={{ transitionDelay: `${i * 80}ms` }}>

@@ -606,3 +606,10 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .pl__orn b { width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); }
 @media (prefers-reduced-motion: reduce) { .pl__b { animation: none; background-position: 40% 0; } }
 .practice__cta .pl { margin-bottom: 6px; }
+
+/* ---------- ayat tajuk di bahagian Amalkan ---------- */
+.practice__tags { display: grid; gap: 12px; justify-items: center; margin: 0 auto 38px; max-width: 560px; }
+.practice__tags li { position: relative; text-align: center; font: italic 500 clamp(24px, 6.6vw, 34px)/1.2 var(--serif); color: var(--burgundy); padding: 0 8px; text-wrap: balance; }
+.practice__tags li:nth-child(even) { color: #a8843c; }
+.practice__tags li + li::before { content: ''; display: block; width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); margin: 0 auto 14px; }
+@media (min-width: 900px) { .practice__tags { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 26px; max-width: 1100px; } .practice__tags li { white-space: nowrap; } .practice__tags li + li { display: flex; align-items: center; gap: 26px; } .practice__tags li + li::before { margin: 0; flex: none; } }

@@ -134,6 +134,8 @@ export const TESTIMONIALS = [
 export const SITE = {
   /* Ayat promosi (kosongkan untuk sembunyikan) */
   promoLine: 'Dapatkan sekarang, stok terhad!',
+  /* Ayat tambahan di bahagian "Amalkan" (satu ayat setiap item) */
+  taglines: ['Teman rutin pagi anda', 'Hadiah istimewa untuk insan tersayang'],
   testimonialNote: 'Ini ialah pengalaman peribadi seorang pelanggan. Hasil berbeza bagi setiap individu.',
 }
 
@@ -208,6 +210,7 @@ export function applyConfig(c) {
   if (Array.isArray(c.testimonials)) TESTIMONIALS.splice(0, TESTIMONIALS.length, ...c.testimonials)
   if (typeof c.testimonialNote === 'string') SITE.testimonialNote = c.testimonialNote
   if (typeof c.promoLine === 'string') SITE.promoLine = c.promoLine
+  if (Array.isArray(c.taglines)) SITE.taglines = c.taglines
   if (c.promos && typeof c.promos === 'object') {
     // konfigurasi yang dibakar menggantikan kod lalai sepenuhnya (supaya kod yang dimatikan kekal mati)
     for (const k of Object.keys(PROMOS)) delete PROMOS[k]
@@ -237,6 +240,7 @@ export function snapshotConfig() {
     testimonials: clone(TESTIMONIALS),
     testimonialNote: SITE.testimonialNote,
     promoLine: SITE.promoLine,
+    taglines: [...(SITE.taglines || [])],
     promos: clone(PROMOS),
   }
 }

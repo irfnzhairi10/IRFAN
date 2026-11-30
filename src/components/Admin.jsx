@@ -556,6 +556,9 @@ function SettingsTab({ cfg, edit }) {
         <label>Dipaparkan di atas bahagian produk dan di bahagian "Amalkan" (kosongkan untuk sembunyikan)
           <input id="ad-promo" maxLength={80} value={cfg.promoLine || ''} onChange={(e) => edit((c) => { c.promoLine = e.target.value })} />
         </label>
+        <label>Ayat tambahan di bahagian "Amalkan" (satu baris satu ayat)
+          <textarea id="ad-tags" rows="3" value={(cfg.taglines || []).join('\n')} onChange={(e) => edit((c) => { c.taglines = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 6) })} />
+        </label>
         <p className="ad-muted">Elakkan ayat yang mendakwa saffron merawat penyakit atau masalah kesihatan.</p>
       </div>
 
