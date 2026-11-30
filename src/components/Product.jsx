@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { PRODUCTS } from '../config/store'
 import { formatRM } from '../lib/utils'
 import { useCart } from '../state/CartContext'
-import { Jar, Threads, Visual, Dish } from './Art'
+import { Jar, Threads, Visual } from './Art'
 
 function Qty({ value, onChange, label = 'Kuantiti' }) {
   return (
@@ -23,9 +23,10 @@ export default function Product({ product = PRODUCTS[0] }) {
   const variant = product.variants.find((v) => v.id === vid)
 
   const slides = [
-    { slot: 'productMain', alt: 'Balang QAVE Super Negin Saffron', el: <div className="pslide pslide--jar"><Jar className="pjar" id="prod" /></div> },
+    { slot: 'productMain', alt: 'Balang QAVE Premium Iranian Saffron Super Negin', el: <div className="pslide pslide--jar"><Jar className="pjar" id="prod" /></div> },
+    { slot: 'productSet', alt: 'Tiga balang QAVE Super Negin', el: <div className="pslide pslide--jar"><Jar className="pjar" id="prod2" /></div> },
+    { slot: 'productBack', alt: 'Label belakang balang dengan cara guna saffron', el: <div className="pslide pslide--jar"><Jar className="pjar" id="prod3" /></div> },
     { slot: 'productThreads', alt: 'Helaian saffron merah dari dekat', el: <div className="pslide pslide--threads"><Threads count={70} seed={77} w={500} h={500} spread={1.1} /></div> },
-    { slot: 'productFlat', alt: 'Saffron Super Negin dalam sudu', el: <div className="pslide pslide--flat"><Dish kind="tea" /></div> },
   ]
 
   return (
