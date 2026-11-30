@@ -130,7 +130,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero__art { position: relative; margin: 10px 0 0; display: grid; place-items: center; width: 100%; }
 .hero__visual { width: 100%; display: grid; place-items: center; }
 .hero__visual > img { width: min(80vw, 520px); aspect-ratio: 4/5; object-fit: cover; border-radius: 200px 200px 24px 24px; }
-.hero__jar { width: auto; height: min(29svh, 330px); max-width: 60vw; height: auto; filter: drop-shadow(0 30px 28px rgba(48, 40, 32, .22)); transform: translateY(calc(var(--py, 0) * -.04px)); animation: float 7s ease-in-out infinite; }
+.hero__jar { width: auto; height: min(27svh, 330px); max-width: 56vw; filter: drop-shadow(0 30px 28px rgba(48, 40, 32, .22)); transform: translateY(calc(var(--py, 0) * -.04px)); animation: float 7s ease-in-out infinite; }
 @keyframes float { 50% { translate: 0 -10px; } }
 .hero__floor { position: absolute; bottom: -6px; width: 70%; height: 22px; background: radial-gradient(closest-side, rgba(48, 40, 32, .22), transparent); filter: blur(6px); }
 .hero__scroll { position: absolute; bottom: 14px; left: 50%; width: 22px; height: 36px; margin-left: -11px; border: 1px solid rgba(48, 40, 32, .35); border-radius: 99px; display: none; }
@@ -540,3 +540,40 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .shipest .muted { margin: 0; }
 .sum--t { padding-top: 8px; border-top: 1px solid var(--line); }
 .sum--t b { font-size: 30px; }
+
+/* ---------- jam, tarikh Masihi & Hijrah ---------- */
+.hero__time { margin-bottom: 8px; }
+.timebar { display: grid; justify-items: center; gap: 3px; color: var(--burgundy); }
+.timebar__clock { display: inline-flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums lining-nums; }
+.timebar__hm { font: 400 34px/1 var(--serif); letter-spacing: .06em; color: var(--burgundy); }
+.timebar__colon { font-style: normal; display: inline-block; margin: 0 1px; color: var(--gold); animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%, 55% { opacity: 1; } 75%, 100% { opacity: .25; } }
+.timebar__ss { font: italic 400 17px/1 var(--serif); color: var(--gold); min-width: 1.4em; }
+.timebar__pd { font: 500 9.5px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--muted); margin-left: 2px; }
+.timebar__dates { display: grid; justify-items: center; gap: 3px; font: 500 10px/1.4 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--espresso); }
+.timebar__d--h { color: var(--gold); }
+.timebar__dot { display: none; width: 5px; height: 5px; background: var(--gold); transform: rotate(45deg); margin: 0 12px; }
+@media (min-width: 900px) {
+  .hero__time { grid-area: time; justify-self: start; margin-bottom: 18px; }
+  .timebar { justify-items: start; gap: 6px; }
+  .timebar__hm { font-size: 44px; }
+  .timebar__ss { font-size: 22px; }
+  .timebar__pd { font-size: 10.5px; }
+  .timebar__dates { display: inline-flex; align-items: center; font-size: 11.5px; letter-spacing: .24em; }
+  .timebar__dot { display: block; }
+  .hero__in { grid-template-areas: '. art' 'time art' 'eyebrow art' 'h art' 'tag art' 'cta art' '. art'; grid-template-rows: 1fr auto auto auto auto auto 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .timebar__colon { animation: none; } }
+
+/* mobile: jam di kiri, tarikh di kanan (satu baris, jimat ruang) */
+@media (max-width: 899px) {
+  .hero__time { width: 100%; max-width: 380px; margin: 0 auto 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(185, 154, 89, .35); }
+  .timebar { grid-template-columns: auto 1fr; align-items: center; justify-items: stretch; gap: 10px; }
+  .timebar__clock { justify-self: start; }
+  .timebar__hm { font-size: 30px; }
+  .timebar__ss { font-size: 15px; }
+  .timebar__pd { display: none; }
+  .timebar__dates { justify-self: end; justify-items: end; text-align: right; font-size: 9px; letter-spacing: .14em; gap: 2px; }
+}
+.timebar__hm, .timebar__ss { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: 'lnum' 1, 'tnum' 1; }
+.timebar__d--h { color: #8f7233; }
