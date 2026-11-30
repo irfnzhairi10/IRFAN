@@ -384,7 +384,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .story::before, .order::before, .faq::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--mandala) center top / min(900px, 140%) auto no-repeat; mix-blend-mode: multiply; opacity: .45; pointer-events: none; }
 .order::before { background-position: center bottom; }
 .faq::before { background-position: center bottom; opacity: .35; }
-.story__img > img { object-position: 72% center; }
+.story__img > img { object-position: 58% center; }
 .iran__visual > img { object-position: 64% 40%; }
 @media (max-width: 799px) { .iran__veil { background: linear-gradient(180deg, rgba(74, 20, 37, .86), rgba(74, 20, 37, .74) 50%, rgba(48, 40, 32, .88)) !important; } }
 .iran__band { margin-top: clamp(48px, 8vw, 88px); aspect-ratio: 16/9; max-height: 560px; border-radius: 20px; overflow: hidden; }
@@ -401,3 +401,5 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .enjoy__card:nth-child(2) .enjoy__img > img { object-position: 62% center; }
 .enjoy__band { max-width: 920px; margin: clamp(36px, 6vw, 64px) auto 0; aspect-ratio: 16/8; border-radius: 20px; overflow: hidden; }
 .enjoy__band > img, .enjoy__band svg { width: 100%; height: 100%; object-fit: cover; }
+.story::before, .order::before, .faq::before { -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 35%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 35%, transparent 100%); }
+@media (min-width: 900px) { .story::before, .order::before, .faq::before { -webkit-mask-image: radial-gradient(ellipse 36% 60% at 50% 40%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 36% 60% at 50% 40%, #000 30%, transparent 100%); } }

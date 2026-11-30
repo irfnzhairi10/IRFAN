@@ -5,7 +5,7 @@ export default function Story() {
     <section className="sec story" id="kisah">
       <div className="wrap story__grid">
         <div className="story__media reveal">
-          <Visual slot="story" alt="Bunga crocus saffron dan helaian saffron merah" className="story__img">
+          <Visual slot="story" alt="Tangan memisahkan helaian saffron daripada bunga crocus" className="story__img">
             <div className="story__bg" />
             <Crocus className="story__crocus" seed={2} />
             <div className="story__threads"><Threads count={34} seed={6} w={400} h={300} /></div>
