@@ -17,7 +17,7 @@ export { Qty }
 
 export default function Product({ product = PRODUCTS[0] }) {
   const { add, buyNow } = useCart()
-  const [vid, setVid] = useState(product.variants[Math.min(1, product.variants.length - 1)].id)
+  const [vid, setVid] = useState(product.variants[0].id)
   const [qty, setQty] = useState(1)
   const [slide, setSlide] = useState(0)
   const variant = product.variants.find((v) => v.id === vid)
@@ -54,23 +54,29 @@ export default function Product({ product = PRODUCTS[0] }) {
           <div className="buy reveal">
             <p className="buy__tag">{product.tagline}</p>
             <p className="buy__price" aria-live="polite">
-              {formatRM(variant.price)} <small>/ {variant.label}</small>
+              {formatRM(variant.price)} <small>/ {variant.name} · {variant.weight}</small>
             </p>
             <p className="buy__desc">{product.description}</p>
 
             <fieldset className="weights">
-              <legend>Pilih berat</legend>
+              <legend>Pilih pakej</legend>
               <div className="weights__row">
                 {product.variants.map((v) => (
                   <label key={v.id} className={`chip ${vid === v.id ? 'on' : ''}`}>
                     <input type="radio" name="weight" value={v.id} checked={vid === v.id} onChange={() => setVid(v.id)} />
+                    <span className="chip__n">{v.name.replace('QAVE ', '')}</span>
                     <span className="chip__w">{v.weight}</span>
                     <span className="chip__p">{formatRM(v.price)}</span>
-                    {v.badge && <em>{v.badge}</em>}
                   </label>
                 ))}
               </div>
             </fieldset>
+
+            <div className="pack" key={variant.id}>
+              <p className="pack__t">Kandungan pakej {variant.name}</p>
+              {variant.concept && <p className="pack__c">{variant.concept}</p>}
+              <ul>{variant.includes.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
 
             <div className="buy__qty">
               <span>Kuantiti</span>
