@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { SHIPPING, STATES, STORE } from '../config/store'
-import { buildWhatsAppMessage, formatRM, orderRef, validate, whatsappLink, FIELD_LABELS } from '../lib/utils'
+import { buildWhatsAppMessage, formatRM, orderRef, validate, whatsappLink, FIELD_LABELS, stateForPostcode } from '../lib/utils'
 import { fmtKod, promoLabel } from '../lib/promo'
 import { useCart } from '../state/CartContext'
 import { Qty } from './Product'
@@ -83,12 +83,20 @@ export default function CartDrawer() {
   const ship = cart.shippingFor(form.state)
   const total = subtotal - discount + (ship.fee || 0)
   const toFree = SHIPPING.freeShippingThreshold > 0 ? Math.max(0, SHIPPING.freeShippingThreshold - (subtotal - discount)) : 0
+  const afterDisc = subtotal - discount
+  const freeNow = SHIPPING.freeShippingThreshold > 0 && afterDisc >= SHIPPING.freeShippingThreshold
+  const westFee = SHIPPING.zones.west.fee
+  const eastFee = SHIPPING.zones.east.fee
   const show = (k) => attempted || touched[k]
   const errOf = (k) => (show(k) ? errors[k] : undefined)
   const warnOf = (k) => (show('postcode') || show('state') ? warnings[k] : undefined)
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
   const blur = (k) => () => setTouched((t) => ({ ...t, [k]: true }))
+  const onPostcode = (e) => {
+    const v = e.target.value.replace(/\D/g, '').slice(0, 5)
+    setForm((f) => ({ ...f, postcode: v, state: f.state || (v.length === 5 && stateForPostcode(v)) || f.state }))
+  }
 
   const errList = ORDER_FIELDS.concat('notes').filter((k) => errors[k])
   const emptyCart = lines.length === 0
@@ -184,8 +192,17 @@ export default function CartDrawer() {
             {lines.length > 0 && (
               <footer className="drawer__foot">
                 {discount > 0 && <div className="sum sum--d"><span>Diskaun</span><b>−{formatRM(discount)}</b></div>}
-                <div className="sum"><span>Jumlah kecil</span><b>{formatRM(subtotal - discount)}</b></div>
-                <p className="muted">Kos penghantaran dikira semasa checkout.</p>
+                <div className="sum"><span>Jumlah kecil</span><b>{formatRM(afterDisc)}</b></div>
+                {freeNow ? (
+                  <div className="sum sum--d"><span>Penghantaran</span><b>PERCUMA</b></div>
+                ) : (
+                  <div className="shipest">
+                    <div className="sum"><span>Penghantaran</span><b>{westFee === eastFee ? formatRM(westFee) : `dari ${formatRM(westFee)}`}</b></div>
+                    <p className="muted">{SHIPPING.zones.west.label}: {formatRM(westFee)}{westFee !== eastFee ? <> · {SHIPPING.zones.east.label}: {formatRM(eastFee)}</> : null}</p>
+                  </div>
+                )}
+                <div className="sum sum--t"><span>{freeNow ? 'Jumlah' : 'Jumlah (dari)'}</span><b>{formatRM(afterDisc + (freeNow ? 0 : westFee))}</b></div>
+                {!freeNow && <p className="muted">Kos tepat dikira mengikut negeri anda di checkout.</p>}
                 <button className="btn btn--burgundy btn--block" onClick={() => setView('checkout')}>TERUSKAN KE CHECKOUT</button>
               </footer>
             )}
@@ -210,7 +227,7 @@ export default function CartDrawer() {
               </Field>
               <div className="field-row">
                 <Field k="postcode" label="Poskod" error={errOf('postcode')}>
-                  <input id="f-postcode" inputMode="numeric" maxLength={5} autoComplete="postal-code" value={form.postcode} onChange={set('postcode')} onBlur={blur('postcode')} placeholder="43000" aria-invalid={!!errOf('postcode')} />
+                  <input id="f-postcode" inputMode="numeric" maxLength={5} autoComplete="postal-code" value={form.postcode} onChange={onPostcode} onBlur={blur('postcode')} placeholder="43000" aria-invalid={!!errOf('postcode')} />
                 </Field>
                 <Field k="state" label="Negeri" error={errOf('state')} warn={warnOf('state')}>
                   <select id="f-state" autoComplete="address-level1" value={form.state} onChange={set('state')} onBlur={blur('state')} aria-invalid={!!errOf('state')}>
@@ -238,9 +255,10 @@ export default function CartDrawer() {
                 <DiscRow />
                 <div>
                   <span>Penghantaran{ship.label && <em> ({ship.label})</em>}</span>
-                  <b>{ship.fee === null ? 'Pilih negeri' : ship.free ? 'PERCUMA' : formatRM(ship.fee)}</b>
+                  <b>{ship.fee === null ? (freeNow ? 'PERCUMA' : (westFee === eastFee ? formatRM(westFee) : `${formatRM(westFee)} – ${formatRM(eastFee)}`)) : ship.free ? 'PERCUMA' : formatRM(ship.fee)}</b>
                 </div>
-                <div className="totals__t"><span>Jumlah</span><b>{ship.fee === null ? formatRM(subtotal - discount) : formatRM(total)}</b></div>
+                <div className="totals__t"><span>{ship.fee === null && !freeNow ? 'Jumlah (dari)' : 'Jumlah'}</span><b>{ship.fee === null ? formatRM(afterDisc + (freeNow ? 0 : westFee)) : formatRM(total)}</b></div>
+                {ship.fee === null && !freeNow && <p className="muted">Pilih negeri untuk kos penghantaran yang tepat.</p>}
               </div>
 
               {/* Kotak amaran: apa yang belum lengkap / salah */}

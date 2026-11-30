@@ -535,3 +535,8 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .drawer__body.done > .pay { justify-self: stretch; }
 
 .mnav nav a.mnav__admin { font: 500 14px var(--sans); letter-spacing: .04em; color: var(--burgundy); margin-top: 14px; padding: 12px 0; text-decoration: underline; text-underline-offset: 4px; opacity: 1; transform: none; }
+
+.shipest { display: grid; gap: 2px; }
+.shipest .muted { margin: 0; }
+.sum--t { padding-top: 8px; border-top: 1px solid var(--line); }
+.sum--t b { font-size: 30px; }
