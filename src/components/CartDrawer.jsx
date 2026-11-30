@@ -5,6 +5,7 @@ import { fmtKod, promoLabel } from '../lib/promo'
 import { useCart } from '../state/CartContext'
 import { Qty } from './Product'
 import { Threads } from './Art'
+import PaymentBox from './PaymentBox'
 
 const EMPTY = { name: '', phone: '', address: '', postcode: '', state: '', notes: '' }
 const FORM_KEY = 'qave-form-v1'
@@ -107,7 +108,7 @@ export default function CartDrawer() {
     const msg = buildWhatsAppMessage({ lines, subtotal, discount, promo, shipping: ship, total, form, ref })
     const url = whatsappLink(msg)
     try { localStorage.setItem(FORM_KEY, JSON.stringify({ ...form, notes: '' })) } catch { /* abaikan */ }
-    setSent({ ref, url })
+    setSent({ ref, url, amount: total })
     setView('done')
     window.open(url, '_blank', 'noopener')
   }
@@ -139,9 +140,10 @@ export default function CartDrawer() {
           <div className="drawer__body done">
             <div className="done__mark" aria-hidden="true"><Threads count={12} seed={4} w={160} h={100} /></div>
             <h3>Hampir siap!</h3>
-            <p>WhatsApp telah dibuka dengan pesanan anda. Sila tekan <b>Hantar</b> dalam WhatsApp untuk melengkapkan pesanan.</p>
+            <p>WhatsApp telah dibuka dengan pesanan anda. Sila tekan <b>Hantar</b> dalam WhatsApp, kemudian buat pembayaran di bawah.</p>
             <p className="done__ref">No. rujukan: <b>{sent.ref}</b></p>
-            <a className="btn btn--burgundy" href={sent.url} target="_blank" rel="noopener noreferrer">BUKA WHATSAPP SEMULA</a>
+            <PaymentBox amount={sent.amount} orderRef={sent.ref} />
+            <a className="btn btn--outline" href={sent.url} target="_blank" rel="noopener noreferrer">BUKA WHATSAPP PESANAN SEMULA</a>
             <button className="btn btn--outline" onClick={finish}>SELESAI</button>
             <button className="link" onClick={() => setView('checkout')}>Edit maklumat pesanan</button>
           </div>
@@ -255,7 +257,7 @@ export default function CartDrawer() {
               {Object.values(warnings).length > 0 && errList.length === 0 && (
                 <div className="problems problems--warn" role="status">{Object.values(warnings).join(' ')}</div>
               )}
-              <p className="muted">Pembayaran dimaklumkan oleh {STORE.brand} melalui WhatsApp selepas pesanan disahkan.</p>
+              <p className="muted">Selepas pesanan dihantar, butiran bayaran dan kod QR akan dipaparkan. Hantar resit melalui WhatsApp untuk pengesahan.</p>
             </div>
             <footer className="drawer__foot">
               <button type="submit" className="btn btn--wa btn--block">

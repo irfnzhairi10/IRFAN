@@ -22,6 +22,8 @@ function cfgErrors(c) {
   const e = []
   if (!/^60\d{8,10}$/.test(String(c.store.whatsappNumber))) e.push('No. WhatsApp mesti format antarabangsa tanpa + (cth: 601123103231).')
   if (!/^\S+@\S+\.\S+$/.test(c.store.email)) e.push('E-mel tidak sah.')
+  if (!/^\d{8,20}$/.test(c.store.payment?.accountNo || '')) e.push('No. akaun bank mesti nombor sahaja (8–20 digit).')
+  if (!(c.store.payment?.accountName || '').trim() || !(c.store.payment?.bank || '').trim()) e.push('Nama bank dan nama akaun mesti diisi.')
   if (!/^https:\/\/\S+$/.test(c.store.shareUrl || '')) e.push('Pautan laman untuk dikongsi mesti bermula dengan https://')
   ;(c.store.tiktokVideos || []).forEach((v, i) => { if (!/^https:\/\/(www\.|vt\.|vm\.)?tiktok\.com\/\S+$/.test(v.url)) e.push(`Video TikTok ${i + 1}: pautan tidak sah (mesti dari tiktok.com).`) })
   const f = c.shipping
@@ -544,6 +546,16 @@ function SettingsTab({ cfg, edit }) {
             onChange={(e) => edit((c) => { c.store.tiktokVideos = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [url, ...t] = l.split('|'); return { url: url.trim(), title: t.join('|').trim() } }) })} />
         </label>
         <p className="ad-muted">Pautan "Lihat semua video di TikTok" sentiasa ada di hujung senarai. Salin pautan setiap video dari TikTok (Kongsi → Salin pautan).</p>
+      </div>
+
+      <div className="ad-card">
+        <h2 className="ad-h2">Pembayaran</h2>
+        <div className="ad-grid2">
+          <label>Bank<input value={cfg.store.payment?.bank || ''} onChange={(e) => edit((c) => { c.store.payment = { ...(c.store.payment || {}), bank: e.target.value } })} /></label>
+          <label>Nama akaun<input value={cfg.store.payment?.accountName || ''} onChange={(e) => edit((c) => { c.store.payment = { ...(c.store.payment || {}), accountName: e.target.value } })} /></label>
+          <label>No. akaun<input id="ad-acc" inputMode="numeric" value={cfg.store.payment?.accountNo || ''} onChange={(e) => edit((c) => { c.store.payment = { ...(c.store.payment || {}), accountNo: e.target.value.replace(/\D/g, '') } })} /></label>
+        </div>
+        <p className="ad-muted">Kod QR DuitNow ialah gambar tetap dalam laman. Hantar gambar QR baharu kepada Claude jika akaun bertukar.</p>
       </div>
 
       <div className="ad-card">

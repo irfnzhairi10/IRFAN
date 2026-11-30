@@ -14,6 +14,13 @@ export const STORE = {
 
   email: 'qaveofficial26@gmail.com',
 
+  /* ★ PEMBAYARAN (dipaparkan selepas pelanggan hantar pesanan) */
+  payment: {
+    bank: 'Bank Islam',
+    accountNo: '09010010055458',
+    accountName: 'ABSOLUTE BASE SDN. BHD.',
+  },
+
   /* Pautan laman yang dikongsi apabila pelanggan tekan "Kongsi" (tukar kepada domain sebenar) */
   shareUrl: 'https://claude.ai/artifact/HGUWrW98wUHjUVFxpUfBfS',
 
@@ -128,6 +135,7 @@ export const SITE = {
    Letak fail dalam src/assets/ dan import di sini. Tukar fail dengan nama sama
    untuk menggantikan gambar. Jika null, ilustrasi lalai digunakan. */
 import logo from '../assets/logo.webp'
+import duitnowQr from '../assets/duitnow-qr.webp'
 import mandala from '../assets/mandala.webp'
 import iranSunset from '../assets/iran-sunset.webp'
 import storyHarvester from '../assets/story-harvester.webp'
@@ -141,6 +149,7 @@ import enjoyBand from '../assets/enjoy-band.webp'
 
 export const IMAGES = {
   logo,                          // logo QAVE (lut sinar)
+  duitnowQr,                     // kod QR DuitNow / Malaysia National QR
   mandala,                       // corak latar (hero & beberapa seksyen)
   hero: null,                    // foto balang produk (null = ilustrasi)
   story: storyHarvester,
@@ -195,6 +204,7 @@ export function snapshotConfig() {
       deliveryEstimate: STORE.deliveryEstimate,
       operatingHours: STORE.operatingHours,
       shareUrl: STORE.shareUrl,
+      payment: clone(STORE.payment),
       tiktokVideos: clone(STORE.tiktokVideos),
       social: clone(STORE.social),
     },

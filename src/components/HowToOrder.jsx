@@ -1,7 +1,7 @@
 const STEPS = [
   ['1', 'Pilih produk dan kuantiti', 'Pilih berat saffron dan jumlah yang anda mahu, kemudian tambah ke troli.'],
   ['2', 'Isi maklumat penghantaran', 'Masukkan nama, nombor telefon, alamat penuh, poskod dan negeri.'],
-  ['3', 'Hantar pesanan melalui WhatsApp', 'Pesanan lengkap anda dijana secara automatik. Tekan hantar dan kami akan sahkan.'],
+  ['3', 'Hantar pesanan melalui WhatsApp', 'Pesanan lengkap dijana secara automatik. Selepas itu buat pembayaran dan hantar resit di WhatsApp yang sama.'],
 ]
 
 export default function HowToOrder() {

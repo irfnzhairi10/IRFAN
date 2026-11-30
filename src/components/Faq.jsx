@@ -5,7 +5,7 @@ const FAQS = [
   ['Apakah itu Super Negin Saffron?', 'Super Negin ialah gred saffron yang dikenali dengan helaian merah yang panjang dan seragam. QAVE membawa masuk Super Negin dari Iran dalam bentuk helaian penuh.'],
   ['Bagaimana cara menggunakan saffron?', 'Rendam 3 hingga 5 helaian dalam 50 hingga 100 ml air suam selama 10 hingga 15 minit sehingga warna keemasan terhasil. Gunakan air saffron itu untuk minuman, nasi, bubur atau pencuci mulut. Untuk hasil terbaik, hancurkan helaian perlahan-lahan sebelum direndam.'],
   ['Bagaimana cara menyimpan saffron?', 'Simpan dalam balang kedap udara di tempat yang sejuk, kering dan gelap, jauh daripada cahaya matahari terus dan kelembapan. Tutup balang dengan rapat selepas setiap kegunaan.'],
-  ['Bagaimana cara membuat pesanan?', 'Pilih produk dan kuantiti, tambah ke troli, isi maklumat penghantaran, kemudian tekan butang hantar melalui WhatsApp. Pasukan kami akan mengesahkan pesanan dan memaklumkan cara pembayaran.'],
+  ['Bagaimana cara membuat pesanan?', 'Pilih produk dan kuantiti, tambah ke troli, isi maklumat penghantaran, kemudian tekan butang hantar melalui WhatsApp. Selepas itu buat pembayaran melalui pindahan bank atau kod QR DuitNow, dan hantar gambar resit melalui WhatsApp. Pesanan disahkan selepas resit diterima.'],
   ['Berapa lama penghantaran?', `Anggaran penghantaran ialah ${STORE.deliveryEstimate} selepas pembayaran disahkan. Kadar penghantaran bermula dari RM ${SHIPPING.zones.west.fee} untuk Semenanjung dan RM ${SHIPPING.zones.east.fee} untuk Sabah, Sarawak & Labuan${SHIPPING.freeShippingThreshold ? `. Penghantaran percuma untuk pembelian RM ${SHIPPING.freeShippingThreshold} ke atas` : ''}.`],
 ]
 

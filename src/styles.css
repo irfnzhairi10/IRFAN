@@ -513,3 +513,23 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 @media (max-width: 380px) { .logo--mark span { font-size: 21px; } .logo--mark img { width: 32px; height: 32px; } }
 .footer__emblem { width: 84px; height: 84px; object-fit: contain; margin-bottom: 4px; opacity: .95; }
 .final__emblem { width: 96px; height: 96px; object-fit: contain; margin: 0 auto 10px; }
+
+/* ---------- pembayaran ---------- */
+.pay { text-align: left; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px 18px; display: grid; gap: 12px; }
+.pay__h { font: 500 24px/1.1 var(--serif); color: var(--burgundy); }
+.pay__amt { font: 500 34px/1 var(--serif); color: var(--burgundy); }
+.pay__dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14.5px; margin: 0; }
+.pay__dl dt { color: var(--muted); } .pay__dl dd { margin: 0; overflow-wrap: anywhere; }
+.pay__no { font: 600 17px var(--sans); letter-spacing: .06em; }
+.pay__copy { margin-left: 6px; font-size: 12.5px; color: var(--burgundy); border: 1px solid var(--burgundy); border-radius: 99px; padding: 3px 12px; min-height: 28px; }
+.pay__qrbtn { justify-self: start; font-size: 13.5px; color: var(--burgundy); text-decoration: underline; text-underline-offset: 4px; min-height: 36px; }
+.pay__qr { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.pay__qr img { width: min(320px, 100%); height: auto; border-radius: 16px; }
+.pay__qr figcaption { font-size: 12.5px; color: var(--muted); text-align: center; }
+.pay__steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; color: var(--muted); list-style: decimal; }
+.pay__steps b { color: var(--espresso); font-weight: 600; }
+.pay__note { font-size: 12.5px; color: var(--muted); text-align: center; margin: 0; }
+.drawer__body.done .pay .btn { max-width: none; }
+.drawer__body.done { justify-items: stretch; text-align: center; }
+.drawer__body.done > * { justify-self: center; }
+.drawer__body.done > .pay { justify-self: stretch; }
