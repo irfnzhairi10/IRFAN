@@ -97,6 +97,9 @@ import harvestGroup from '../assets/harvest-group.webp'
 import threadsDark from '../assets/threads-dark.webp'
 import threadsGold from '../assets/threads-gold.webp'
 import threadsLight from '../assets/threads-light.webp'
+import enjoyWater from '../assets/enjoy-water.webp'
+import enjoyTea from '../assets/enjoy-tea.webp'
+import enjoyBand from '../assets/enjoy-band.webp'
 
 export const IMAGES = {
   mandala,                       // corak latar (hero & beberapa seksyen)
@@ -108,8 +111,7 @@ export const IMAGES = {
   iran: iranSunset,
   iranBand: harvestGroup,
   finalBg: threadsGold,
-  waterGlass: null,
-  tea: null,
-  cooking: null,
-  creative: null,
+  waterGlass: enjoyWater,
+  tea: enjoyTea,
+  enjoyBand,
 }

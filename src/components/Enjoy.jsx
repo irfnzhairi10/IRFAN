@@ -3,8 +3,6 @@ import { Dish, Visual } from './Art'
 const ITEMS = [
   ['waterGlass', 'water', 'Air Saffron', 'Rendam beberapa helaian dalam air suam dan nikmati warna keemasan yang tenang.'],
   ['tea', 'tea', 'Teh Saffron', 'Tambah ke dalam teh kegemaran anda untuk aroma dan warna yang lebih istimewa.'],
-  ['cooking', 'cooking', 'Masakan', 'Untuk nasi, bubur, pencuci mulut dan hidangan jamuan yang ingin dibezakan.'],
-  ['creative', 'creative', 'Minuman Kreatif', 'Latte, mocktail dan minuman sejuk dengan sentuhan saffron yang elegan.'],
 ]
 
 export default function Enjoy() {
@@ -13,7 +11,7 @@ export default function Enjoy() {
       <div className="wrap">
         <div className="sec__head">
           <p className="eyebrow reveal">Cara Menikmati Saffron</p>
-          <h2 className="h2 reveal">Satu Rempah. <em>Pelbagai Saat Istimewa.</em></h2>
+          <h2 className="h2 reveal">Dua Cara Mudah <em>Untuk Bermula.</em></h2>
         </div>
         <div className="enjoy__grid">
           {ITEMS.map(([slot, kind, t, d], i) => (
@@ -24,6 +22,9 @@ export default function Enjoy() {
             </article>
           ))}
         </div>
+        <Visual slot="enjoyBand" alt="Helaian saffron dalam mangkuk dan segelas air saffron berwarna keemasan" className="enjoy__band reveal">
+          <Dish kind="water" />
+        </Visual>
       </div>
     </section>
   )
