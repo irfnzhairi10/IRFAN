@@ -174,7 +174,13 @@ export const IMAGES = {
    ========================================================================== */
 
 /* Kod diskaun: hanya cap jari satu-hala (hash) disimpan; kod sebenar tidak. */
-export const PROMOS = {} // hash -> { t: 'rm' | 'pct', v: nombor }
+/* Kod lalai (dibakar): QVS-SALE = 5% bagi pembelian RM150 ke atas; QVS-SHIP = penghantaran percuma.
+   Kedua-duanya hanya sah pada tarikh kembar: 12.12.2026, 1.1.2027 dan 2.2.2027 (waktu Malaysia). */
+const DOUBLE_DATES = ['2026-12-12', '2027-01-01', '2027-02-02']
+export const PROMOS = {
+  '92f660202c3b39f7464caadfa3df69de02716dd46c05dca24cfa3315ba5c9037': { t: 'pct', v: 5, min: 150, on: DOUBLE_DATES },
+  '43e73f3c32c7f91363bd540dc64ac97f3449e5831064b7d8ae6fe65a898dff33': { t: 'ship', v: 0, on: DOUBLE_DATES },
+}
 
 export function applyConfig(c) {
   if (!c || typeof c !== 'object') return
@@ -190,7 +196,11 @@ export function applyConfig(c) {
   if (Array.isArray(c.variants) && c.variants.length) PRODUCTS[0].variants = c.variants
   if (Array.isArray(c.testimonials)) TESTIMONIALS.splice(0, TESTIMONIALS.length, ...c.testimonials)
   if (typeof c.testimonialNote === 'string') SITE.testimonialNote = c.testimonialNote
-  if (c.promos && typeof c.promos === 'object') Object.assign(PROMOS, c.promos)
+  if (c.promos && typeof c.promos === 'object') {
+    // konfigurasi yang dibakar menggantikan kod lalai sepenuhnya (supaya kod yang dimatikan kekal mati)
+    for (const k of Object.keys(PROMOS)) delete PROMOS[k]
+    Object.assign(PROMOS, c.promos)
+  }
 }
 
 /* Salinan data semasa yang boleh disunting admin */

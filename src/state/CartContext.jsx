@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, useCallback } from 'react'
 import { findLine, shippingFor } from '../lib/utils'
-import { checkKod, discountFor } from '../lib/promo'
+import { checkKod, evalPromo } from '../lib/promo'
+import { SHIPPING } from '../config/store'
 
 const KEY = 'qave-cart-v1'
 const Ctx = createContext(null)
@@ -56,13 +57,18 @@ export function CartProvider({ children }) {
   const lines = useMemo(() => items.map(findLine).filter(Boolean), [items])
   const count = lines.reduce((n, l) => n + l.qty, 0)
   const subtotal = lines.reduce((n, l) => n + l.lineTotal, 0)
-  const discount = promo && subtotal ? discountFor(subtotal, promo) : 0
+  /* kod diskaun: nilai semula setiap kali jumlah/tarikh berubah */
+  const baseFree = SHIPPING.freeShippingThreshold > 0 && subtotal >= SHIPPING.freeShippingThreshold
+  const pr = promo && subtotal ? evalPromo(promo, subtotal, baseFree) : null
+  const discount = pr?.ok ? pr.discount : 0
+  const freeShipPromo = !!pr?.ok && pr.freeShip
+  const promoWarn = promo && subtotal && pr && !pr.ok ? pr.msg : ''
 
   const openCart = useCallback((v = 'cart') => { setView(v); setOpen(true) }, [])
   const closeCart = useCallback(() => setOpen(false), [])
 
   const value = {
-    lines, count, subtotal, discount, promo, open, notify: (m) => setToast(m), view, setView, toast,
+    lines, count, subtotal, discount, promo, freeShipPromo, promoWarn, open, notify: (m) => setToast(m), view, setView, toast,
     openCart, closeCart,
     add: (productId, variantId, qty = 1, { silent } = {}) => {
       dispatch({ type: 'add', productId, variantId, qty })
@@ -75,14 +81,15 @@ export function CartProvider({ children }) {
     changeQty: (productId, variantId, delta) => dispatch({ type: 'qty', productId, variantId, delta }),
     remove: (productId, variantId) => dispatch({ type: 'remove', productId, variantId }),
     clear: () => dispatch({ type: 'clear' }),
-    shippingFor: (stateName) => shippingFor(subtotal - discount, stateName),
+    shippingFor: (stateName) => shippingFor(subtotal, stateName, freeShipPromo),
     /* pulangkan { ok, msg } */
     applyPromo: async (raw) => {
       if (!String(raw || '').trim()) return { ok: false, msg: 'Sila masukkan kod diskaun.' }
       try {
         const r = await checkKod(raw)
-        if (r === 'expired') return { ok: false, msg: 'Kod ini telah tamat tempoh.' }
         if (!r) return { ok: false, msg: 'Kod tidak sah. Sila semak ejaan dan cuba lagi.' }
+        const chk = evalPromo(r, subtotal, baseFree)
+        if (!chk.ok) return { ok: false, msg: chk.msg }
         setPromo(r)
         return { ok: true, promo: r }
       } catch {

@@ -26,7 +26,7 @@ function Field({ k, label, children, error, warn }) {
 }
 
 function PromoBox() {
-  const { promo, discount, subtotal, applyPromo, clearPromo } = useCart()
+  const { promo, discount, subtotal, promoWarn, applyPromo, clearPromo } = useCart()
   const [val, setVal] = useState('')
   const [msg, setMsg] = useState(null) // { ok, text }
   const [busy, setBusy] = useState(false)
@@ -35,9 +35,10 @@ function PromoBox() {
     return (
       <div className="promobox">
         <p className="promobox__ok" role="status">
-          Kod <b>{fmtKod(promo.kod)}</b> diterima, diskaun {promoLabel(promo)}
-          {subtotal ? <> (−{formatRM(discount)})</> : null}
+          Kod <b>{fmtKod(promo.kod)}</b> diterima: {promo.t === 'ship' ? 'penghantaran percuma' : `diskaun ${promoLabel(promo)}`}
+          {subtotal && discount > 0 ? <> (−{formatRM(discount)})</> : null}
         </p>
+        {promoWarn && <p className="promobox__bad" role="alert">{promoWarn}</p>}
         <button type="button" className="link" onClick={() => { clearPromo(); setVal(''); setMsg(null) }}>Buang kod</button>
       </div>
     )
@@ -64,7 +65,7 @@ function PromoBox() {
 
 export default function CartDrawer() {
   const cart = useCart()
-  const { open, view, setView, lines, subtotal, discount, promo, closeCart } = cart
+  const { open, view, setView, lines, subtotal, discount, promo, freeShipPromo, promoWarn, closeCart } = cart
   const [form, setForm] = useState(loadForm)
   const [touched, setTouched] = useState({})
   const [attempted, setAttempted] = useState(false)
@@ -82,9 +83,9 @@ export default function CartDrawer() {
   const { errors, warnings } = validate(form)
   const ship = cart.shippingFor(form.state)
   const total = subtotal - discount + (ship.fee || 0)
-  const toFree = SHIPPING.freeShippingThreshold > 0 ? Math.max(0, SHIPPING.freeShippingThreshold - (subtotal - discount)) : 0
+  const toFree = SHIPPING.freeShippingThreshold > 0 && !freeShipPromo ? Math.max(0, SHIPPING.freeShippingThreshold - subtotal) : 0
   const afterDisc = subtotal - discount
-  const freeNow = SHIPPING.freeShippingThreshold > 0 && afterDisc >= SHIPPING.freeShippingThreshold
+  const freeNow = freeShipPromo || (SHIPPING.freeShippingThreshold > 0 && subtotal >= SHIPPING.freeShippingThreshold)
   const westFee = SHIPPING.zones.west.fee
   const eastFee = SHIPPING.zones.east.fee
   const show = (k) => attempted || touched[k]
@@ -113,7 +114,7 @@ export default function CartDrawer() {
       return
     }
     const ref = orderRef()
-    const msg = buildWhatsAppMessage({ lines, subtotal, discount, promo, shipping: ship, total, form, ref })
+    const msg = buildWhatsAppMessage({ lines, subtotal, discount, promo, freeShipPromo, shipping: ship, total, form, ref })
     const url = whatsappLink(msg)
     try { localStorage.setItem(FORM_KEY, JSON.stringify({ ...form, notes: '' })) } catch { /* abaikan */ }
     setSent({ ref, url, amount: total })
@@ -128,6 +129,8 @@ export default function CartDrawer() {
 
   const DiscRow = () => (promo && discount > 0 ? (
     <div className="totals__d"><span>Diskaun <em>({fmtKod(promo.kod)})</em></span><b>−{formatRM(discount)}</b></div>
+  ) : promo && freeShipPromo ? (
+    <div className="totals__d"><span>Kod <em>({fmtKod(promo.kod)})</em></span><b>Penghantaran percuma</b></div>
   ) : null)
 
   return (

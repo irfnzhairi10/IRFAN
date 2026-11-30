@@ -12,12 +12,12 @@ export function findLine(line) {
 }
 
 /* subtotal di sini = selepas diskaun (ambang penghantaran percuma dikira selepas diskaun) */
-export function shippingFor(subtotal, stateName) {
+export function shippingFor(subtotal, stateName, forceFree = false) {
   if (!subtotal) return { fee: 0, label: '', free: false, zone: null }
   const st = STATES.find((s) => s.name === stateName)
   if (!st) return { fee: null, label: '', free: false, zone: null }
   const zone = SHIPPING.zones[st.zone]
-  const free = SHIPPING.freeShippingThreshold > 0 && subtotal >= SHIPPING.freeShippingThreshold
+  const free = forceFree || (SHIPPING.freeShippingThreshold > 0 && subtotal >= SHIPPING.freeShippingThreshold)
   return { fee: free ? 0 : zone.fee, label: zone.label, free, zone: st.zone }
 }
 
@@ -94,7 +94,7 @@ export function orderRef() {
 }
 
 /* Mesej pesanan WhatsApp yang diformatkan */
-export function buildWhatsAppMessage({ lines, subtotal, discount = 0, promo = null, shipping, total, form, ref }) {
+export function buildWhatsAppMessage({ lines, subtotal, discount = 0, promo = null, freeShipPromo = false, shipping, total, form, ref }) {
   const items = lines
     .map(
       (l, i) =>
@@ -112,7 +112,7 @@ export function buildWhatsAppMessage({ lines, subtotal, discount = 0, promo = nu
     items,
     '',
     `Jumlah Kecil: ${formatRM(subtotal)}`,
-    promo && discount > 0 ? `Kod Diskaun: ${fmtKod(promo.kod)} (${promoLabel(promo)})` : null,
+    promo && (discount > 0 || freeShipPromo) ? `Kod Diskaun: ${fmtKod(promo.kod)} (${promoLabel(promo)})` : null,
     promo && discount > 0 ? `Diskaun: -${formatRM(discount)}` : null,
     shipLine,
     `*JUMLAH BAYARAN: ${formatRM(total)}*`,
