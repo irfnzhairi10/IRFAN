@@ -1,0 +1,104 @@
+/* ==========================================================================
+   QAVE OFFICIAL — TETAPAN KEDAI
+   Semua yang anda perlu ubah (nombor WhatsApp, harga, berat, penghantaran,
+   pautan sosial, ulasan pelanggan) ada dalam fail ini sahaja.
+   ========================================================================== */
+
+export const STORE = {
+  brand: 'QAVE OFFICIAL',
+  domain: 'https://www.qaveofficial.com', // tukar kepada domain sebenar anda
+
+  /* ★ NOMBOR WHATSAPP — format antarabangsa, tanpa "+" atau ruang.
+       Contoh: 60123456789 (Malaysia: 60 + nombor tanpa 0 di hadapan) */
+  whatsappNumber: '60123456789',
+
+  email: 'hello@qaveofficial.com',
+  currency: 'RM',
+
+  social: {
+    tiktok: 'https://www.tiktok.com/@qaveofficial',
+    instagram: 'https://www.instagram.com/qaveofficial',
+  },
+
+  /* Anggaran tempoh penghantaran (dipaparkan di FAQ & Maklumat Penghantaran) */
+  deliveryEstimate: '2 hingga 5 hari bekerja',
+  /* Waktu operasi (dipaparkan di footer) */
+  operatingHours: 'Isnin – Sabtu, 9.00 pagi – 6.00 petang',
+}
+
+/* ★ PRODUK, BERAT & HARGA
+   Harga di bawah hanyalah CONTOH — sila ganti dengan harga sebenar anda. */
+export const PRODUCTS = [
+  {
+    id: 'super-negin',
+    name: 'QAVE Super Negin Saffron',
+    origin: 'Iran',
+    grade: 'Super Negin',
+    tagline: 'Premium Iranian Super Negin Saffron',
+    description:
+      'Helaian saffron pilihan dari Iran dengan warna merah yang menawan dan aroma yang tersendiri. Dikemas kemas dalam balang kaca QAVE, sesuai untuk dinikmati setiap hari atau dihadiahkan.',
+    highlights: [
+      'Helaian saffron Super Negin, warna merah pekat',
+      'Berasal dari Iran',
+      'Dikemas dalam balang kaca yang elegan',
+      'Sesuai untuk air, teh, masakan dan pencuci mulut',
+    ],
+    variants: [
+      { id: '1g', label: '1 gram', weight: '1g', price: 28 },
+      { id: '2g', label: '2 gram', weight: '2g', price: 52, badge: 'Pilihan Popular' },
+      { id: '5g', label: '5 gram', weight: '5g', price: 120 },
+    ],
+  },
+]
+
+/* ★ PENGHANTARAN
+   Setiap negeri dipetakan ke satu zon. Ubah kadar, atau ambang penghantaran
+   percuma (set freeShippingThreshold ke 0 untuk matikan). */
+export const SHIPPING = {
+  freeShippingThreshold: 150,
+  zones: {
+    west: { label: 'Semenanjung Malaysia', fee: 8 },
+    east: { label: 'Sabah, Sarawak & Labuan', fee: 15 },
+  },
+}
+
+export const STATES = [
+  { name: 'Johor', zone: 'west' },
+  { name: 'Kedah', zone: 'west' },
+  { name: 'Kelantan', zone: 'west' },
+  { name: 'Melaka', zone: 'west' },
+  { name: 'Negeri Sembilan', zone: 'west' },
+  { name: 'Pahang', zone: 'west' },
+  { name: 'Perak', zone: 'west' },
+  { name: 'Perlis', zone: 'west' },
+  { name: 'Pulau Pinang', zone: 'west' },
+  { name: 'Selangor', zone: 'west' },
+  { name: 'Terengganu', zone: 'west' },
+  { name: 'W.P. Kuala Lumpur', zone: 'west' },
+  { name: 'W.P. Putrajaya', zone: 'west' },
+  { name: 'Sabah', zone: 'east' },
+  { name: 'Sarawak', zone: 'east' },
+  { name: 'W.P. Labuan', zone: 'east' },
+]
+
+/* ★ ULASAN PELANGGAN
+   Kosongkan/ganti dengan ulasan SEBENAR sahaja (dengan kebenaran pelanggan).
+   Selagi senarai ini kosong, ruang penanda akan dipaparkan. Contoh:
+   { name: 'Nama Pelanggan', location: 'Shah Alam', text: 'Ulasan sebenar...' }  */
+export const TESTIMONIALS = []
+
+/* ★ GAMBAR (pilihan)
+   Letakkan foto anda dalam folder public/images/ lalu isi laluan di bawah,
+   contohnya hero: '/images/hero.jpg'. Jika null, visual ilustrasi lalai digunakan. */
+export const IMAGES = {
+  hero: null,
+  story: null,
+  productMain: null,
+  productThreads: null,
+  productFlat: null,
+  iran: null,
+  waterGlass: null,
+  tea: null,
+  cooking: null,
+  creative: null,
+}

@@ -1,0 +1,93 @@
+import { useState } from 'react'
+import { PRODUCTS } from '../config/store'
+import { formatRM } from '../lib/utils'
+import { useCart } from '../state/CartContext'
+import { Jar, Threads, Visual, Dish } from './Art'
+
+function Qty({ value, onChange, label = 'Kuantiti' }) {
+  return (
+    <div className="qty" role="group" aria-label={label}>
+      <button type="button" onClick={() => onChange(-1)} aria-label="Kurangkan" disabled={value <= 1}>−</button>
+      <output aria-live="polite">{value}</output>
+      <button type="button" onClick={() => onChange(1)} aria-label="Tambah" disabled={value >= 99}>+</button>
+    </div>
+  )
+}
+export { Qty }
+
+export default function Product({ product = PRODUCTS[0] }) {
+  const { add, buyNow } = useCart()
+  const [vid, setVid] = useState(product.variants[Math.min(1, product.variants.length - 1)].id)
+  const [qty, setQty] = useState(1)
+  const [slide, setSlide] = useState(0)
+  const variant = product.variants.find((v) => v.id === vid)
+
+  const slides = [
+    { slot: 'productMain', alt: 'Balang QAVE Super Negin Saffron', el: <div className="pslide pslide--jar"><Jar className="pjar" id="prod" /></div> },
+    { slot: 'productThreads', alt: 'Helaian saffron merah dari dekat', el: <div className="pslide pslide--threads"><Threads count={70} seed={77} w={500} h={500} spread={1.1} /></div> },
+    { slot: 'productFlat', alt: 'Saffron Super Negin dalam sudu', el: <div className="pslide pslide--flat"><Dish kind="tea" /></div> },
+  ]
+
+  return (
+    <section className="sec product" id="produk">
+      <div className="wrap">
+        <div className="sec__head">
+          <p className="eyebrow reveal">Koleksi</p>
+          <h2 className="h2 reveal">{product.name}</h2>
+        </div>
+
+        <div className="product__grid">
+          <div className="gallery reveal">
+            <Visual slot={slides[slide].slot} alt={slides[slide].alt} className="gallery__main" key={slide}>
+              {slides[slide].el}
+            </Visual>
+            <div className="gallery__thumbs" role="tablist" aria-label="Gambar produk">
+              {slides.map((s, i) => (
+                <button key={i} role="tab" aria-selected={slide === i} aria-label={`Gambar ${i + 1}`} className={slide === i ? 'on' : ''} onClick={() => setSlide(i)}>
+                  <Visual slot={s.slot} alt="" className="thumb">{s.el}</Visual>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="buy reveal">
+            <p className="buy__tag">{product.tagline}</p>
+            <p className="buy__price" aria-live="polite">
+              {formatRM(variant.price)} <small>/ {variant.label}</small>
+            </p>
+            <p className="buy__desc">{product.description}</p>
+
+            <fieldset className="weights">
+              <legend>Pilih berat</legend>
+              <div className="weights__row">
+                {product.variants.map((v) => (
+                  <label key={v.id} className={`chip ${vid === v.id ? 'on' : ''}`}>
+                    <input type="radio" name="weight" value={v.id} checked={vid === v.id} onChange={() => setVid(v.id)} />
+                    <span className="chip__w">{v.weight}</span>
+                    <span className="chip__p">{formatRM(v.price)}</span>
+                    {v.badge && <em>{v.badge}</em>}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="buy__qty">
+              <span>Kuantiti</span>
+              <Qty value={qty} onChange={(d) => setQty((q) => Math.max(1, Math.min(99, q + d)))} />
+              <strong className="buy__sub">{formatRM(variant.price * qty)}</strong>
+            </div>
+
+            <div className="buy__actions">
+              <button className="btn btn--outline" onClick={() => add(product.id, vid, qty)}>TAMBAH KE TROLI</button>
+              <button className="btn btn--burgundy" onClick={() => buyNow(product.id, vid, qty)}>BELI SEKARANG</button>
+            </div>
+
+            <ul className="buy__list">
+              {product.highlights.map((h) => <li key={h}>{h}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
