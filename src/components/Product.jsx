@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PRODUCTS } from '../config/store'
+import { PRODUCTS, IMAGES } from '../config/store'
 import { formatRM } from '../lib/utils'
 import { useCart } from '../state/CartContext'
 import { Jar, Threads, Visual } from './Art'
@@ -27,7 +27,7 @@ export default function Product({ product = PRODUCTS[0] }) {
     { slot: 'productSet', alt: 'Tiga balang QAVE Super Negin', el: <div className="pslide pslide--jar"><Jar className="pjar" id="prod2" /></div> },
     { slot: 'productBack', alt: 'Label belakang balang dengan cara guna saffron', el: <div className="pslide pslide--jar"><Jar className="pjar" id="prod3" /></div> },
     { slot: 'productThreads', alt: 'Helaian saffron merah dari dekat', el: <div className="pslide pslide--threads"><Threads count={70} seed={77} w={500} h={500} spread={1.1} /></div> },
-  ]
+  ].filter((s, i) => i === 0 || IMAGES[s.slot])
 
   return (
     <section className="sec product" id="produk">

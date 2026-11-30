@@ -100,18 +100,14 @@ import threadsLight from '../assets/threads-light.webp'
 import enjoyWater from '../assets/enjoy-water.webp'
 import enjoyTea from '../assets/enjoy-tea.webp'
 import enjoyBand from '../assets/enjoy-band.webp'
-import prodStack from '../assets/prod-stack.webp'
-import prodSingle from '../assets/prod-single.webp'
-import prodTrio from '../assets/prod-trio.webp'
-import prodBack from '../assets/prod-back.webp'
 
 export const IMAGES = {
   mandala,                       // corak latar (hero & beberapa seksyen)
-  hero: prodStack,
+  hero: null,                    // foto balang produk (null = ilustrasi)
   story: storyHarvester,
-  productMain: prodSingle,
-  productSet: prodTrio,
-  productBack: prodBack,
+  productMain: null,
+  productSet: null,
+  productBack: null,
   productThreads: threadsDark,
   iran: iranSunset,
   iranBand: harvestGroup,
