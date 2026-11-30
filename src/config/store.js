@@ -14,6 +14,9 @@ export const STORE = {
 
   email: 'qaveofficial26@gmail.com',
 
+  /* Pelarasan tarikh Hijrah dalam hari (-2 hingga +2) untuk menyamakan dengan kalendar rasmi Malaysia (JAKIM) */
+  hijriOffset: 0,
+
   /* ★ PEMBAYARAN (dipaparkan selepas pelanggan hantar pesanan) */
   payment: {
     bank: 'Bank Islam',
@@ -218,6 +221,7 @@ export function snapshotConfig() {
       deliveryEstimate: STORE.deliveryEstimate,
       operatingHours: STORE.operatingHours,
       shareUrl: STORE.shareUrl,
+      hijriOffset: STORE.hijriOffset || 0,
       payment: clone(STORE.payment),
       tiktokVideos: clone(STORE.tiktokVideos),
       social: clone(STORE.social),

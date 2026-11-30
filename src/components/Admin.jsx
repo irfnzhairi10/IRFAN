@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { snapshotConfig } from '../config/store'
 import { fmtKod, fmtDates, genKod, hashKod, myToday, normKod, promoLabel } from '../lib/promo'
+import { hijriText } from './TimeBar'
 import { buildDocument, ordersToCSV, parseOrderMessage, parseReviewMessage, rm } from '../lib/admin'
 import './admin.css'
 
@@ -22,6 +23,7 @@ function cfgErrors(c) {
   const e = []
   if (!/^60\d{8,10}$/.test(String(c.store.whatsappNumber))) e.push('No. WhatsApp mesti format antarabangsa tanpa + (cth: 601123103231).')
   if (!/^\S+@\S+\.\S+$/.test(c.store.email)) e.push('E-mel tidak sah.')
+  if (![-2, -1, 0, 1, 2].includes(Number(c.store.hijriOffset || 0))) e.push('Pelarasan hari Hijrah mesti antara -2 dan +2.')
   if (!/^\d{8,20}$/.test(c.store.payment?.accountNo || '')) e.push('No. akaun bank mesti nombor sahaja (8–20 digit).')
   if (!(c.store.payment?.accountName || '').trim() || !(c.store.payment?.bank || '').trim()) e.push('Nama bank dan nama akaun mesti diisi.')
   if (!/^https:\/\/\S+$/.test(c.store.shareUrl || '')) e.push('Pautan laman untuk dikongsi mesti bermula dengan https://')
@@ -565,6 +567,17 @@ function SettingsTab({ cfg, edit }) {
             onChange={(e) => edit((c) => { c.store.tiktokVideos = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [url, ...t] = l.split('|'); return { url: url.trim(), title: t.join('|').trim() } }) })} />
         </label>
         <p className="ad-muted">Pautan "Lihat semua video di TikTok" sentiasa ada di hujung senarai. Salin pautan setiap video dari TikTok (Kongsi → Salin pautan).</p>
+      </div>
+
+      <div className="ad-card">
+        <h2 className="ad-h2">Tarikh Hijrah</h2>
+        <label>Pelarasan hari Hijrah
+          <select id="ad-hoff" value={cfg.store.hijriOffset || 0} onChange={(e) => edit((c) => { c.store.hijriOffset = Number(e.target.value) })}>
+            {[-2, -1, 0, 1, 2].map((n) => <option key={n} value={n}>{n === 0 ? 'Tiada pelarasan (kalendar Umm al-Qura)' : n > 0 ? `+${n} hari (lebih awal)` : `${n} hari (lebih lewat)`}</option>)}
+          </select>
+        </label>
+        <p className="ad-prevline">Hari ini di laman: <b id="ad-hprev">{hijriText(new Date(), cfg.store.hijriOffset || 0)}</b></p>
+        <p className="ad-muted">Kalendar lalai (Umm al-Qura) kadang-kadang berbeza sehari daripada tarikh rasmi Malaysia (JAKIM). Semak tarikh Hijrah hari ini di sumber rasmi, kemudian laraskan sehingga sama. Tekan "Simpan &amp; terbitkan" untuk memaparkannya kepada pelanggan.</p>
       </div>
 
       <div className="ad-card">

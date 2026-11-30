@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { STORE } from '../config/store'
 
 /* Jam bergerak, tarikh Masihi dan tarikh Hijrah, mengikut waktu Malaysia (Asia/Kuala_Lumpur) */
 const TZ = 'Asia/Kuala_Lumpur'
@@ -21,26 +22,36 @@ function hijriFallback(y, m, d) {
   return { y: iy, m: im, d: Math.floor(j - i2j(iy, im, 1) + 1) }
 }
 
-function snapshot(now) {
-  const p = Object.fromEntries(fmtGreg.formatToParts(now).map((x) => [x.type, x.value]))
-  const y = +p.year, m = +p.month, d = +p.day
-  let h = +p.hour % 24
-  const mi = +p.minute, s = +p.second
+const DAY = 86400000
+const myParts = (now) => Object.fromEntries(fmtGreg.formatToParts(now).map((x) => [x.type, x.value]))
+
+/* Tarikh Hijrah bagi masa tertentu, dengan pelarasan hari (offset). Pulangkan { d, m, y } */
+export function hijriFor(now, offset = 0) {
+  const shifted = new Date(now.getTime() + offset * DAY)
+  const p = myParts(shifted)
   let hj = null
   try {
     if (fmtHijri) {
-      const q = Object.fromEntries(fmtHijri.formatToParts(now).map((x) => [x.type, x.value]))
+      const q = Object.fromEntries(fmtHijri.formatToParts(shifted).map((x) => [x.type, x.value]))
       const v = { y: parseInt(q.year || q.relatedYear, 10), m: +q.month, d: +q.day }
       if (v.y > 1300 && v.m >= 1 && v.m <= 12 && v.d >= 1) hj = v
     }
   } catch { /* abaikan */ }
-  if (!hj) hj = hijriFallback(y, m, d)
+  return hj || hijriFallback(+p.year, +p.month, +p.day)
+}
+export const hijriText = (now, offset = 0) => { const h = hijriFor(now, offset); return `${h.d} ${HIJRI[h.m - 1]} ${h.y} H` }
+
+function snapshot(now) {
+  const p = myParts(now)
+  const y = +p.year, m = +p.month, d = +p.day
+  const h = +p.hour % 24
+  const mi = +p.minute, s = +p.second
   const period = h < 12 ? 'pagi' : h < 15 ? 'tengah hari' : h < 19 ? 'petang' : 'malam'
   const h12 = h % 12 === 0 ? 12 : h % 12
   return {
     hh: String(h12).padStart(2, '0'), mm: String(mi).padStart(2, '0'), ss: String(s).padStart(2, '0'), period,
     greg: `${HARI[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${d} ${BULAN[m - 1]} ${y}`,
-    hijri: `${hj.d} ${HIJRI[hj.m - 1]} ${hj.y} H`,
+    hijri: hijriText(now, STORE.hijriOffset || 0),
   }
 }
 
