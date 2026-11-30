@@ -2,7 +2,7 @@ import { SITE } from '../config/store'
 import PromoLine from './PromoLine'
 
 const ITEMS = [
-  ['Ritual Harian', 'Luangkan beberapa minit setiap hari untuk menyediakan secawan air saffron hangat. Satu rutin kecil yang cantik untuk diri sendiri.'],
+  ['Rutin Harian', 'Luangkan beberapa minit setiap hari untuk menyediakan secawan air saffron hangat. Satu rutin kecil yang cantik untuk diri sendiri.'],
   ['Warna & Aroma', 'Rendam 3 hingga 5 helaian dalam air suam selama 10 hingga 15 minit, dan nikmati warna keemasan serta aroma yang tersendiri.'],
   ['Mudah Disimpan', 'Balang yang kemas dan kecil, sesuai disimpan di rumah, di pejabat atau dibawa bersama ke mana sahaja.'],
   ['Hadiah Bermakna', 'Setiap pakej dilengkapi kotak dan kad ucapan. Pakej Premium dan Luxury turut ada pouch, sesuai untuk dihadiahkan.'],
