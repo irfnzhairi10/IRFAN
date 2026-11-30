@@ -16,6 +16,8 @@ export const STORE = {
 
   /* Pelarasan tarikh Hijrah dalam hari (-2 hingga +2) untuk menyamakan dengan kalendar rasmi Malaysia (JAKIM) */
   hijriOffset: 0,
+  /* Bulan Hijrah tambahan daripada JAKIM (jika jadual dibakar sudah tamat). Format baris: '1448-08 = 2027-01-09' */
+  hijriStarts: [],
 
   /* ★ PEMBAYARAN (dipaparkan selepas pelanggan hantar pesanan) */
   payment: {
@@ -222,6 +224,7 @@ export function snapshotConfig() {
       operatingHours: STORE.operatingHours,
       shareUrl: STORE.shareUrl,
       hijriOffset: STORE.hijriOffset || 0,
+      hijriStarts: [...(STORE.hijriStarts || [])],
       payment: clone(STORE.payment),
       tiktokVideos: clone(STORE.tiktokVideos),
       social: clone(STORE.social),

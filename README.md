@@ -27,3 +27,7 @@ Berfungsi apabila laman dibuka sebagai Artifact oleh pemilik/editor (perlukan ke
 - **Tetapan:** harga/pakej/kandungan, penghantaran, WhatsApp, e-mel, pautan sosial.
 Perubahan yang pelanggan perlu nampak (harga, kod, testimoni) "dibakar" ke dalam halaman melalui butang **Simpan & terbitkan**.
 Binaan statik biasa (`npm run build`) tidak mempunyai pangkalan data, jadi halaman admin dipaparkan sebagai tidak tersedia.
+
+## Tarikh Hijrah (JAKIM)
+Jadual rasmi JAKIM (tarikh 1 setiap bulan Hijrah) ada dalam `src/config/hijri-jakim.js`. Kemas kini setiap tahun: `node scripts/update-hijri-jakim.mjs`.
+Di luar julat jadual, laman guna anggaran (Umm al-Qura + pelarasan hari dari admin). Admin juga boleh menambah bulan Hijrah baharu dalam Tetapan.

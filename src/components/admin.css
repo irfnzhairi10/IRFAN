@@ -76,3 +76,4 @@
 .ad-bar .ad-btn { margin: 0; }
 .ad-tag--soon { background: #dfeaf5; color: #1f5f8f; }
 .ad-prevline { margin: 0; font-size: 15px; } .ad-prevline b { color: var(--burgundy); font-weight: 600; }
+.ad-alert--ok { background: #e7ecd9; color: #2f6b3f; }

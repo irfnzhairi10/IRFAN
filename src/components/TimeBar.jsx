@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { STORE } from '../config/store'
+import { JAKIM_STARTS } from '../config/hijri-jakim'
 
 /* Jam bergerak, tarikh Masihi dan tarikh Hijrah, mengikut waktu Malaysia (Asia/Kuala_Lumpur) */
 const TZ = 'Asia/Kuala_Lumpur'
@@ -25,8 +26,65 @@ function hijriFallback(y, m, d) {
 const DAY = 86400000
 const myParts = (now) => Object.fromEntries(fmtGreg.formatToParts(now).map((x) => [x.type, x.value]))
 
-/* Tarikh Hijrah bagi masa tertentu, dengan pelarasan hari (offset). Pulangkan { d, m, y } */
-export function hijriFor(now, offset = 0) {
+/* ---- Tarikh Hijrah mengikut jadual rasmi JAKIM ---- */
+const dayNum = (iso) => { const [y, m, d] = iso.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / DAY) }
+const START_RE = /^(\d{4})-(\d{1,2})\s*=\s*(\d{4}-\d{2}-\d{2})$/
+
+/* Jadual bulan: jadual JAKIM dibakar + bulan tambahan daripada admin (admin mengatasi jika bulan sama) */
+export function allStarts(extra = STORE.hijriStarts || []) {
+  const map = new Map(JAKIM_STARTS.map(([y, m, g]) => [`${y}-${m}`, [y, m, g]]))
+  for (const line of extra) {
+    const x = START_RE.exec(String(line).trim())
+    if (x) map.set(`${+x[1]}-${+x[2]}`, [+x[1], +x[2], x[3]])
+  }
+  return Array.from(map.values()).sort((a, b) => (a[2] < b[2] ? -1 : 1))
+}
+
+/* Semak baris tambahan dari admin. Pulangkan senarai ralat (kosong jika sah) */
+export function checkStarts(lines) {
+  const errs = []
+  const parsed = []
+  lines.forEach((line, i) => {
+    const x = START_RE.exec(String(line).trim())
+    if (!x) return errs.push(`Baris ${i + 1}: format mesti seperti 1448-08 = 2027-01-09.`)
+    const m = +x[2]
+    const g = new Date(x[3] + 'T00:00:00Z')
+    if (m < 1 || m > 12) errs.push(`Baris ${i + 1}: bulan Hijrah mesti 1 hingga 12.`)
+    else if (isNaN(g) || g.toISOString().slice(0, 10) !== x[3]) errs.push(`Baris ${i + 1}: tarikh Masihi tidak sah.`)
+    else parsed.push([+x[1], m, x[3]])
+  })
+  if (!errs.length) {
+    const st = allStarts(lines)
+    for (let i = 0; i < st.length - 1; i++) {
+      const [y1, m1, g1] = st[i], [y2, m2, g2] = st[i + 1]
+      const consecutive = (y1 === y2 && m2 === m1 + 1) || (m1 === 12 && y2 === y1 + 1 && m2 === 1)
+      const len = dayNum(g2) - dayNum(g1)
+      if (consecutive && (len < 29 || len > 30)) errs.push(`Bulan ${y1}-${String(m1).padStart(2, '0')} bermula ${g1} dan bulan seterusnya ${g2} (${len} hari). Satu bulan Hijrah mesti 29 atau 30 hari.`)
+    }
+  }
+  return errs
+}
+
+/* Tarikh Hijrah daripada jadual (tepat). Pulangkan { y, m, d } atau null jika di luar julat jadual */
+export function hijriFromTable(iso, extra) {
+  const st = allStarts(extra)
+  let i = -1
+  for (let k = 0; k < st.length; k++) { if (st[k][2] <= iso) i = k; else break }
+  if (i < 0) return null
+  const [y, m, g] = st[i]
+  const diff = dayNum(iso) - dayNum(g)
+  const next = st[i + 1]
+  if (next) {
+    const len = dayNum(next[2]) - dayNum(g)
+    return diff < len && len >= 29 && len <= 30 ? { y, m, d: diff + 1 } : null
+  }
+  return diff <= 28 ? { y, m, d: diff + 1 } : null // bulan terakhir yang diketahui: hari 1 hingga 29 pasti
+}
+
+const isoMY = (now) => { const p = myParts(now); return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}` }
+
+/* Anggaran (Umm al-Qura + pelarasan hari) bila di luar julat jadual JAKIM */
+function hijriEstimate(now, offset = 0) {
   const shifted = new Date(now.getTime() + offset * DAY)
   const p = myParts(shifted)
   let hj = null
@@ -39,7 +97,14 @@ export function hijriFor(now, offset = 0) {
   } catch { /* abaikan */ }
   return hj || hijriFallback(+p.year, +p.month, +p.day)
 }
-export const hijriText = (now, offset = 0) => { const h = hijriFor(now, offset); return `${h.d} ${HIJRI[h.m - 1]} ${h.y} H` }
+
+/* Pulangkan { y, m, d, source: 'jakim' | 'anggaran', text } */
+export function hijriInfo(now, offset = STORE.hijriOffset || 0, extra) {
+  const t = hijriFromTable(isoMY(now), extra)
+  const h = t || hijriEstimate(now, offset)
+  return { ...h, source: t ? 'jakim' : 'anggaran', text: `${h.d} ${HIJRI[h.m - 1]} ${h.y} H` }
+}
+export const hijriText = (now, offset = 0) => hijriInfo(now, offset).text
 
 function snapshot(now) {
   const p = myParts(now)
@@ -51,7 +116,7 @@ function snapshot(now) {
   return {
     hh: String(h12).padStart(2, '0'), mm: String(mi).padStart(2, '0'), ss: String(s).padStart(2, '0'), period,
     greg: `${HARI[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${d} ${BULAN[m - 1]} ${y}`,
-    hijri: hijriText(now, STORE.hijriOffset || 0),
+    hijri: hijriInfo(now).text,
   }
 }
 

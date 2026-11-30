@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { snapshotConfig } from '../config/store'
 import { fmtKod, fmtDates, genKod, hashKod, myToday, normKod, promoLabel } from '../lib/promo'
-import { hijriText } from './TimeBar'
+import { hijriInfo, allStarts, checkStarts } from './TimeBar'
 import { buildDocument, ordersToCSV, parseOrderMessage, parseReviewMessage, rm } from '../lib/admin'
 import './admin.css'
 
@@ -24,6 +24,7 @@ function cfgErrors(c) {
   if (!/^60\d{8,10}$/.test(String(c.store.whatsappNumber))) e.push('No. WhatsApp mesti format antarabangsa tanpa + (cth: 601123103231).')
   if (!/^\S+@\S+\.\S+$/.test(c.store.email)) e.push('E-mel tidak sah.')
   if (![-2, -1, 0, 1, 2].includes(Number(c.store.hijriOffset || 0))) e.push('Pelarasan hari Hijrah mesti antara -2 dan +2.')
+  checkStarts(c.store.hijriStarts || []).forEach((x) => e.push('Jadual Hijrah JAKIM: ' + x))
   if (!/^\d{8,20}$/.test(c.store.payment?.accountNo || '')) e.push('No. akaun bank mesti nombor sahaja (8–20 digit).')
   if (!(c.store.payment?.accountName || '').trim() || !(c.store.payment?.bank || '').trim()) e.push('Nama bank dan nama akaun mesti diisi.')
   if (!/^https:\/\/\S+$/.test(c.store.shareUrl || '')) e.push('Pautan laman untuk dikongsi mesti bermula dengan https://')
@@ -570,14 +571,34 @@ function SettingsTab({ cfg, edit }) {
       </div>
 
       <div className="ad-card">
-        <h2 className="ad-h2">Tarikh Hijrah</h2>
-        <label>Pelarasan hari Hijrah
+        <h2 className="ad-h2">Tarikh Hijrah (JAKIM)</h2>
+        {(() => {
+          const info = hijriInfo(new Date(), cfg.store.hijriOffset || 0, cfg.store.hijriStarts || [])
+          const st = allStarts(cfg.store.hijriStarts || [])
+          const last = st[st.length - 1]
+          return (
+            <>
+              <p className="ad-prevline">Hari ini di laman: <b id="ad-hprev">{info.text}</b></p>
+              <p className={`ad-alert ${info.source === 'jakim' ? 'ad-alert--ok' : 'ad-alert--warn'}`} id="ad-hsrc">
+                {info.source === 'jakim'
+                  ? 'Sumber: jadual rasmi JAKIM (tepat).'
+                  : 'Sumber: anggaran (Umm al-Qura + pelarasan). Tarikh ini di luar jadual JAKIM yang ada dan mungkin berbeza sehari. Tambah bulan baharu di bawah apabila JAKIM menerbitkannya.'}
+              </p>
+              <p className="ad-muted">Jadual JAKIM meliputi sehingga bulan {last[0]}-{String(last[1]).padStart(2, '0')} (mula {last[2]}). Tarikh Hijrah dalam jadual itu tepat dan tidak dipengaruhi pelarasan di bawah.</p>
+            </>
+          )
+        })()}
+        <label>Tambah bulan Hijrah daripada JAKIM (satu baris satu bulan: tahun-bulan = tarikh Masihi hari pertama)
+          <textarea id="ad-hstarts" rows="4" placeholder={'1448-08 = 2027-01-09\n1448-09 = 2027-02-08'}
+            value={(cfg.store.hijriStarts || []).join('\n')}
+            onChange={(e) => edit((c) => { c.store.hijriStarts = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean) })} />
+        </label>
+        <label>Pelarasan hari (hanya untuk tarikh di luar jadual JAKIM)
           <select id="ad-hoff" value={cfg.store.hijriOffset || 0} onChange={(e) => edit((c) => { c.store.hijriOffset = Number(e.target.value) })}>
-            {[-2, -1, 0, 1, 2].map((n) => <option key={n} value={n}>{n === 0 ? 'Tiada pelarasan (kalendar Umm al-Qura)' : n > 0 ? `+${n} hari (lebih awal)` : `${n} hari (lebih lewat)`}</option>)}
+            {[-2, -1, 0, 1, 2].map((n) => <option key={n} value={n}>{n === 0 ? 'Tiada pelarasan' : n > 0 ? `+${n} hari (lebih awal)` : `${n} hari (lebih lewat)`}</option>)}
           </select>
         </label>
-        <p className="ad-prevline">Hari ini di laman: <b id="ad-hprev">{hijriText(new Date(), cfg.store.hijriOffset || 0)}</b></p>
-        <p className="ad-muted">Kalendar lalai (Umm al-Qura) kadang-kadang berbeza sehari daripada tarikh rasmi Malaysia (JAKIM). Semak tarikh Hijrah hari ini di sumber rasmi, kemudian laraskan sehingga sama. Tekan "Simpan &amp; terbitkan" untuk memaparkannya kepada pelanggan.</p>
+        <p className="ad-muted">Contoh: jika JAKIM menetapkan 1 Syaaban 1448 jatuh pada 9 Januari 2027, tulis <code>1448-08 = 2027-01-09</code>. Tekan "Simpan &amp; terbitkan" untuk memaparkannya kepada pelanggan.</p>
       </div>
 
       <div className="ad-card">
