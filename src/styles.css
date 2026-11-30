@@ -433,3 +433,5 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .testi__card--long figcaption { display: flex; flex-direction: column; gap: 2px; padding-top: 18px; border-top: 1px solid var(--line); }
 .testi__card--long figcaption b { font: 500 22px var(--serif); color: var(--burgundy); }
 .testi__note { text-align: center; font-size: 12.5px; color: var(--muted); max-width: 52ch; margin: 28px auto 0; }
+.testi__grid--two { grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 900px) { .testi__grid--two { grid-template-columns: 1fr 1fr; gap: 24px; } }

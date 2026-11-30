@@ -3,7 +3,7 @@ import { TESTIMONIALS, TESTIMONIAL_NOTE } from '../config/store'
 export default function Testimonials() {
   const real = TESTIMONIALS.length > 0
   const list = real ? TESTIMONIALS : [0, 1, 2]
-  const one = real && list.length === 1
+  const grid = real ? (list.length === 1 ? 'testi__grid--one' : 'testi__grid--two') : ''
   return (
     <section className="sec testi" id="ulasan">
       <div className="wrap">
@@ -11,11 +11,11 @@ export default function Testimonials() {
           <p className="eyebrow reveal">Suara Pelanggan</p>
           <h2 className="h2 reveal">Apa Kata <em>Pelanggan Kami.</em></h2>
         </div>
-        <div className={`testi__grid ${one ? 'testi__grid--one' : ''}`}>
+        <div className={`testi__grid ${grid}`}>
           {list.map((t, i) => {
             const paras = real ? (Array.isArray(t.text) ? t.text : [t.text]) : []
             return (
-              <figure className={`testi__card reveal ${real ? '' : 'is-ph'} ${paras.length > 1 ? 'testi__card--long' : ''}`} key={i} style={{ transitionDelay: `${i * 90}ms` }}>
+              <figure className={`testi__card reveal ${real ? '' : 'is-ph'} ${real ? 'testi__card--long' : ''}`} key={i} style={{ transitionDelay: `${i * 90}ms` }}>
                 <span className="testi__q" aria-hidden="true">“</span>
                 {real ? (
                   <>

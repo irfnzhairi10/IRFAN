@@ -107,10 +107,14 @@ export const TESTIMONIALS = [
       'Saya sendiri terkejut dengan perubahan bacaan tersebut. Bagi saya, pengalaman ini cukup menarik dan membuatkan saya lebih mengenali saffron asli.',
     ],
   },
+  {
+    name: 'Puan Aisyah',
+    text: 'Saya mula mencuba saffron Super Negin QAVE kerana tertarik dengan saffron asli yang berkualiti. Sejak saya mencubanya, saya suka cara saffron ini memberikan pengalaman yang istimewa dalam rutin harian saya. Bau, warna dan kualitinya memang terasa berbeza. Insya-Allah, saya akan terus menggunakannya sebagai sebahagian daripada rutin harian saya.',
+  },
 ]
 /* Nota di bawah ulasan (kosongkan '' untuk sembunyikan) */
 export const TESTIMONIAL_NOTE =
-  'Ini ialah pengalaman peribadi seorang pelanggan. Hasil berbeza bagi setiap individu. Saffron ialah bahan makanan, bukan ubat.'
+  'Ini ialah pengalaman peribadi seorang pelanggan. Hasil berbeza bagi setiap individu.'
 
 
 /* ★ GAMBAR

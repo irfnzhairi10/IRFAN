@@ -60,7 +60,6 @@ export default function Footer({ onInfo }) {
       </div>
       <div className="wrap footer__legal">
         <span>© {new Date().getFullYear()} {STORE.brand}. Hak cipta terpelihara.</span>
-        <span>Saffron ialah bahan makanan, bukan ubat.</span>
       </div>
     </footer>
   )
