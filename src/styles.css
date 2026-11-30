@@ -570,8 +570,8 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
   .hero__time { width: 100%; max-width: 380px; margin: 0 auto 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(185, 154, 89, .35); }
   .timebar { grid-template-columns: auto 1fr; align-items: center; justify-items: stretch; gap: 10px; }
   .timebar__clock { justify-self: start; }
-  .timebar__hm { font-size: 30px; }
-  .timebar__ss { font-size: 15px; }
+  .timebar__hm { font-size: 40px; }
+  .timebar__ss { font-size: 19px; }
   .timebar__pd { display: none; }
   .timebar__dates { justify-self: end; justify-items: end; text-align: right; font-size: 9px; letter-spacing: .14em; gap: 2px; }
 }
