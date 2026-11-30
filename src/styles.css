@@ -533,3 +533,5 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .drawer__body.done { justify-items: stretch; text-align: center; }
 .drawer__body.done > * { justify-self: center; }
 .drawer__body.done > .pay { justify-self: stretch; }
+
+.mnav nav a.mnav__admin { font: 500 14px var(--sans); letter-spacing: .04em; color: var(--burgundy); margin-top: 14px; padding: 12px 0; text-decoration: underline; text-underline-offset: 4px; opacity: 1; transform: none; }

@@ -10,7 +10,7 @@ const LINKS = [
   ['#faq', 'Soalan Lazim'],
 ]
 
-export default function Header() {
+export default function Header({ isAdmin }) {
   const { count, openCart, notify } = useCart()
   const [scrolled, setScrolled] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -66,6 +66,7 @@ export default function Header() {
             <a key={h} href={h} onClick={() => setMenu(false)} style={{ transitionDelay: `${i * 60}ms` }}>{t}</a>
           ))}
           <a href="#produk" className="btn btn--burgundy" onClick={() => setMenu(false)}>BELI SEKARANG</a>
+          {isAdmin && <a href="#admin" className="mnav__admin" onClick={() => setMenu(false)}>Buka halaman Admin →</a>}
         </nav>
         <div className="mnav__social">
           <p className="mnav__h">Ikuti &amp; kongsi</p>

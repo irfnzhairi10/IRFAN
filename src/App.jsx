@@ -42,7 +42,7 @@ function Store({ isAdmin }) {
   return (
     <CartProvider>
       <a className="skip" href="#produk">Terus ke produk</a>
-      <Header />
+      <Header isAdmin={isAdmin} />
       <main>
         <Hero />
         <Story />
