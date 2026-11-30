@@ -418,3 +418,20 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .pack ul { margin-top: 10px; display: grid; gap: 6px; font-size: 14.5px; color: var(--muted); }
 .pack li { padding-left: 18px; position: relative; }
 .pack li::before { content: ''; position: absolute; left: 0; top: .8em; width: 8px; height: 1px; background: var(--gold); }
+
+/* ---------- semua teks huruf besar ---------- */
+body, input, select, textarea, button, option { text-transform: uppercase; }
+code { text-transform: none; }
+.hero__h { font-size: clamp(40px, 10.6vw, 112px); letter-spacing: 0; }
+.h2 { font-size: clamp(28px, 6.2vw, 54px); letter-spacing: .01em; line-height: 1.14; }
+.final .h2 { font-size: clamp(32px, 7.4vw, 66px); }
+.lead { font-size: clamp(17px, 3vw, 22px); }
+.story__copy p, .buy__desc, .why__item p, .iran__step p, .enjoy__card p, .order__step p, .faq__a p, .modal__box p, .pack ul, .buy__list, .done p, .muted { letter-spacing: .02em; }
+.why__item h3, .enjoy__card h3, .order__step h3, .iran__step h3, .lines h3 { letter-spacing: .02em; }
+.faq__item button { font-size: clamp(17px, 4vw, 22px); letter-spacing: .02em; }
+.hero__tag { letter-spacing: .02em; font-size: clamp(16px, 4vw, 23px); }
+.footer a, .footer nav button, .footer p { letter-spacing: .04em; }
+.footer__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px 20px; }
+@media (min-width: 860px) { .footer__grid { grid-template-columns: 1.6fr 1fr 1fr 1.2fr; } }
+.footer { font-size: 13px; }
+.footer a, .footer nav button, .footer p { letter-spacing: .02em; overflow-wrap: anywhere; }

@@ -16,8 +16,9 @@ export const STORE = {
   currency: 'RM',
 
   social: {
-    tiktok: 'https://www.tiktok.com/@qaveofficial',
-    instagram: 'https://www.instagram.com/qaveofficial',
+    tiktok: 'https://www.tiktok.com/@qave.official',
+    instagram: 'https://www.instagram.com/qave.official',
+    linktree: 'https://linktr.ee/qave.official',
   },
 
   /* Anggaran tempoh penghantaran (dipaparkan di FAQ & Maklumat Penghantaran) */
@@ -44,7 +45,8 @@ export const PRODUCTS = [
     ],
     variants: [
       {
-        id: '1g', name: 'QAVE Signature', label: 'Signature · 1 gram', weight: '1g', price: 45,
+        id: '1g', name: 'QAVE Signature', concept: 'Simple, refined & beautifully everyday.',
+         label: 'Signature · 1 gram', weight: '1g', price: 45,
         includes: ['1 × Iranian Premium Saffron (1g)', '1 × Kotak biasa signature QAVE Silver', '1 × Pengepit Saffron Biru', '1 × Thank You Card'],
       },
       {
@@ -53,7 +55,8 @@ export const PRODUCTS = [
         includes: ['1 × Iranian Premium Saffron (3g)', '1 × Kotak biasa premium QAVE Hitam', '1 × Pengepit Saffron Hitam', '1 × QAVE Pouch Bag', '1 × Thank You Card'],
       },
       {
-        id: '5g', name: 'QAVE Luxury', label: 'Luxury · 5 gram', weight: '5g', price: 169,
+        id: '5g', name: 'QAVE Luxury', concept: 'The ultimate luxury gift experience.',
+         label: 'Luxury · 5 gram', weight: '5g', price: 169,
         includes: ['1 × Iranian Premium Saffron (5g)', '1 × Premium Box', '1 × Pengepit stainless steel', '1 × QAVE Pouch Bag', '1 × Thank You Card', '1 × QAVE Mini Lanyard'],
       },
     ],

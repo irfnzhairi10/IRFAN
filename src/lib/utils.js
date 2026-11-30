@@ -47,7 +47,7 @@ export function buildWhatsAppMessage({ lines, subtotal, shipping, total, form, r
   const shipLine = shipping.free
     ? `Penghantaran (${shipping.label}): PERCUMA`
     : `Penghantaran (${shipping.label}): ${formatRM(shipping.fee)}`
-  return [
+  const msg = [
     `*PESANAN BARU — ${STORE.brand}*`,
     `No. Rujukan: ${ref}`,
     '',
@@ -70,6 +70,7 @@ export function buildWhatsAppMessage({ lines, subtotal, shipping, total, form, r
   ]
     .filter((x) => x !== null)
     .join('\n')
+  return msg.toUpperCase()
 }
 
 export const whatsappLink = (text = '') =>

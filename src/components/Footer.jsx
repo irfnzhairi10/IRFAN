@@ -41,6 +41,7 @@ export default function Footer({ onInfo }) {
           <h3>QAVE Official</h3>
           <a href={STORE.social.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a>
           <a href={STORE.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href={STORE.social.linktree} target="_blank" rel="noopener noreferrer">Linktree</a>
           <a href={whatsappLink('Hai QAVE Official, saya ingin bertanya tentang saffron.')} target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </nav>
         <nav aria-label="Maklumat">
