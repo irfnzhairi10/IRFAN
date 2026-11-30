@@ -1087,14 +1087,24 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
       .then(function (a) { return { state: "ok", url: a.url, id: a.id }; })
       .catch(function () { return { state: "fail" }; });
   }
-  /* No. rujukan: LXZ-K + 4 huruf atau nombor (tanpa I, O, 0, 1 supaya tak keliru). Elak yang sudah ada dalam jadual. */
+  /* No. rujukan berturutan: LXZ-K0001, LXZ-K0002 ... Kaunter disimpan dalam pangkalan data (admin sahaja).
+     Pengguna bukan admin tak boleh baca kaunter, jadi mereka dapat LXZ-K + 4 huruf supaya tak bertindih. */
   var REF_PREFIX = "LXZ-K";
-  function makeRef() {
-    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", taken = {};
-    (typeof orders !== "undefined" ? orders : []).forEach(function (o) { if (o.ref) taken[o.ref] = 1; });
-    var s;
-    do { s = REF_PREFIX; for (var i = 0; i < 4; i++) s += a.charAt(Math.floor(Math.random() * a.length)); } while (taken[s]);
+  function randRef() {
+    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ", s = REF_PREFIX;
+    for (var i = 0; i < 4; i++) s += a.charAt(Math.floor(Math.random() * a.length));
     return s;
+  }
+  function seqRef(n) { return REF_PREFIX + String(n).padStart(4, "0"); }
+  function nextRef() {
+    if (!db || !isAdmin) return Promise.resolve(randRef());
+    var seen = 0;
+    orders.forEach(function (o) { var m = /^LXZ-K(\d+)$/.exec(o.ref || ""); if (m) seen = Math.max(seen, parseInt(m[1], 10)); });
+    var r = db.doc("meta/ref");
+    return r.get().then(function (snap) {
+      var n = snap.exists ? Number(snap.data().n) || 0 : 0, next = Math.max(n, seen) + 1;
+      return r.set({ n: next }).then(function () { return seqRef(next); });
+    }).catch(function () { return seqRef(seen + 1); });
   }
   /* semua isian penerima ditukar kepada huruf besar semasa menaip */
   ["nama", "telefon", "alamat", "poskod", "catatan"].forEach(function (id) {
@@ -1189,7 +1199,7 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
     var k = collect(), c = k.c;
     if (k.err) { attempted = true; updateWA(); return (err.textContent = k.err); }
     if (!db || !user) return (err.textContent = "Tempahan belum boleh dihantar. Sila log masuk dahulu.");
-    var lines = cartLines(), ref = makeRef(), now = Date.now(), total = cartTotal();
+    var lines = cartLines(), ref = "", now = Date.now(), total = cartTotal();
     var btn = $("submitBtn"); btn.disabled = true; btn.textContent = "Menghantar...";
     var resit = { state: "none" };
     var shares = allocDiscount(lines.map(function (l) { return l.total; }), cartDiscount()), kodTxt = promo ? fmtKod(promo.kod) : "";
@@ -1200,7 +1210,7 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
         resit: resit.state === "ok" ? resit.url : "" };
     }); };
     var items;
-    uploadResit().then(function (rs) { resit = rs; items = make(); return user.id(); }).then(function (uid) {
+    nextRef().then(function (r0) { ref = r0; return uploadResit(); }).then(function (rs) { resit = rs; items = make(); return user.id(); }).then(function (uid) {
       if (!uid) throw { code: "noid" };
       var r = db.doc("orders/" + uid);
       return r.get().then(function (snap) {
@@ -1488,14 +1498,15 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
       var bayar = sel.value, depv = bayar === "deposit" ? round2(Math.max(0, Math.min(Number(dep.value) || 0, net))) : 0;
       if (bayar === "deposit" && !(depv > 0)) { msg.textContent = "Sila isi jumlah deposit."; return; }
       save.disabled = true; if (saveDisc) saveDisc.disabled = true; msg.textContent = "Menyimpan...";
-      var now = Date.now(), ref = makeRef(), shares = allocDiscount(d.lines.map(function (l) { return l.total; }), dsc);
-      var items = d.lines.map(function (l, i) {
+      var now = Date.now(), ref = "", shares = allocDiscount(d.lines.map(function (l) { return l.total; }), dsc);
+      var buildItems = function () { return d.lines.map(function (l, i) {
         return { id: now.toString(36) + i + Math.random().toString(36).slice(2, 6), ref: ref, nama: d.nama.toUpperCase(), telefon: d.telefon, alamat: d.alamat.toUpperCase(),
           poskod: d.poskod, negeri: d.negeri, jenis: l.jenis, saiz: String(l.size), kotak: l.old ? null : l.qty, berat: l.kg,
           harga: round2(l.total / l.qty), jumlah: round2(l.total - shares[i]), jumlahAsal: l.total, diskaun: shares[i], kod: useDisc && pr ? fmtKod(pr.kod) : "",
           tier: "whatsapp", bayar: bayar, deposit: depv, catatan: d.catatan.toUpperCase(), createdAt: now, sumber: "whatsapp", resit: "" };
-      });
-      user.id().then(function (uid) {
+      }); };
+      nextRef().then(function (r0) { ref = r0; return user.id(); }).then(function (uid) {
+        var items = buildItems();
         var r = db.doc("orders/" + uid);
         return r.get().then(function (snap) {
           var old = snap.exists && Array.isArray(snap.data().items) ? snap.data().items.slice() : [];
