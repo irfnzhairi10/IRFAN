@@ -303,6 +303,28 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
 .kodRow .lv { font-weight: 600; }
 .kodRow code { font: 600 1rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; user-select: all; }
 .kodRow .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.shiplist { display: flex; flex-direction: column; gap: 18px; }
+.ship { background: var(--surface); border-radius: var(--r-xl); padding: 24px 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px; }
+.ship .hd { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.ship .hd b { font: 500 1.4rem var(--font-display); color: var(--head); text-transform: uppercase; letter-spacing: .04em; }
+.ship .ref { font: 600 .95rem var(--font-body); letter-spacing: .08em; color: var(--muted); }
+.ship .meta { font-size: 1rem; color: var(--muted); overflow-wrap: anywhere; }
+.ship .items { font-size: 1rem; }
+.ship .items div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.steps4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.stp { border: 0; background: var(--field); color: var(--muted); border-radius: 999px; min-height: 48px; padding: 0 12px; font: 500 1rem var(--font-body); cursor: pointer; transition: background-color .3s var(--ease), color .3s, box-shadow .3s; }
+.stp.done { background: var(--accent-soft); color: var(--head); }
+.stp[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.trk { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.trk select, .trk input { min-height: 52px; }
+.msgbox { border-top: 1px solid var(--line); padding-top: 14px; }
+.msgbox summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.msgbox textarea { min-height: 220px; margin: 10px 0; font-size: 1rem; }
+.msgbox .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.msgbox .row .btn { flex: 1 1 180px; }
+.lastmsg { font-size: .95rem; color: var(--muted); }
+.warnline { color: var(--warn); font-weight: 600; font-size: .95rem; }
+@media (min-width: 600px) { .steps4 { grid-template-columns: repeat(4, 1fr); } .trk { grid-template-columns: 1fr 1.4fr; } }
 .kodUse { font-size: .82rem; color: var(--muted); margin-top: 2px; }
 .kodUse.used { color: var(--warn); font-weight: 600; }
 
@@ -334,6 +356,7 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
   <div class="tabs" role="tablist" id="tabs" hidden>
     <button class="tab" role="tab" id="tab-order" aria-selected="true">Tempah</button>
     <button class="tab" role="tab" id="tab-admin" aria-selected="false">Pengurusan</button>
+    <button class="tab" role="tab" id="tab-ship" aria-selected="false">Penghantaran</button>
   </div>
 
   <!-- ===== Customer view ===== -->
@@ -615,6 +638,19 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
         <button class="btn ghost small" id="csvBtn" type="button" hidden>Muat turun CSV</button>
       </div>
       <div class="tablewrap" id="tableWrap"></div>
+    </div>
+  </main>
+
+  <!-- ===== Penghantaran ===== -->
+  <main id="view-ship" hidden>
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <section class="panel">
+        <h2 style="font-size:1.4rem;margin-bottom:6px">Status penghantaran</h2>
+        <p class="note" style="margin:0 0 16px">Tukar status setiap tempahan. Mesej untuk pelanggan disediakan, awak tekan BUKA WHATSAPP dan hantar dari akaun awak sendiri.</p>
+        <div class="chips" id="shipChips"></div>
+        <label for="shipSearch" style="margin-top:16px">Cari nama, telefon atau no. rujukan<input id="shipSearch" type="search" placeholder="Cari..."></label>
+      </section>
+      <div class="shiplist" id="shipList"></div>
     </div>
   </main>
 </div>
@@ -1023,13 +1059,12 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
 
   /* ---------- tabs ---------- */
   function showTab(name) {
-    var admin = name === "admin";
-    $("view-order").hidden = admin; $("view-admin").hidden = !admin;
-    $("tab-order").setAttribute("aria-selected", String(!admin));
-    $("tab-admin").setAttribute("aria-selected", String(admin));
+    $("view-order").hidden = name !== "order"; $("view-admin").hidden = name !== "admin"; $("view-ship").hidden = name !== "ship";
+    ["order", "admin", "ship"].forEach(function (k) { $("tab-" + k).setAttribute("aria-selected", String(name === k)); });
   }
   $("tab-order").addEventListener("click", function () { showTab("order"); });
   $("tab-admin").addEventListener("click", function () { showTab("admin"); });
+  $("tab-ship").addEventListener("click", function () { showTab("ship"); });
 
   /* ---------- submit ---------- */
   /* shrink phone photos before upload; PDFs go as they are */
@@ -1263,6 +1298,7 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
     });
     renderXl();
     renderKodList();
+    renderShip();
     renderChips($("chipsJenis"), "jenis", "fJenis");
     renderChips($("chipsNegeri"), "negeri", "fNegeri");
 
@@ -1513,17 +1549,17 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
     aoa.push([]);
   }
   function buildWorkbook(rows) {
-    var head = ["Ruj", "Tarikh", "Masa", "Nama", "Telefon", "Alamat", "Poskod", "Negeri", "Jenis", "Saiz", "Kotak / bungkus", "Berat (kg)", "Harga seunit (RM)", "Jumlah (RM)", "Bayaran", "Deposit seluruh tempahan (RM)", "Catatan pelanggan", "Catatan penjual", "Kod diskaun", "Diskaun (RM)"];
+    var head = ["Ruj", "Tarikh", "Masa", "Nama", "Telefon", "Alamat", "Poskod", "Negeri", "Jenis", "Saiz", "Kotak / bungkus", "Berat (kg)", "Harga seunit (RM)", "Jumlah (RM)", "Bayaran", "Deposit seluruh tempahan (RM)", "Catatan pelanggan", "Catatan penjual", "Kod diskaun", "Diskaun (RM)", "Status penghantaran", "Kurier", "No. tracking"];
     var data = [head];
     rows.forEach(function (o) {
       var d = new Date(o.createdAt);
       data.push([o.ref || "", isoDay(d), ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2), o.nama, o.telefon, o.alamat, o.poskod || "", o.negeri, o.jenis,
         o.saiz === "pukal" ? (o.kotak ? "Pukal 5 kg" : "Pukal") : o.saiz ? sizeLabel(Number(o.saiz)) : "", o.kotak == null ? "" : o.kotak, o.berat, o.harga == null ? "" : o.harga, o.jumlah || 0,
-        bayarLabel(o.bayar), o.bayar === "deposit" ? (o.deposit || 0) : "", o.catatan || "", o.catatanPenjual || "", o.kod || "", o.diskaun || ""]);
+        bayarLabel(o.bayar), o.bayar === "deposit" ? (o.deposit || 0) : "", o.catatan || "", o.catatanPenjual || "", o.kod || "", o.diskaun || "", shipLabel(o.status || "diterima"), o.kurier || "", o.trackingNo || ""]);
     });
     var ws = XLSX.utils.aoa_to_sheet(data);
-    ws["!cols"] = [10, 11, 7, 24, 14, 38, 8, 16, 20, 8, 7, 10, 12, 12, 12, 14, 24, 24, 14, 12].map(function (w) { return { wch: w }; });
-    ws["!autofilter"] = { ref: "A1:T" + data.length };
+    ws["!cols"] = [10, 11, 7, 24, 14, 38, 8, 16, 20, 8, 7, 10, 12, 12, 12, 14, 24, 24, 14, 12, 18, 14, 20].map(function (w) { return { wch: w }; });
+    ws["!autofilter"] = { ref: "A1:W" + data.length };
     // ringkasan
     var map = {};
     rows.forEach(function (o) { var k = o.ref || o.id, m = map[k] || (map[k] = { total: 0, dep: 0, bayar: o.bayar }); m.total += o.jumlah || 0; m.dep = Math.max(m.dep, Number(o.deposit) || 0); });
@@ -1600,6 +1636,103 @@ select.pill { width: auto; min-height: 36px; padding: 0 12px; appearance: auto; 
     return m;
   }
   function usageText(u) { return u.map(function (x) { return x.ref + " (" + x.nama + ", " + dmy(new Date(x.at)) + ")"; }).join(", "); }
+  /* ---------- penghantaran: status, tracking, mesej WhatsApp untuk pelanggan ---------- */
+  var SHIP = [["diterima", "Diterima"], ["dipos", "Dipos"], ["penghantaran", "Dalam penghantaran"], ["selesai", "Selesai"]];
+  var KURIER = ["Pos Laju", "J&T Express", "Ninja Van", "DHL eCommerce", "Flash Express", "Lain-lain"];
+  var shipFilter = "", shipOpen = {};
+  function shipLabel(k) { var f = SHIP.filter(function (x) { return x[0] === k; })[0]; return f ? f[1] : "Diterima"; }
+  function waPhone(t) {
+    var d = String(t || "").replace(/\D/g, "");
+    if (d.indexOf("00") === 0) d = d.slice(2);
+    if (d.indexOf("60") === 0) return d;
+    if (d.charAt(0) === "0") return "60" + d.slice(1);
+    if (d.charAt(0) === "1" && d.length >= 9 && d.length <= 10) return "60" + d;
+    return d;
+  }
+  function groupOrders(list) {
+    var m = {}, out = [];
+    list.forEach(function (o) {
+      var k = o.ref || o.id, g = m[k];
+      if (!g) { g = m[k] = { key: k, ref: o.ref || "", first: o, lines: [], total: 0, createdAt: o.createdAt, status: o.status || "diterima", kurier: o.kurier || "", trackingNo: o.trackingNo || "", lastMsg: o.lastMsg || null }; out.push(g); }
+      g.lines.push(o); g.total = round2(g.total + (o.jumlah || 0));
+      if (o.status) g.status = o.status; if (o.kurier) g.kurier = o.kurier; if (o.trackingNo) g.trackingNo = o.trackingNo; if (o.lastMsg) g.lastMsg = o.lastMsg;
+    });
+    return out.sort(function (a, b) { return b.createdAt - a.createdAt; });
+  }
+  function shipMsg(g) {
+    var f = g.first, items = g.lines.map(function (l) { return "- " + l.jenis + ": " + qtyText(l); }).join("\n");
+    var trk = "Kurier: " + (g.kurier || "-") + "\nNo. tracking: " + (g.trackingNo || "-");
+    var head = "Salam " + f.nama + " 🌴\n\n";
+    if (g.status === "dipos") return head + "Tempahan anda (" + g.ref + ") telah DIPOS 📦\n\n" + trk + "\n\nSila simpan no. tracking ini untuk semakan. Kami akan maklumkan bila bungkusan dalam penghantaran. Terima kasih!";
+    if (g.status === "penghantaran") return head + "Tempahan anda (" + g.ref + ") kini DALAM PENGHANTARAN 🚚\n\n" + trk + "\n\nSila pastikan ada orang di alamat untuk menerima bungkusan. Terima kasih!";
+    if (g.status === "selesai") return head + "Tempahan anda (" + g.ref + ") telah SELESAI ✅\n\nTerima kasih kerana memilih LAXIZ. Semoga kurma Madinah ini memberi manfaat dan keberkatan kepada anda sekeluarga. Jika ada sebarang pertanyaan, hubungi kami di +60 11-2310 3231.\n\nJazakumullah khairan. 🤍";
+    return head + "Terima kasih kerana membuat tempahan di LAXIZ. Tempahan anda (No. rujukan: " + g.ref + ") telah kami TERIMA ✅\n\n🛒 Pesanan:\n" + items + "\n\nJumlah: " + rm(g.total) + "\n\nKami akan maklumkan bila tempahan anda dipos. Terima kasih!";
+  }
+  function setShip(g, fn) { return mutate(g.first, function (it) { fn(it); return true; }, true); }
+  function renderShip() {
+    var box = $("shipList"), chips = $("shipChips"); if (!box) return;
+    var all = groupOrders(orders), q = $("shipSearch").value.trim().toLowerCase();
+    var counts = { "": all.length }; SHIP.forEach(function (x) { counts[x[0]] = all.filter(function (g) { return g.status === x[0]; }).length; });
+    chips.textContent = "";
+    [["", "Semua"]].concat(SHIP).forEach(function (x) {
+      var c = el("button", { class: "chip", type: "button", "aria-pressed": String(shipFilter === x[0]) }, [el("b", { text: x[1] }), String(counts[x[0]])]);
+      c.addEventListener("click", function () { shipFilter = x[0]; renderShip(); });
+      chips.appendChild(c);
+    });
+    var list = all.filter(function (g) {
+      if (shipFilter && g.status !== shipFilter) return false;
+      return !q || (g.first.nama + " " + g.first.telefon + " " + g.ref).toLowerCase().indexOf(q) >= 0;
+    });
+    box.textContent = "";
+    if (!list.length) { box.appendChild(el("div", { class: "panel empty", text: all.length ? "Tiada tempahan dalam penapis ini." : "Belum ada tempahan." })); return; }
+    list.forEach(function (g) {
+      var f = g.first, idx = SHIP.map(function (x) { return x[0]; }).indexOf(g.status);
+      var steps = el("div", { class: "steps4", role: "group", "aria-label": "Status penghantaran" });
+      SHIP.forEach(function (x, i) {
+        var b = el("button", { class: "stp" + (i < idx ? " done" : ""), type: "button", "aria-pressed": String(i === idx), text: x[1] });
+        b.addEventListener("click", function () {
+          if (g.status === x[0]) return;
+          shipOpen[g.key] = true; b.disabled = true;
+          setShip(g, function (it) { it.status = x[0]; it.statusAt = Date.now(); }).catch(function () { b.disabled = false; });
+        });
+        steps.appendChild(b);
+      });
+      var kids = [
+        el("div", { class: "hd" }, [el("b", { text: f.nama }), el("span", { class: "ref", text: (g.ref ? g.ref + " · " : "") + dmy(new Date(g.createdAt)) })]),
+        el("div", { class: "meta", text: f.telefon + " · " + f.alamat + (f.poskod ? ", " + f.poskod : "") + ", " + f.negeri }),
+        el("div", { class: "items" }, g.lines.map(function (l) { return el("div", null, [el("span", { text: l.jenis + ": " + qtyText(l) }), el("span", { text: rm(l.jumlah) })]); }).concat([el("div", { class: "note" }, [el("span", { text: "Jumlah" }), el("b", { text: rm(g.total) })])])),
+        steps
+      ];
+      if (g.status === "dipos" || g.status === "penghantaran" || g.kurier || g.trackingNo) {
+        var sel = el("select", { "aria-label": "Kurier" }, [el("option", { value: "", text: "Pilih kurier" })]);
+        KURIER.forEach(function (k) { var o = el("option", { value: k, text: k }); if (k === g.kurier) o.selected = true; sel.appendChild(o); });
+        var tin = el("input", { type: "text", class: "keepfocus", placeholder: "No. tracking", "aria-label": "No. tracking", autocapitalize: "characters", autocomplete: "off" }); tin.value = g.trackingNo;
+        tin.addEventListener("input", function () { tin.dataset.dirty = "1"; });
+        var saveTrk = function () { delete tin.dataset.dirty; var kv = sel.value, tv = tin.value.trim().toUpperCase(); setShip(g, function (it) { it.kurier = kv; it.trackingNo = tv; }); };
+        tin.addEventListener("change", saveTrk); sel.addEventListener("change", saveTrk);
+        kids.push(el("div", { class: "trk" }, [sel, tin]));
+        if (!g.trackingNo && (g.status === "dipos" || g.status === "penghantaran")) kids.push(el("div", { class: "warnline", text: "No. tracking belum diisi. Isi dahulu sebelum hantar mesej." }));
+      }
+      var ta = el("textarea", { class: "keepfocus", "aria-label": "Mesej untuk pelanggan", rows: "9" }); ta.value = shipMsg(g);
+      var wa = el("a", { class: "btn wa", target: "_blank", rel: "noopener", text: "Buka WhatsApp" });
+      var phone = waPhone(f.telefon);
+      var setHref = function () { wa.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(ta.value); };
+      setHref();
+      ta.addEventListener("input", function () { ta.dataset.dirty = "1"; setHref(); });
+      ta.addEventListener("blur", function () { delete ta.dataset.dirty; if (pendingRender) { pendingRender = false; renderAdmin(); } });
+      wa.addEventListener("click", function () { setShip(g, function (it) { it.lastMsg = { s: g.status, at: Date.now() }; }).catch(function () {}); });
+      var cp = el("button", { class: "btn ghost", type: "button", text: "Salin mesej" });
+      cp.addEventListener("click", function () { copyText(ta.value, cp); });
+      var det = el("details", { class: "msgbox" }, [el("summary", { text: "Mesej WhatsApp untuk pelanggan (" + shipLabel(g.status) + ")" }), ta, el("div", { class: "row" }, [wa, cp])]);
+      if (shipOpen[g.key]) det.open = true;
+      det.addEventListener("toggle", function () { if (det.open) shipOpen[g.key] = true; else delete shipOpen[g.key]; });
+      kids.push(det);
+      if (g.lastMsg) kids.push(el("div", { class: "lastmsg", text: "Mesej " + shipLabel(g.lastMsg.s) + " dibuka pada " + new Date(g.lastMsg.at).toLocaleString("ms-MY", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }));
+      box.appendChild(el("article", { class: "ship" }, kids));
+    });
+  }
+  $("shipSearch").addEventListener("input", renderShip);
+
   function renderKodList(docs) {
     kodDocs = docs || kodDocs; docs = kodDocs;
     var box = $("kodList"); box.textContent = "";
