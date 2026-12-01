@@ -11,6 +11,7 @@ const ITEMS = [
 export default function Practice() {
   return (
     <section className="sec practice" id="amalkan">
+      <div className="practice__pat" aria-hidden="true" />
       <div className="wrap">
         <div className="sec__head">
           <p className="eyebrow reveal">Amalkan QAVE Saffron</p>

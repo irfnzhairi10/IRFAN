@@ -1,9 +1,12 @@
-import { Crocus, Field, Visual } from './Art'
+import { Field, Visual } from './Art'
+import sunset from '../assets/crocus-sunset.webp'
+import pile from '../assets/crocus-pile.webp'
+import dried from '../assets/threads-light.webp'
 
 const STEPS = [
-  ['Berbunga', 'Crocus saffron berkembang untuk tempoh yang singkat setiap tahun.'],
-  ['Dipetik', 'Bunga dipetik dengan tangan pada awal pagi, ketika masih tertutup.'],
-  ['Dikeringkan', 'Helaian merah diasingkan dan dikeringkan dengan teliti.'],
+  ['Berbunga', 'Crocus saffron berkembang untuk tempoh yang singkat setiap tahun.', sunset, 'Bunga crocus saffron mekar ketika matahari terbenam', '50% 60%'],
+  ['Dipetik', 'Bunga dipetik dengan tangan pada awal pagi, ketika masih tertutup.', pile, 'Bunga crocus saffron yang baru dipetik', '40% 60%'],
+  ['Dikeringkan', 'Helaian merah diasingkan dan dikeringkan dengan teliti.', dried, 'Helaian saffron merah yang dikeringkan', '50% 50%'],
 ]
 
 export default function Iran() {
@@ -19,9 +22,9 @@ export default function Iran() {
         <p className="eyebrow eyebrow--light reveal">Saffron Dari Iran</p>
         <h2 className="h2 h2--light reveal">Dari Tanah Iran, Untuk Pengalaman <em>Saffron Yang Istimewa.</em></h2>
         <div className="iran__steps">
-          {STEPS.map(([t, d], i) => (
+          {STEPS.map(([t, d, img, alt, pos], i) => (
             <div className="iran__step reveal" key={t} style={{ transitionDelay: `${i * 100}ms` }}>
-              <Crocus className="iran__crocus" seed={10 + i} />
+              <img className="iran__photo" src={img} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: pos }} />
               <h3>{t}</h3>
               <p>{d}</p>
             </div>
