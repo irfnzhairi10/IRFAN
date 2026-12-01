@@ -678,3 +678,7 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .faq__more { text-align: center; margin-top: 30px; color: var(--muted); font-size: 14px; }
 .faq__more a { color: var(--burgundy); text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 480px) { .faq__tabs { gap: 6px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; margin-inline: calc(var(--gut) * -1); padding: 0 var(--gut) 4px; scrollbar-width: none; } .faq__tabs::-webkit-scrollbar { display: none; } .faq__tabs button { padding: 0 14px; white-space: nowrap; flex: none; } }
+
+/* hero: foto balang 1g (segi empat) */
+.hero__visual > img { width: auto; height: min(34svh, 300px); max-width: 78vw; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 50%; border-radius: 26px; box-shadow: 0 30px 50px -26px rgba(48, 40, 32, .55); }
+@media (min-width: 900px) { .hero__visual > img { height: min(60svh, 500px); max-width: 38vw; border-radius: 30px; } }

@@ -201,6 +201,9 @@ export const SITE = {
    Letak fail dalam src/assets/ dan import di sini. Tukar fail dengan nama sama
    untuk menggantikan gambar. Jika null, ilustrasi lalai digunakan. */
 import logo from '../assets/logo.webp'
+import jarOpen from '../assets/jar-open.webp'
+import jarClosed from '../assets/jar-closed.webp'
+import jarSpill from '../assets/jar-spill.webp'
 import incCard from '../assets/inc-card.webp'
 import incLanyard from '../assets/inc-lanyard.webp'
 import addonLanyard1 from '../assets/addon-lanyard-1.webp'
@@ -233,11 +236,14 @@ export const INCLUDE_IMAGES = [
   { re: /pengepit.*putih/i, src: addonWhite2, label: 'Pengepit Saffron Putih' },
 ]
 
+/* Foto balang 1g yang disediakan: jarOpen (terbuka), jarClosed (tertutup, lebar), jarSpill (helaian tumpah) */
+export const JAR_PHOTOS = { jarOpen, jarClosed, jarSpill }
+
 export const IMAGES = {
   logo,                          // logo QAVE (lut sinar)
   duitnowQr,                     // kod QR DuitNow / Malaysia National QR
   mandala,                       // corak latar (hero & beberapa seksyen)
-  hero: null,                    // foto balang produk (null = ilustrasi)
+  hero: jarOpen,                 // foto balang 1g (tukar kepada jarClosed / jarSpill jika mahu)
   story: storyHarvester,
   productMain: null,
   productSet: null,
