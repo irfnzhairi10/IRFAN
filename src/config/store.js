@@ -75,7 +75,7 @@ export const PRODUCTS = [
       {
         id: '5g', name: 'QAVE Luxury', concept: 'The ultimate luxury gift experience.',
          label: 'Luxury · 5 gram', weight: '5g', price: 169,
-        includes: ['1 × Iranian Premium Saffron (5g)', '1 × Premium Box', '1 × Pengepit stainless steel premium hitam', '1 × QAVE Pouch Bag', '1 × Thank You Card', '1 × QAVE Mini Lanyard'],
+        includes: ['1 × Iranian Premium Saffron (5g)', '1 × Premium Box', '1 × Pengepit stainless steel premium hitam', '1 × QAVE Pouch Bag', '1 × Thank You Card', '1 × QAVE Mini Lanyard Premium'],
       },
     ],
   },
@@ -188,6 +188,7 @@ export const SITE = {
    untuk menggantikan gambar. Jika null, ilustrasi lalai digunakan. */
 import logo from '../assets/logo.webp'
 import incCard from '../assets/inc-card.webp'
+import incLanyard from '../assets/inc-lanyard.webp'
 import addonBlack1 from '../assets/addon-black-1.webp'
 import addonWhite1 from '../assets/addon-white-1.webp'
 import addonWhite2 from '../assets/addon-white-2.webp'
@@ -209,6 +210,7 @@ import enjoyBand from '../assets/enjoy-band.webp'
 /* Gambar bagi setiap item kandungan pakej (kunci = kata kunci dalam teks kandungan) */
 export const INCLUDE_IMAGES = [
   { re: /thank you card|kad terima kasih/i, src: incCard, label: 'Kad ucapan Terima Kasih' },
+  { re: /lanyard/i, src: incLanyard, label: 'QAVE Mini Lanyard Premium' },
   { re: /pouch/i, src: addonPouch1, label: 'QAVE Pouch Bag' },
   { re: /stainless steel|premium hitam/i, src: addonBlack1, label: 'Pengepit stainless steel premium hitam' },
   { re: /pengepit.*putih/i, src: addonWhite2, label: 'Pengepit Saffron Putih' },
