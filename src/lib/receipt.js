@@ -1,5 +1,5 @@
 /* Resit pembelian: pengekodan ke pautan, dan penjana PDF tanpa pustaka (fon Helvetica/Times terbina dalam PDF). */
-import { STORE } from '../config/store'
+import { STORE, IMAGES } from '../config/store'
 
 /* ---------- pautan: #resit + base62 (hanya huruf & nombor, supaya selamat sebagai nama hash) ---------- */
 const A62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -56,7 +56,7 @@ function wrap(text, max) {
   return out.length ? out : ['']
 }
 
-export function buildReceiptPdf(r) {
+export function buildReceiptPdf(r, imgs = {}) {
   const PW = 595, PH = 842, M = 48
   const ops = []
   const T = (x, y, s, { f = 'F1', size = 10, col = INK, sp = 0 } = {}) => ops.push(`BT /${f} ${size} Tf ${col} rg ${sp} Tc 1 0 0 1 ${x} ${PH - y} Tm (${esc(s)}) Tj ET`)
@@ -64,12 +64,15 @@ export function buildReceiptPdf(r) {
   const RECT = (x, y, w, h, col) => ops.push(`${col} rg ${x} ${PH - y - h} ${w} ${h} re f`)
   const LINE = (x1, y, x2, col = '0.88 0.86 0.82', wd = 0.6) => ops.push(`${col} RG ${wd} w ${x1} ${PH - y} m ${x2} ${PH - y} l S`)
 
-  // kepala
+  // kepala: gambar (fon laman + logo) jika ada, jika tidak teks biasa
   RECT(0, 0, PW, 120, BUR)
-  T(M, 66, 'QAVE', { f: 'F3', size: 40, col: GOLD, sp: 10 })
-  T(M, 90, 'PREMIUM IRANIAN SAFFRON SUPER NEGIN', { size: 8, col: '0.93 0.88 0.76', sp: 2.4 })
-  TR(PW - M, 62, 'RESIT PEMBELIAN', { f: 'F2', size: 13, col: '0.97 0.95 0.9', sp: 1.5 })
-  TR(PW - M, 82, r.ref, { size: 10, col: GOLD, sp: 1 })
+  if (imgs.banner) ops.push(`q ${PW} 0 0 120 0 ${PH - 120} cm /Im1 Do Q`)
+  else {
+    T(M, 66, 'QAVE', { f: 'F3', size: 40, col: GOLD, sp: 10 })
+    T(M, 90, 'PREMIUM IRANIAN SAFFRON SUPER NEGIN', { size: 8, col: '0.93 0.88 0.76', sp: 2.4 })
+    TR(PW - M, 62, 'RESIT PEMBELIAN', { f: 'F2', size: 13, col: '0.97 0.95 0.9', sp: 1.5 })
+    TR(PW - M, 82, r.ref, { size: 10, col: GOLD, sp: 1 })
+  }
   RECT(0, 120, PW, 3, GOLD)
 
   let y = 160
@@ -105,34 +108,78 @@ export function buildReceiptPdf(r) {
   // kaki
   const fy = PH - 110
   LINE(M, fy, PW - M, GOLD, 0.8)
-  T(M, fy + 28, 'Terima kasih kerana memilih QAVE Official.', { f: 'F3', size: 15, col: BUR })
+  if (imgs.thanks) ops.push(`q 330 0 0 30 ${M} ${PH - fy - 40} cm /Im2 Do Q`)
+  else T(M, fy + 28, 'Terima kasih kerana memilih QAVE Official.', { f: 'F3', size: 15, col: BUR })
   const ph = STORE.whatsappNumber
   T(M, fy + 50, `WhatsApp +${ph.slice(0, 2)} ${ph.slice(2, 4)}-${ph.slice(4, 8)} ${ph.slice(8)}   |   ${STORE.email}   |   TikTok & Instagram @qave.official`, { size: 8.5, col: MUT })
   T(M, fy + 68, 'Resit ini dijana oleh QAVE Official. Sila hubungi kami melalui WhatsApp jika ada pertanyaan tentang pesanan anda.', { size: 7.5, col: MUT })
 
   const content = ops.join('\n')
+  const xo = (imgs.banner ? ' /Im1 8 0 R' : '') + (imgs.thanks ? ' /Im2 9 0 R' : '')
   const objs = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> >> /Contents 7 0 R >>`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >>${xo ? ` /XObject <<${xo} >>` : ''} >> /Contents 7 0 R >>`,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>',
-    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    { dict: `<< /Length ${content.length} >>`, data: latin1(content) },
   ]
-  let pdf = '%PDF-1.4\n'; const off = []
-  objs.forEach((o, i) => { off.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n` })
-  const xref = pdf.length
-  pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('')
-  pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`
-  const bytes = new Uint8Array(pdf.length); for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 255
-  return bytes
+  if (imgs.banner) objs.push({ dict: `<< /Type /XObject /Subtype /Image /Width ${imgs.banner.w} /Height ${imgs.banner.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgs.banner.bytes.length} >>`, data: imgs.banner.bytes })
+  if (imgs.thanks) objs.push({ dict: `<< /Type /XObject /Subtype /Image /Width ${imgs.thanks.w} /Height ${imgs.thanks.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgs.thanks.bytes.length} >>`, data: imgs.thanks.bytes })
+
+  const parts = []; let pos = 0; const off = []
+  const push = (u8) => { parts.push(u8); pos += u8.length }
+  push(latin1('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'))
+  objs.forEach((o, i) => {
+    off.push(pos)
+    if (typeof o === 'string') push(latin1(`${i + 1} 0 obj\n${o}\nendobj\n`))
+    else { push(latin1(`${i + 1} 0 obj\n${o.dict}\nstream\n`)); push(o.data); push(latin1('\nendstream\nendobj\n')) }
+  })
+  const xref = pos
+  push(latin1(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`))
+  const out = new Uint8Array(pos); let k = 0
+  for (const p of parts) { out.set(p, k); k += p.length }
+  return out
+}
+
+function latin1(str) { const b = new Uint8Array(str.length); for (let i = 0; i < str.length; i++) b[i] = str.charCodeAt(i) & 255; return b }
+
+/* ---------- gambar pengepala & ayat terima kasih, dilukis dengan fon laman (Cormorant Garamond / Inter) ---------- */
+async function renderImages(r) {
+  try {
+    if (typeof document === 'undefined') return {}
+    await Promise.all([
+      document.fonts.load('500 40px "Cormorant Garamond"'), document.fonts.load('italic 500 20px "Cormorant Garamond"'), document.fonts.load('500 12px Inter'),
+    ]).catch(() => {})
+    const logo = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = IMAGES.logo })
+    const S = 3
+    const mk = (w, h, bg) => { const c = document.createElement('canvas'); c.width = w * S; c.height = h * S; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.scale(S, S); x.textBaseline = 'alphabetic'; return { c, x } }
+    const spaced = (x, text, px, y, sp, align = 'left') => {
+      const chars = [...text]; const ws = chars.map((ch) => x.measureText(ch).width)
+      const total = ws.reduce((a, b) => a + b, 0) + sp * (chars.length - 1)
+      let cx = align === 'right' ? px - total : px
+      chars.forEach((ch, i) => { x.fillText(ch, cx, y); cx += ws[i] + sp })
+    }
+    const jpeg = async (c, q = 0.95) => { const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', q)); return { bytes: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height } }
+
+    const b = mk(595, 120, '#641E32')
+    if (logo) b.x.drawImage(logo, 48, 32, 58, 58)
+    b.x.fillStyle = '#B99A59'; b.x.font = '500 40px "Cormorant Garamond", Georgia, serif'; spaced(b.x, 'QAVE', 118, 66, 13)
+    b.x.fillStyle = '#EDE0C2'; b.x.font = '500 7.5px Inter, Arial, sans-serif'; spaced(b.x, 'PREMIUM IRANIAN SAFFRON SUPER NEGIN', 119, 88, 2.1)
+    b.x.fillStyle = '#F7F3EB'; b.x.font = 'italic 500 21px "Cormorant Garamond", Georgia, serif'; spaced(b.x, 'Resit Pembelian', 547, 62, 0.4, 'right')
+    b.x.fillStyle = '#D8C388'; b.x.font = '500 9.5px Inter, Arial, sans-serif'; spaced(b.x, r.ref, 547, 84, 1.2, 'right')
+
+    const t = mk(330, 30, '#FFFFFF')
+    t.x.fillStyle = '#641E32'; t.x.font = 'italic 500 19px "Cormorant Garamond", Georgia, serif'; t.x.fillText('Terima kasih kerana memilih QAVE Official.', 0, 22)
+    return { banner: await jpeg(b.c), thanks: await jpeg(t.c, 1) }
+  } catch { return {} }
 }
 
 /* Simpan PDF: guna keupayaan muat turun Artifact jika ada, jika tidak pautan muat turun biasa */
 export async function savePdf(r) {
   const filename = `Resit-QAVE-${r.ref}.pdf`
-  const bytes = buildReceiptPdf(r)
+  const bytes = buildReceiptPdf(r, await renderImages(r))
   try {
     const dl = typeof window !== 'undefined' && window.claude && (await window.claude.use('downloads'))
     if (dl) { await dl.save({ filename, data: bytes }); return 'saved' }
