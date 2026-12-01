@@ -202,6 +202,9 @@ export const SITE = {
    untuk menggantikan gambar. Jika null, ilustrasi lalai digunakan. */
 import logo from '../assets/logo.webp'
 import jarOpen from '../assets/jar-open.webp'
+import jarOpenCut from '../assets/jar-open-cut.webp'
+import jarClosedCut from '../assets/jar-closed-cut.webp'
+import jarSpillCut from '../assets/jar-spill-cut.webp'
 import jarClosed from '../assets/jar-closed.webp'
 import jarSpill from '../assets/jar-spill.webp'
 import incCard from '../assets/inc-card.webp'
@@ -238,7 +241,7 @@ export const INCLUDE_IMAGES = [
 ]
 
 /* Foto balang 1g yang disediakan: jarOpen (terbuka), jarClosed (tertutup, lebar), jarSpill (helaian tumpah) */
-export const JAR_PHOTOS = { jarOpen, jarClosed, jarSpill }
+export const JAR_PHOTOS = { jarOpen, jarClosed, jarSpill, jarOpenCut, jarClosedCut, jarSpillCut }
 
 /* Foto khas bagi varian tertentu dalam galeri produk (kunci = id varian). Pakej 1g = bekas 1g. */
 export const VARIANT_PHOTOS = {
@@ -253,7 +256,7 @@ export const IMAGES = {
   logo,                          // logo QAVE (lut sinar)
   duitnowQr,                     // kod QR DuitNow / Malaysia National QR
   mandala,                       // corak latar (hero & beberapa seksyen)
-  hero: jarOpen,                 // foto balang 1g (tukar kepada jarClosed / jarSpill jika mahu)
+  hero: jarOpenCut,              // foto balang 1g TANPA latar (pilihan: jarClosedCut / jarSpillCut / jarOpen berlatar)
   story: storyHarvester,
   productMain: null,
   productSet: null,
