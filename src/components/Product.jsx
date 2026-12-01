@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PRODUCTS, IMAGES, SITE } from '../config/store'
+import { PRODUCTS, IMAGES, SITE, INCLUDE_IMAGES } from '../config/store'
 import { formatRM } from '../lib/utils'
 import { useCart } from '../state/CartContext'
 import { Jar, Threads, Visual } from './Art'
@@ -78,6 +78,11 @@ export default function Product({ product = PRODUCTS[0] }) {
               <p className="pack__t">Kandungan pakej {variant.name}</p>
               {variant.concept && <p className="pack__c">{variant.concept}</p>}
               <ul>{variant.includes.map((x) => <li key={x}>{x}</li>)}</ul>
+              <div className="pack__imgs">
+                {variant.includes.map((x) => { const m = INCLUDE_IMAGES.find((g) => g.re.test(x)); return m ? { m, x } : null }).filter(Boolean).filter((v, i, a) => a.findIndex((w) => w.m.src === v.m.src) === i).map(({ m, x }) => (
+                  <figure key={m.src}><img src={m.src} alt={m.label} loading="lazy" /><figcaption>{x.replace(/^\d+\s*×\s*/, '')}</figcaption></figure>
+                ))}
+              </div>
             </div>
 
             <div className="buy__qty">

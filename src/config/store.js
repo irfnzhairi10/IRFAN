@@ -187,6 +187,7 @@ export const SITE = {
    Letak fail dalam src/assets/ dan import di sini. Tukar fail dengan nama sama
    untuk menggantikan gambar. Jika null, ilustrasi lalai digunakan. */
 import logo from '../assets/logo.webp'
+import incCard from '../assets/inc-card.webp'
 import addonBlack1 from '../assets/addon-black-1.webp'
 import addonWhite1 from '../assets/addon-white-1.webp'
 import addonWhite2 from '../assets/addon-white-2.webp'
@@ -204,6 +205,14 @@ import threadsLight from '../assets/threads-light.webp'
 import enjoyWater from '../assets/enjoy-water.webp'
 import enjoyTea from '../assets/enjoy-tea.webp'
 import enjoyBand from '../assets/enjoy-band.webp'
+
+/* Gambar bagi setiap item kandungan pakej (kunci = kata kunci dalam teks kandungan) */
+export const INCLUDE_IMAGES = [
+  { re: /thank you card|kad terima kasih/i, src: incCard, label: 'Kad ucapan Terima Kasih' },
+  { re: /pouch/i, src: addonPouch1, label: 'QAVE Pouch Bag' },
+  { re: /pengepit saffron hitam|pengepit.*hitam/i, src: addonBlack1, label: 'Pengepit Saffron Hitam' },
+  /* Tiada gambar bagi pengepit biru / stainless steel: sengaja tidak dipaparkan supaya tidak mengelirukan */
+]
 
 export const IMAGES = {
   logo,                          // logo QAVE (lut sinar)
