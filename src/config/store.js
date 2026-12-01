@@ -241,7 +241,7 @@ export const INCLUDE_IMAGES = [
 export const VARIANT_PHOTOS = {
   '1g': [
     { src: jar1gA, alt: 'Bekas QAVE 1g terbuka dengan helaian saffron dan penutup perak' },
-    { src: jar1gB, alt: 'Helaian saffron Super Negin tumpah daripada bekas QAVE 1g' },
+    { src: jar1gB, alt: 'Bekas QAVE 1g tertutup dengan penutup perak dan label corak geometri' },
   ],
 }
 
