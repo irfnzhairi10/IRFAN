@@ -229,6 +229,7 @@ import enjoyBand from '../assets/enjoy-band.webp'
 
 /* Gambar bagi setiap item kandungan pakej (kunci = kata kunci dalam teks kandungan) */
 export const INCLUDE_IMAGES = [
+  { re: /saffron \(1g\)/i, src: jarOpen, label: 'Iranian Premium Saffron 1g' },
   { re: /thank you card|kad terima kasih/i, src: incCard, label: 'Kad ucapan Terima Kasih' },
   { re: /lanyard/i, src: incLanyard, label: 'QAVE Mini Lanyard Premium' },
   { re: /pouch/i, src: addonPouch1, label: 'QAVE Pouch Bag' },
@@ -238,6 +239,15 @@ export const INCLUDE_IMAGES = [
 
 /* Foto balang 1g yang disediakan: jarOpen (terbuka), jarClosed (tertutup, lebar), jarSpill (helaian tumpah) */
 export const JAR_PHOTOS = { jarOpen, jarClosed, jarSpill }
+
+/* Foto khas bagi varian tertentu dalam galeri produk (kunci = id varian). Pakej 1g = bekas 1g. */
+export const VARIANT_PHOTOS = {
+  '1g': [
+    { src: jarOpen, alt: 'Bekas QAVE 1g terbuka dengan helaian saffron dan penutup perak' },
+    { src: jarClosed, alt: 'Bekas QAVE 1g bertutup perak berlabel corak geometri' },
+    { src: jarSpill, alt: 'Helaian saffron Super Negin tumpah daripada bekas QAVE 1g' },
+  ],
+}
 
 export const IMAGES = {
   logo,                          // logo QAVE (lut sinar)

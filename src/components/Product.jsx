@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PRODUCTS, IMAGES, SITE, INCLUDE_IMAGES } from '../config/store'
+import { PRODUCTS, IMAGES, SITE, INCLUDE_IMAGES, VARIANT_PHOTOS } from '../config/store'
 import { formatRM } from '../lib/utils'
 import { useCart } from '../state/CartContext'
 import { Jar, Threads, Visual } from './Art'
@@ -29,6 +29,12 @@ export default function Product({ product = PRODUCTS[0] }) {
     { slot: 'productBack', alt: 'Label belakang balang dengan cara guna saffron', el: <div className="pslide pslide--jar"><Jar className="pjar" id="prod3" /></div> },
     { slot: 'productThreads', alt: 'Helaian saffron merah dari dekat', el: <div className="pslide pslide--threads"><Threads count={70} seed={77} w={500} h={500} spread={1.1} /></div> },
   ].filter((s, i) => i === 0 || IMAGES[s.slot])
+  /* Foto khas varian (cth. bekas 1g): gantikan gambar pertama dengan foto sebenar, kekalkan gambar helaian */
+  const photos = VARIANT_PHOTOS[vid]
+  const gallery = photos
+    ? [...photos.map((ph) => ({ photo: ph.src, alt: ph.alt })), ...slides.filter((s) => s.slot === 'productThreads')]
+    : slides
+  const cur = gallery[Math.min(slide, gallery.length - 1)]
 
   return (
     <section className="sec product" id="produk">
@@ -41,13 +47,13 @@ export default function Product({ product = PRODUCTS[0] }) {
 
         <div className="product__grid">
           <div className="gallery reveal">
-            <Visual slot={slides[slide].slot} alt={slides[slide].alt} className="gallery__main" key={slide}>
-              {slides[slide].el}
-            </Visual>
+            {cur.photo
+              ? <div className="visual gallery__main gallery__main--photo" key={vid + slide} role="img" aria-label={cur.alt}><img src={cur.photo} alt={cur.alt} decoding="async" /></div>
+              : <Visual slot={cur.slot} alt={cur.alt} className="gallery__main" key={vid + slide}>{cur.el}</Visual>}
             <div className="gallery__thumbs" role="tablist" aria-label="Gambar produk">
-              {slides.map((s, i) => (
+              {gallery.map((s, i) => (
                 <button key={i} role="tab" aria-selected={slide === i} aria-label={`Gambar ${i + 1}`} className={slide === i ? 'on' : ''} onClick={() => setSlide(i)}>
-                  <Visual slot={s.slot} alt="" className="thumb">{s.el}</Visual>
+                  {s.photo ? <div className="visual thumb"><img src={s.photo} alt="" loading="lazy" /></div> : <Visual slot={s.slot} alt="" className="thumb">{s.el}</Visual>}
                 </button>
               ))}
             </div>
@@ -65,7 +71,7 @@ export default function Product({ product = PRODUCTS[0] }) {
               <div className="weights__row">
                 {product.variants.map((v) => (
                   <label key={v.id} className={`chip ${vid === v.id ? 'on' : ''}`}>
-                    <input type="radio" name="weight" value={v.id} checked={vid === v.id} onChange={() => setVid(v.id)} />
+                    <input type="radio" name="weight" value={v.id} checked={vid === v.id} onChange={() => { setVid(v.id); setSlide(0) }} />
                     <span className="chip__n">{v.name.replace('QAVE ', '')}</span>
                     <span className="chip__w">{v.weight}</span>
                     <span className="chip__p">{formatRM(v.price)}</span>
