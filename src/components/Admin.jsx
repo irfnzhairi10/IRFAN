@@ -6,7 +6,8 @@ import { buildDocument, ordersToCSV, parseOrderMessage, parseReviewMessage, rm }
 import './admin.css'
 
 const BAYAR = { belum: 'Belum bayar', deposit: 'Deposit', sudah: 'Sudah bayar' }
-const HANTAR = { baru: 'Baru', dibungkus: 'Dibungkus', dihantar: 'Dihantar', selesai: 'Selesai', dibatal: 'Dibatalkan' }
+import ShipTab, { SHIP, normStatus, statusLabel } from './AdminShip'
+const HANTAR = Object.fromEntries([...SHIP, ['dibatal', 'Dibatalkan']])
 const clone = (x) => JSON.parse(JSON.stringify(x))
 const waPhone = (p) => { const d = String(p).replace(/\D/g, ''); return d.startsWith('0') ? '6' + d : d }
 const fmtDate = (ts) => new Date(ts).toLocaleDateString('ms-MY', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -107,7 +108,8 @@ export default function Admin({ rt }) {
     )
   }
 
-  const tabs = [['pesanan', 'Pesanan'], ['ulasan', 'Ulasan'], ['kod', 'Kod diskaun'], ['tetapan', 'Tetapan']]
+  const tabs = [['pesanan', 'Pesanan'], ['hantar', 'Penghantaran'], ['ulasan', 'Ulasan'], ['kod', 'Kod diskaun'], ['tetapan', 'Tetapan']]
+  const toShip = (orders || []).filter((o) => ['diterima', 'dipos'].includes(normStatus(o.hantar))).length
   const newReviews = (reviews || []).filter((r) => (r.status || 'baru') === 'baru').length
 
   return (
@@ -120,7 +122,7 @@ export default function Admin({ rt }) {
         <nav className="ad-tabs" role="tablist">
           {tabs.map(([k, l]) => (
             <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
-              {l}{k === 'ulasan' && newReviews > 0 ? <b>{newReviews}</b> : null}
+              {l}{k === 'ulasan' && newReviews > 0 ? <b>{newReviews}</b> : null}{k === 'hantar' && toShip > 0 ? <b>{toShip}</b> : null}
             </button>
           ))}
         </nav>
@@ -136,6 +138,7 @@ export default function Admin({ rt }) {
       {loadWarn && <div className="ad-note ad-note--warn">Data belum dapat dicapai. Mungkin tidak terkini.</div>}
 
       {tab === 'pesanan' && <OrdersTab db={db} orders={orders} downloads={downloads} kods={kods} ok={ok} bad={bad} />}
+      {tab === 'hantar' && <ShipTab db={db} orders={orders} ok={ok} bad={bad} />}
       {tab === 'ulasan' && <ReviewsTab db={db} reviews={reviews} cfg={cfg} edit={edit} publish={publish} busy={busy} ok={ok} bad={bad} />}
       {tab === 'kod' && <CodesTab db={db} kods={kods} orders={orders} cfg={cfg} setCfg={setCfg} publish={publish} busy={busy} ok={ok} bad={bad} />}
       {tab === 'tetapan' && <SettingsTab cfg={cfg} edit={edit} />}
@@ -164,20 +167,20 @@ function OrdersTab({ db, orders, downloads, kods, ok, bad }) {
   const list = useMemo(() => (orders || []).slice().sort((a, b) => (b.tarikh || 0) - (a.tarikh || 0)), [orders])
   const shown = list.filter((o) => {
     if (fb && o.bayar !== fb) return false
-    if (fh && o.hantar !== fh) return false
+    if (fh && normStatus(o.hantar) !== fh) return false
     if (q) {
       const hay = `${o.ref} ${o.nama} ${o.telefon} ${o.alamat} ${o.poskod} ${o.nota || ''}`.toLowerCase()
       if (!hay.includes(q.trim().toLowerCase())) return false
     }
     return true
   })
-  const active = list.filter((o) => o.hantar !== 'dibatal')
+  const active = list.filter((o) => normStatus(o.hantar) !== 'dibatal')
   const stats = {
     n: active.length,
     all: active.reduce((a, o) => a + (o.total || 0), 0),
     paid: active.filter((o) => o.bayar === 'sudah').reduce((a, o) => a + (o.total || 0), 0),
     unpaid: active.filter((o) => o.bayar !== 'sudah').length,
-    todo: active.filter((o) => ['baru', 'dibungkus'].includes(o.hantar)).length,
+    todo: active.filter((o) => ['diterima', 'dipos'].includes(normStatus(o.hantar))).length,
   }
 
   const check = () => {
@@ -192,7 +195,7 @@ function OrdersTab({ db, orders, downloads, kods, ok, bad }) {
       const ref = db.doc('orders/' + d.ref)
       const ex = await ref.get()
       if (ex.exists) { bad('Tempahan ini sudah ada. Tidak disimpan semula.'); return }
-      await ref.set({ ...d, bayar: 'belum', deposit: 0, hantar: 'baru', tracking: '', nota: '', createdAt: Date.now() })
+      await ref.set({ ...d, bayar: 'belum', deposit: 0, hantar: 'diterima', kurier: '', tracking: '', nota: '', createdAt: Date.now() })
       ok(`Tempahan ${d.ref} disimpan.`); setPrev(null); setText('')
     } catch { bad('Tempahan tidak dapat disimpan. Cuba lagi.') }
   }
@@ -235,7 +238,7 @@ function OrdersTab({ db, orders, downloads, kods, ok, bad }) {
         <div><b>{rm(stats.all)}</b><span>Jumlah nilai</span></div>
         <div><b>{rm(stats.paid)}</b><span>Sudah dibayar</span></div>
         <div><b>{stats.unpaid}</b><span>Belum langsai</span></div>
-        <div><b>{stats.todo}</b><span>Perlu dihantar</span></div>
+        <div><b>{stats.todo}</b><span>Belum selesai dihantar</span></div>
       </div>
 
       <div className="ad-filters">
@@ -258,7 +261,7 @@ function OrderCard({ o, db, used, bad }) {
   const [del, setDel] = useState(false)
   const upd = async (patch) => { try { await db.doc('orders/' + o.id).update(patch) } catch { bad('Perubahan tidak dapat disimpan.') } }
   return (
-    <article className={`ad-order ${o.hantar === 'dibatal' ? 'is-off' : ''}`}>
+    <article className={`ad-order ${normStatus(o.hantar) === 'dibatal' ? 'is-off' : ''}`}>
       <header>
         <div><b>{o.ref}</b><span className="ad-muted"> · {fmtDate(o.tarikh || o.createdAt)}</span></div>
         <b className="ad-total">{rm(o.total)}</b>
@@ -280,14 +283,7 @@ function OrderCard({ o, db, used, bad }) {
             <input type="number" min="0" step="0.01" defaultValue={o.deposit || ''} key={'d' + o.deposit} onBlur={(e) => { const v = parseFloat(e.target.value) || 0; if (v !== (o.deposit || 0)) upd({ deposit: v }) }} />
           </label>
         )}
-        <label>Status hantar
-          <select value={o.hantar || 'baru'} onChange={(e) => upd({ hantar: e.target.value })}>
-            {Object.entries(HANTAR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-        </label>
-        <label>No. tracking
-          <input defaultValue={o.tracking || ''} key={'t' + o.tracking} placeholder="Pilihan" onBlur={(e) => { const v = e.target.value.trim(); if (v !== (o.tracking || '')) upd({ tracking: v }) }} />
-        </label>
+        <p className="ad-sub ad-muted" style={{ gridColumn: '1 / -1', margin: 0 }}>Status penghantaran: <b>{statusLabel(normStatus(o.hantar))}</b>{o.tracking ? ` · ${o.kurier || ''} ${o.tracking}` : ''}. Urus di tab Penghantaran.</p>
       </div>
       <label className="ad-nota">Nota admin
         <textarea rows="2" defaultValue={o.nota || ''} key={'n' + o.nota} placeholder="Nota dalaman" onBlur={(e) => { const v = e.target.value.trim(); if (v !== (o.nota || '')) upd({ nota: v }) }} />

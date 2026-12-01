@@ -120,12 +120,12 @@ export function buildDocument(cfg) {
 
 /* ---------- CSV ---------- */
 export function ordersToCSV(orders) {
-  const cols = ['No. rujukan', 'Tarikh', 'Nama', 'Telefon', 'Alamat', 'Poskod', 'Negeri', 'Item', 'Jumlah kecil', 'Kod diskaun', 'Diskaun', 'Penghantaran', 'Jumlah', 'Bayaran', 'Deposit', 'Status hantar', 'No. tracking', 'Catatan pelanggan', 'Nota admin']
+  const cols = ['No. rujukan', 'Tarikh', 'Nama', 'Telefon', 'Alamat', 'Poskod', 'Negeri', 'Item', 'Jumlah kecil', 'Kod diskaun', 'Diskaun', 'Penghantaran', 'Jumlah', 'Bayaran', 'Deposit', 'Status hantar', 'Kurier', 'No. tracking', 'Catatan pelanggan', 'Nota admin']
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
   const rows = orders.map((o) => [
     o.ref, new Date(o.tarikh || o.createdAt).toISOString().slice(0, 10), o.nama, o.telefon, o.alamat, o.poskod, o.negeri,
     (o.items || []).map((i) => `${i.qty} x ${i.nama}`).join('; '), o.subtotal, o.kod ? fmtKod(o.kod) : '', o.diskaun, o.shipping, o.total,
-    o.bayar, o.deposit || '', o.hantar, o.tracking || '', o.catatan || '', o.nota || '',
+    o.bayar, o.deposit || '', o.hantar, o.kurier || '', o.tracking || '', o.catatan || '', o.nota || '',
   ])
   return '﻿' + [cols, ...rows].map((r) => r.map(esc).join(',')).join('\r\n')
 }
