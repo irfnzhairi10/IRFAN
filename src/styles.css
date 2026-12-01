@@ -670,3 +670,11 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .story__copy p:not(.eyebrow):not(.lead) { font: 400 clamp(19px, 4.8vw, 22px)/1.7 var(--serif); color: var(--espresso); letter-spacing: .005em; max-width: 46ch; position: relative; padding-left: 20px; }
 .story__copy p:not(.eyebrow):not(.lead)::before { content: ''; position: absolute; left: 0; top: .4em; bottom: .4em; width: 1px; background: linear-gradient(180deg, transparent, var(--gold), transparent); }
 .story__copy p:not(.eyebrow):not(.lead)::first-letter { font-size: 1.15em; color: var(--burgundy); }
+
+/* ---------- FAQ: kumpulan ---------- */
+.faq__tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: -20px 0 26px; }
+.faq__tabs button { min-height: 40px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line); font-size: 13px; color: var(--muted); background: rgba(255, 255, 255, .5); transition: all .3s var(--ease); }
+.faq__tabs button.on { background: var(--burgundy); color: var(--ivory); border-color: var(--burgundy); }
+.faq__more { text-align: center; margin-top: 30px; color: var(--muted); font-size: 14px; }
+.faq__more a { color: var(--burgundy); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 480px) { .faq__tabs { gap: 6px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; margin-inline: calc(var(--gut) * -1); padding: 0 var(--gut) 4px; scrollbar-width: none; } .faq__tabs::-webkit-scrollbar { display: none; } .faq__tabs button { padding: 0 14px; white-space: nowrap; flex: none; } }
