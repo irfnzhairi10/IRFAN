@@ -1,0 +1,22 @@
+.rc { min-height: 100vh; padding: 28px max(16px, env(safe-area-inset-left)) 60px; display: grid; gap: 16px; justify-items: center; align-content: start; background: var(--ivory); }
+.rc, .rc * { text-transform: none; }
+.rc__paper { width: min(100%, 460px); background: #fff; border-radius: 18px; padding: 24px 22px 26px; box-shadow: 0 24px 50px -30px rgba(48, 40, 32, .5); border-top: 6px solid var(--burgundy); }
+.rc__head { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.rc__head img { width: 46px; height: 46px; object-fit: contain; }
+.rc__head b { display: block; font: 500 28px/1 var(--serif); letter-spacing: .3em; color: var(--burgundy); }
+.rc__head span { font-size: 8.5px; letter-spacing: .22em; color: var(--gold); }
+.rc h1 { font: 500 24px/1.2 var(--serif); color: var(--burgundy); margin: 18px 0 10px; }
+.rc__meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
+.rc__meta dt { color: var(--muted); } .rc__meta dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.rc__paid { color: #2f6b3f; }
+.rc__items { margin: 16px 0 6px; display: grid; gap: 2px; border-top: 1px solid var(--line); }
+.rc__items li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.rc__items b { display: block; font-weight: 500; } .rc__items span { font-size: 12.5px; color: var(--muted); } .rc__items em { font-style: normal; white-space: nowrap; font-weight: 600; }
+.rc__tot { display: grid; gap: 6px; font-size: 14px; margin-top: 10px; }
+.rc__tot > div { display: flex; justify-content: space-between; gap: 12px; } .rc__tot span { color: var(--muted); }
+.rc__grand { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--gold); } .rc__grand b { font: 500 26px/1 var(--serif); color: var(--burgundy); }
+.rc__thanks { margin: 20px 0 0; text-align: center; font: italic 500 18px var(--serif); color: var(--burgundy); }
+.rc__dl { width: min(100%, 460px); }
+.rc__msg { font-size: 13px; color: #2f6b3f; margin: 0; }
+.rc__help { font-size: 13px; color: var(--muted); text-align: center; } .rc__help a { color: var(--burgundy); text-decoration: underline; text-underline-offset: 3px; }
+.rc--empty { align-content: center; text-align: center; } .rc--empty p { max-width: 36ch; color: var(--muted); }

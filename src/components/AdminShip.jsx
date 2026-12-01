@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { STORE } from '../config/store'
 import { rm } from '../lib/admin'
 import { fmtKod } from '../lib/promo'
+import { receiptFromOrder, receiptUrl, savePdf } from '../lib/receipt'
 
 export const SHIP = [['diterima', 'Diterima'], ['dipos', 'Dipos'], ['penghantaran', 'Dalam penghantaran'], ['selesai', 'Selesai']]
 export const KURIER = ['Pos Laju', 'J&T Express', 'Ninja Van', 'DHL eCommerce', 'Flash Express', 'Lain-lain']
@@ -25,7 +26,7 @@ export function shipMsg(o, status = normStatus(o.hantar)) {
   const head = `Salam ${o.nama} 🌿\n\n`
   const trk = `Kurier: ${o.kurier || '-'}\nNo. tracking: ${o.tracking || '-'}`
   const items = (o.items || []).map((i) => `- ${i.nama} × ${i.qty}`).join('\n')
-  if (status === 'dipos') return `${head}Pesanan anda (${o.ref}) telah DIPOS 📦\n\n${trk}\n\nSila simpan no. tracking ini untuk semakan. Kami akan maklumkan bila bungkusan dalam penghantaran. Terima kasih!`
+  if (status === 'dipos') return `${head}Pesanan anda (${o.ref}) telah DIPOS 📦\n\n${trk}\n\nSila simpan no. tracking ini untuk semakan. Kami akan maklumkan bila bungkusan dalam penghantaran.${o.bayar === 'sudah' ? `\n\nResit pembelian anda (PDF): ${receiptUrl(receiptFromOrder(o))}` : ''}\n\nTerima kasih!`
   if (status === 'penghantaran') return `${head}Pesanan anda (${o.ref}) kini DALAM PENGHANTARAN 🚚\n\n${trk}\n\nSila pastikan ada orang di alamat untuk menerima bungkusan. Terima kasih!`
   if (status === 'selesai') {
     const link = STORE.shareUrl ? `\n\nJika sudi, kongsikan ulasan jujur anda di sini: ${STORE.shareUrl.split('#')[0]}#ulasan` : ''
@@ -38,6 +39,8 @@ export function shipMsg(o, status = normStatus(o.hantar)) {
   return `${head}Terima kasih kerana membuat pesanan di ${STORE.brand}. Pesanan anda (No. rujukan: ${o.ref}) telah kami TERIMA ✅\n\n🛒 Pesanan:\n${items}\n\nJumlah: ${rm(o.total)}${o.kod ? ` (kod ${fmtKod(o.kod)}, diskaun ${rm(o.diskaun)})` : ''}\n${pay}\n\nKami akan maklumkan bila pesanan anda dipos. Terima kasih!`
 }
 
+export const receiptMsg = (o) => `Salam ${o.nama} 🌿\n\nTerima kasih. Pembayaran pesanan anda (${o.ref}) telah kami terima ✅\n\nBerikut resit pembelian anda. Buka pautan ini dan tekan MUAT TURUN PDF RESIT:\n${receiptUrl(receiptFromOrder(o))}\n\nTerima kasih kerana memilih ${STORE.brand}. 🤍`
+
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true } catch {
     const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select()
@@ -47,6 +50,7 @@ async function copyText(text) {
 }
 
 function ShipCard({ o, db, bad, ok }) {
+  const paid = o.bayar === 'sudah'
   const st = normStatus(o.hantar)
   const idx = SHIP.findIndex((x) => x[0] === st)
   const [msg, setMsg] = useState(null) // mesej disunting (null = ikut templat)
@@ -89,6 +93,21 @@ function ShipCard({ o, db, bad, ok }) {
         </div>
       )}
       {needTrk && <p className="ad-alert ad-alert--warn">No. tracking belum diisi. Isi dahulu sebelum hantar mesej.</p>}
+
+      {st !== 'dibatal' && (
+        <div className="ad-receipt">
+          <b>Resit pelanggan (PDF)</b>
+          {paid ? (
+            <div className="ad-row">
+              <button type="button" className="ad-btn ad-btn--ghost" onClick={async () => { try { await savePdf(receiptFromOrder(o)); ok('PDF resit disimpan.') } catch { bad('PDF tidak dapat disimpan.') } }}>Muat turun PDF</button>
+              <a className="ad-btn ad-btn--wa" target="_blank" rel="noopener noreferrer" onClick={() => upd({ receiptAt: Date.now() })} href={`https://wa.me/${waPhone(o.telefon)}?text=${encodeURIComponent(receiptMsg(o))}`}>Hantar pautan resit via WhatsApp</a>
+            </div>
+          ) : (
+            <p className="ad-muted ad-sub">Resit hanya boleh dijana selepas pembayaran ditandakan <b>Sudah bayar</b> (tab Pesanan).</p>
+          )}
+          {o.receiptAt && <p className="ad-muted ad-sub">Pautan resit dihantar pada {dt(o.receiptAt)}</p>}
+        </div>
+      )}
 
       <details className="ad-msgbox" open={st !== 'selesai' || undefined}>
         <summary>Mesej WhatsApp untuk pelanggan ({statusLabel(st)})</summary>

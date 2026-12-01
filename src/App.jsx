@@ -20,6 +20,7 @@ import CartDrawer from './components/CartDrawer'
 import FloatingWhatsApp from './components/FloatingWhatsApp'
 import InfoModal from './components/InfoModal'
 import Admin from './components/Admin'
+import Receipt from './components/Receipt'
 import { useRuntime } from './lib/admin'
 
 function Schema() {
@@ -77,5 +78,6 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   if (hash === '#admin') return <Admin rt={rt} />
+  if (hash.startsWith('#resit')) return <Receipt code={hash.slice(6)} />
   return <Store isAdmin={rt.isAdmin} />
 }
