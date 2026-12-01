@@ -69,7 +69,7 @@ function ShipCard({ o, db, bad, ok }) {
       {st !== 'dibatal' && (
         <div className="ad-steps" role="group" aria-label="Status penghantaran">
           {SHIP.map(([k, l], i) => (
-            <button key={k} type="button" aria-pressed={st === k} className={`ad-stp ${i < idx ? 'done' : ''}`} onClick={() => st !== k && setStatus(k)}>{l}</button>
+            <button key={k} type="button" aria-pressed={st === k} className={`ad-stp ${i < idx ? 'is-done' : ''}`} onClick={() => st !== k && setStatus(k)}>{l}</button>
           ))}
         </div>
       )}
