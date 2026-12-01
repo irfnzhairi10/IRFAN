@@ -95,6 +95,20 @@ export const PRODUCTS = [
     variants: [{ id: 'unit', label: '1 unit', weight: '', price: 10 }],
   },
   {
+    id: 'lanyard',
+    addon: true,
+    name: 'QAVE Mini Lanyard Premium',
+    tagline: 'Lanyard hitam bertali emas',
+    images: [addonLanyard1, addonLanyard2, addonLanyard3],
+    alt: 'QAVE Mini Lanyard Premium berwarna hitam dengan garis emas dan pengapit perak',
+    details: [
+      'Lanyard hitam dengan garis emas dan logo QAVE',
+      'Dilengkapi pengapit logam berwarna perak',
+      'Termasuk dalam pakej Luxury 5g, atau boleh dibeli berasingan',
+    ],
+    variants: [{ id: 'unit', label: '1 unit', weight: '', price: 10 }],
+  },
+  {
     id: 'pengepit-hitam',
     addon: true,
     name: 'Pengepit Saffron Premium Hitam',
@@ -189,6 +203,9 @@ export const SITE = {
 import logo from '../assets/logo.webp'
 import incCard from '../assets/inc-card.webp'
 import incLanyard from '../assets/inc-lanyard.webp'
+import addonLanyard1 from '../assets/addon-lanyard-1.webp'
+import addonLanyard2 from '../assets/addon-lanyard-2.webp'
+import addonLanyard3 from '../assets/addon-lanyard-3.webp'
 import addonBlack1 from '../assets/addon-black-1.webp'
 import addonWhite1 from '../assets/addon-white-1.webp'
 import addonWhite2 from '../assets/addon-white-2.webp'

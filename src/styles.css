@@ -632,7 +632,7 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .addon__buy { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .addon__buy .btn { flex: 1; min-width: 150px; min-height: 46px; padding: 0 14px; font-size: 11px; }
 .addon__now { justify-self: start; margin-top: 6px; }
-@media (min-width: 760px) { .addons__grid { grid-template-columns: repeat(3, 1fr); gap: 22px; } }
+@media (min-width: 760px) { .addons__grid { grid-template-columns: repeat(2, 1fr); } } @media (min-width: 1100px) { .addons__grid { grid-template-columns: repeat(4, 1fr); } }
 .slider { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #f1ece0; }
 .slider__track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .slider__track::-webkit-scrollbar { display: none; }
