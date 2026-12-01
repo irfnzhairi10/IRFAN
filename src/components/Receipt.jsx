@@ -43,6 +43,7 @@ export default function Receipt({ code }) {
           <div><span>Penghantaran</span><b>{r.ship === 0 ? 'PERCUMA' : rmText(r.ship)}</b></div>
           <div className="rc__grand"><span>Jumlah dibayar</span><b>{rmText(r.total)}</b></div>
         </div>
+        <div className="rc__stamp" aria-hidden="true"><b>PAID</b><span>SUDAH DIBAYAR</span></div>
         <p className="rc__thanks">Terima kasih kerana memilih QAVE Official.</p>
       </article>
       <button className="btn btn--burgundy rc__dl" onClick={dl}>MUAT TURUN PDF RESIT</button>

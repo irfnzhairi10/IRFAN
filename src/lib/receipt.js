@@ -105,6 +105,18 @@ export function buildReceiptPdf(r, imgs = {}) {
   y += 6
   TR(430, y + 4, 'JUMLAH DIBAYAR', { f: 'F2', size: 10.5, col: BUR, sp: 0.8 }); TR(PW - M - 8, y + 4, rmText(r.total), { f: 'F2', size: 17, col: BUR })
 
+  // cop PAID di tengah kertas (condong, lut sinar)
+  {
+    const cx = PW / 2, cy = PH - 560, ang = -14 * Math.PI / 180, c = Math.cos(ang).toFixed(4), sn = Math.sin(ang).toFixed(4)
+    const word = 'PAID', ws = (tw(word, 70) * 1) + 7 * 3 * 0 // lebar anggaran tanpa jarak
+    ops.push(`q /GS1 gs ${c} ${sn} ${-sn} ${c} ${cx} ${cy} cm ${BUR} RG ${BUR} rg`)
+    ops.push('5 w -135 -52 270 104 re S 1.6 w -127 -44 254 88 re S')
+    ops.push(`BT /F2 66 Tf 5 Tc 1 0 0 1 ${-(tw(word, 66) + 15) / 2} -14 Tm (${word}) Tj ET`)
+    ops.push(`BT /F2 9 Tf 3 Tc 1 0 0 1 ${-(tw('SUDAH DIBAYAR', 9) + 36) / 2} -38 Tm (SUDAH DIBAYAR) Tj ET`)
+    ops.push('Q')
+    void ws
+  }
+
   // kaki
   const fy = PH - 110
   LINE(M, fy, PW - M, GOLD, 0.8)
@@ -119,7 +131,7 @@ export function buildReceiptPdf(r, imgs = {}) {
   const objs = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >>${xo ? ` /XObject <<${xo} >>` : ''} >> /Contents 7 0 R >>`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> /ExtGState << /GS1 << /ca 0.2 /CA 0.2 >> >>${xo ? ` /XObject <<${xo} >>` : ''} >> /Contents 7 0 R >>`,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>',
