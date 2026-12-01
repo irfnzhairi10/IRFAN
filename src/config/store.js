@@ -201,12 +201,9 @@ export const SITE = {
    Letak fail dalam src/assets/ dan import di sini. Tukar fail dengan nama sama
    untuk menggantikan gambar. Jika null, ilustrasi lalai digunakan. */
 import logo from '../assets/logo.webp'
-import jarOpen from '../assets/jar-open.webp'
-import jarOpenCut from '../assets/jar-open-cut.webp'
-import jarClosedCut from '../assets/jar-closed-cut.webp'
-import jarSpillCut from '../assets/jar-spill-cut.webp'
-import jarClosed from '../assets/jar-closed.webp'
-import jarSpill from '../assets/jar-spill.webp'
+import heroJarCut from '../assets/hero-jar-cut.webp'
+import jar1gA from '../assets/jar1g-a.webp'
+import jar1gB from '../assets/jar1g-b.webp'
 import incCard from '../assets/inc-card.webp'
 import incLanyard from '../assets/inc-lanyard.webp'
 import addonLanyard1 from '../assets/addon-lanyard-1.webp'
@@ -232,7 +229,7 @@ import enjoyBand from '../assets/enjoy-band.webp'
 
 /* Gambar bagi setiap item kandungan pakej (kunci = kata kunci dalam teks kandungan) */
 export const INCLUDE_IMAGES = [
-  { re: /saffron \(1g\)/i, src: jarOpen, label: 'Iranian Premium Saffron 1g' },
+  { re: /saffron \(1g\)/i, src: jar1gA, label: 'Iranian Premium Saffron 1g' },
   { re: /thank you card|kad terima kasih/i, src: incCard, label: 'Kad ucapan Terima Kasih' },
   { re: /lanyard/i, src: incLanyard, label: 'QAVE Mini Lanyard Premium' },
   { re: /pouch/i, src: addonPouch1, label: 'QAVE Pouch Bag' },
@@ -240,15 +237,11 @@ export const INCLUDE_IMAGES = [
   { re: /pengepit.*putih/i, src: addonWhite2, label: 'Pengepit Saffron Putih' },
 ]
 
-/* Foto balang 1g yang disediakan: jarOpen (terbuka), jarClosed (tertutup, lebar), jarSpill (helaian tumpah) */
-export const JAR_PHOTOS = { jarOpen, jarClosed, jarSpill, jarOpenCut, jarClosedCut, jarSpillCut }
-
-/* Foto khas bagi varian tertentu dalam galeri produk (kunci = id varian). Pakej 1g = bekas 1g. */
+/* Foto bekas 1g untuk galeri pakej Signature 1g (kunci = id varian) */
 export const VARIANT_PHOTOS = {
   '1g': [
-    { src: jarOpen, alt: 'Bekas QAVE 1g terbuka dengan helaian saffron dan penutup perak' },
-    { src: jarClosed, alt: 'Bekas QAVE 1g bertutup perak berlabel corak geometri' },
-    { src: jarSpill, alt: 'Helaian saffron Super Negin tumpah daripada bekas QAVE 1g' },
+    { src: jar1gA, alt: 'Bekas QAVE 1g terbuka dengan helaian saffron dan penutup perak' },
+    { src: jar1gB, alt: 'Helaian saffron Super Negin tumpah daripada bekas QAVE 1g' },
   ],
 }
 
@@ -256,7 +249,7 @@ export const IMAGES = {
   logo,                          // logo QAVE (lut sinar)
   duitnowQr,                     // kod QR DuitNow / Malaysia National QR
   mandala,                       // corak latar (hero & beberapa seksyen)
-  hero: jarOpenCut,              // foto balang 1g TANPA latar (pilihan: jarClosedCut / jarSpillCut / jarOpen berlatar)
+  hero: heroJarCut,              // foto bekas 1g tanpa latar (lut sinar)
   story: storyHarvester,
   productMain: null,
   productSet: null,
