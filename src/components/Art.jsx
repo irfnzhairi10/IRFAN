@@ -1,6 +1,7 @@
 /* Visual ilustrasi QAVE (SVG) — ringan, tajam di semua skrin.
    Ganti dengan foto sebenar melalui IMAGES dalam src/config/store.js */
 import { IMAGES } from '../config/store'
+import crocusImg from '../assets/crocus.webp'
 
 function rng(seed) {
   let a = seed >>> 0
@@ -110,28 +111,9 @@ export function Jar({ className = '', id = 'j' }) {
   )
 }
 
-/* Bunga crocus (saffron) */
-export function Crocus({ className = '', seed = 1 }) {
-  return (
-    <svg viewBox="0 0 200 220" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id={`cp${seed}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#a98aa8" /><stop offset="1" stopColor="#6e4a74" />
-        </linearGradient>
-      </defs>
-      <path d="M100 215 C98 170 102 150 100 120" stroke="#7d8560" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M100 205 C80 170 62 140 54 100" stroke="#8d9568" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <path d="M100 205 C120 168 140 140 148 98" stroke="#8d9568" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <path d="M100 124 C62 112 46 70 70 36 C96 52 104 90 100 124Z" fill={`url(#cp${seed})`} opacity="0.9" />
-      <path d="M100 124 C138 112 154 70 130 36 C104 52 96 90 100 124Z" fill={`url(#cp${seed})`} opacity="0.9" />
-      <path d="M100 126 C74 100 80 52 100 24 C120 52 126 100 100 126Z" fill="#8a6a8c" />
-      <path d="M100 118 C92 90 94 60 100 40" stroke="#d8c7da" strokeWidth="1" fill="none" opacity="0.6" />
-      <path d="M100 122 C94 98 90 82 84 70" stroke="#c4412f" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <path d="M100 122 C100 96 100 80 100 66" stroke="#c4412f" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <path d="M100 122 C106 98 110 82 116 70" stroke="#c4412f" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <circle cx="84" cy="70" r="2.6" fill="#e0603a" /><circle cx="100" cy="66" r="2.6" fill="#e0603a" /><circle cx="116" cy="70" r="2.6" fill="#e0603a" />
-    </svg>
-  )
+/* Bunga crocus (saffron): gambar bunga sebenar daripada QAVE (latar lut sinar) */
+export function Crocus({ className = '' }) {
+  return <img src={crocusImg} alt="" className={className} loading="lazy" decoding="async" />
 }
 
 /* Ladang crocus Iran saat senja */

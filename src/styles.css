@@ -661,3 +661,12 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .addon__list li { padding-left: 24px; }
 .addon__list li::before { width: 7px; height: 7px; top: .62em; background: var(--gold); transform: rotate(45deg); }
 .addon__now { font: italic 500 17px var(--serif); color: var(--burgundy); text-decoration-color: var(--gold); }
+
+/* ---------- bunga crocus (gambar) ---------- */
+.iran__crocus { width: auto; height: 96px; margin: 0 auto 14px; opacity: 1; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .35)); }
+.story__crocus { width: 44%; height: auto; }
+
+/* ---------- perenggan kisah: elegan ---------- */
+.story__copy p:not(.eyebrow):not(.lead) { font: 400 clamp(19px, 4.8vw, 22px)/1.7 var(--serif); color: var(--espresso); letter-spacing: .005em; max-width: 46ch; position: relative; padding-left: 20px; }
+.story__copy p:not(.eyebrow):not(.lead)::before { content: ''; position: absolute; left: 0; top: .4em; bottom: .4em; width: 1px; background: linear-gradient(180deg, transparent, var(--gold), transparent); }
+.story__copy p:not(.eyebrow):not(.lead)::first-letter { font-size: 1.15em; color: var(--burgundy); }
