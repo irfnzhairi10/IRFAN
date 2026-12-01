@@ -118,13 +118,15 @@ export function buildReceiptPdf(r, imgs = {}) {
   }
 
   // kaki
-  const fy = PH - 110
+  const fy = PH - 128
   LINE(M, fy, PW - M, GOLD, 0.8)
   if (imgs.thanks) ops.push(`q 330 0 0 30 ${M} ${PH - fy - 40} cm /Im2 Do Q`)
   else T(M, fy + 28, 'Terima kasih kerana memilih QAVE Official.', { f: 'F3', size: 15, col: BUR })
   const ph = STORE.whatsappNumber
   T(M, fy + 50, `WhatsApp +${ph.slice(0, 2)} ${ph.slice(2, 4)}-${ph.slice(4, 8)} ${ph.slice(8)}   |   ${STORE.email}   |   TikTok & Instagram @qave.official`, { size: 8.5, col: MUT })
-  T(M, fy + 68, 'Resit ini dijana oleh QAVE Official. Sila hubungi kami melalui WhatsApp jika ada pertanyaan tentang pesanan anda.', { size: 7.5, col: MUT })
+  T(M, fy + 68, `QAVE ialah jenama daripada ${STORE.company.name}  |  ${STORE.company.regNo}`, { f: 'F2', size: 8.5, col: BUR })
+  T(M, fy + 84, 'This is an electronically generated receipt.', { size: 8, col: MUT })
+  T(M, fy + 97, 'Sila hubungi kami melalui WhatsApp jika ada pertanyaan tentang pesanan anda.', { size: 7.5, col: MUT })
 
   const content = ops.join('\n')
   const xo = (imgs.banner ? ' /Im1 8 0 R' : '') + (imgs.thanks ? ' /Im2 9 0 R' : '')

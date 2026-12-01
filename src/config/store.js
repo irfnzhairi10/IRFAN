@@ -19,6 +19,9 @@ export const STORE = {
   /* Bulan Hijrah tambahan daripada JAKIM (jika jadual dibakar sudah tamat). Format baris: '1448-08 = 2027-01-09' */
   hijriStarts: [],
 
+  /* Syarikat pemilik jenama QAVE (dipaparkan pada resit) */
+  company: { name: 'ABSOLUTE BASE SDN. BHD.', regNo: '200101031605 (567364-K)' },
+
   /* ★ PEMBAYARAN (dipaparkan selepas pelanggan hantar pesanan) */
   payment: {
     bank: 'Bank Islam',

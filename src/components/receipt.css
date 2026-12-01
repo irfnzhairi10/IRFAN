@@ -24,3 +24,5 @@
 .rc__msg { font-size: 13px; color: #2f6b3f; margin: 0; }
 .rc__help { font-size: 13px; color: var(--muted); text-align: center; } .rc__help a { color: var(--burgundy); text-decoration: underline; text-underline-offset: 3px; }
 .rc--empty { align-content: center; text-align: center; } .rc--empty p { max-width: 36ch; color: var(--muted); }
+.rc__co { margin: 14px 0 0; text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.6; } .rc__co b { color: var(--burgundy); font-weight: 600; }
+.rc__auto { margin: 10px 0 0; text-align: center; font-size: 11.5px; color: #9a9187; }

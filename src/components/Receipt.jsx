@@ -45,6 +45,8 @@ export default function Receipt({ code }) {
         </div>
         <div className="rc__stamp" aria-hidden="true"><b>PAID</b><span>SUDAH DIBAYAR</span></div>
         <p className="rc__thanks">Terima kasih kerana memilih QAVE Official.</p>
+        <p className="rc__co">QAVE ialah jenama daripada <b>{STORE.company.name}</b><br />{STORE.company.regNo}</p>
+        <p className="rc__auto">This is an electronically generated receipt.</p>
       </article>
       <button className="btn btn--burgundy rc__dl" onClick={dl}>MUAT TURUN PDF RESIT</button>
       {msg && <p className="rc__msg" role="status">{msg}</p>}

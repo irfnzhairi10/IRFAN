@@ -695,10 +695,3 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .qty__in:focus { outline: 0; background: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 1.5px var(--burgundy); border-radius: 8px; }
 .lines .qty__in { width: 46px; height: 36px; font-size: 16px; }
 
-/* kad "Kenapa Super Negin": gambar helaian saffron sebenar (tanpa latar) */
-.why__art { position: absolute; left: 0; right: 0; top: 0; width: auto; height: 118px; opacity: .95; overflow: hidden; pointer-events: none; transition: transform .8s var(--ease); -webkit-mask-image: radial-gradient(ellipse 70% 120% at 78% 8%, #000 38%, transparent 78%); mask-image: radial-gradient(ellipse 70% 120% at 78% 8%, #000 38%, transparent 78%); }
-.why__art img { position: absolute; width: 230px; height: auto; right: -30px; top: -28px; filter: drop-shadow(0 6px 8px rgba(100, 30, 50, .2)); }
-.why__art--1 img { transform: scaleX(-1); right: -10px; top: -40px; }
-.why__art--2 img { transform: scaleY(-1); right: -40px; top: -16px; }
-.why__art--3 img { transform: scale(-1, -1); right: -20px; top: -34px; }
-.why__item:hover .why__art { transform: translateY(-2px); }
