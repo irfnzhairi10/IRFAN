@@ -5,12 +5,28 @@ import { useCart } from '../state/CartContext'
 import { Jar, Threads, Visual } from './Art'
 import PromoLine from './PromoLine'
 
-function Qty({ value, onChange, label = 'Kuantiti' }) {
+export const QTY_MAX = 999
+
+/* Pemilih kuantiti: tekan + / − atau taip terus bilangan (cth. 28). onSet(n) menerima nombor sah 1..999 */
+function Qty({ value, onChange, onSet, label = 'Kuantiti', min = 1 }) {
+  const [txt, setTxt] = useState(String(value))
+  const [focus, setFocus] = useState(false)
+  const shown = focus ? txt : String(value)
+  const commit = (raw) => {
+    const n = parseInt(String(raw).replace(/\D/g, ''), 10)
+    const v = Number.isFinite(n) ? Math.max(min, Math.min(QTY_MAX, n)) : value
+    if (onSet) onSet(v); else onChange(v - value)
+    setTxt(String(v))
+  }
   return (
     <div className="qty" role="group" aria-label={label}>
-      <button type="button" onClick={() => onChange(-1)} aria-label="Kurangkan" disabled={value <= 1}>−</button>
-      <output aria-live="polite">{value}</output>
-      <button type="button" onClick={() => onChange(1)} aria-label="Tambah" disabled={value >= 99}>+</button>
+      <button type="button" onClick={() => onChange(-1)} aria-label="Kurangkan" disabled={value <= min}>−</button>
+      <input className="qty__in" type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" aria-label={`${label}, taip bilangan`} value={shown}
+        onFocus={(e) => { setFocus(true); setTxt(String(value)); e.target.select() }}
+        onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 3); setTxt(v); if (v !== '' && +v >= min && onSet) onSet(Math.min(QTY_MAX, +v)) }}
+        onBlur={() => { setFocus(false); commit(txt) }}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+      <button type="button" onClick={() => onChange(1)} aria-label="Tambah" disabled={value >= QTY_MAX}>+</button>
     </div>
   )
 }
@@ -93,7 +109,7 @@ export default function Product({ product = PRODUCTS[0] }) {
 
             <div className="buy__qty">
               <span>Kuantiti</span>
-              <Qty value={qty} onChange={(d) => setQty((q) => Math.max(1, Math.min(99, q + d)))} />
+              <Qty value={qty} onChange={(d) => setQty((q) => Math.max(1, Math.min(QTY_MAX, q + d)))} onSet={setQty} />
               <strong className="buy__sub">{formatRM(variant.price * qty)}</strong>
             </div>
 

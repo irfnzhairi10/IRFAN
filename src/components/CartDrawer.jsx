@@ -180,7 +180,7 @@ export default function CartDrawer() {
                           <h3>{l.product.name}</h3>
                           <p>{l.variant.label} · {formatRM(l.variant.price)}</p>
                           <div className="lines__row">
-                            <Qty value={l.qty} label={`Kuantiti ${l.variant.label}`} onChange={(d) => cart.changeQty(l.productId, l.variantId, d)} />
+                            <Qty value={l.qty} label={`Kuantiti ${l.variant.label}`} onChange={(d) => cart.changeQty(l.productId, l.variantId, d)} onSet={(n) => cart.setQty(l.productId, l.variantId, n)} />
                             <button className="link" onClick={() => cart.remove(l.productId, l.variantId)}>Buang</button>
                           </div>
                         </div>

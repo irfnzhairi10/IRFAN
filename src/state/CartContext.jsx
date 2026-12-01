@@ -19,15 +19,17 @@ function reducer(state, a) {
   switch (a.type) {
     case 'add': {
       const i = state.findIndex((l) => l.productId === a.productId && l.variantId === a.variantId)
-      if (i >= 0) return state.map((l, j) => (j === i ? { ...l, qty: Math.min(99, l.qty + a.qty) } : l))
+      if (i >= 0) return state.map((l, j) => (j === i ? { ...l, qty: Math.min(999, l.qty + a.qty) } : l))
       return [...state, { productId: a.productId, variantId: a.variantId, qty: a.qty }]
     }
     case 'set':
       return [{ productId: a.productId, variantId: a.variantId, qty: a.qty }]
     case 'qty':
       return state
-        .map((l) => (l.productId === a.productId && l.variantId === a.variantId ? { ...l, qty: Math.min(99, l.qty + a.delta) } : l))
+        .map((l) => (l.productId === a.productId && l.variantId === a.variantId ? { ...l, qty: Math.min(999, l.qty + a.delta) } : l))
         .filter((l) => l.qty > 0)
+    case 'setqty':
+      return state.map((l) => (l.productId === a.productId && l.variantId === a.variantId ? { ...l, qty: Math.max(1, Math.min(999, a.qty)) } : l))
     case 'remove':
       return state.filter((l) => !(l.productId === a.productId && l.variantId === a.variantId))
     case 'clear':
@@ -79,6 +81,7 @@ export function CartProvider({ children }) {
       openCart('checkout')
     },
     changeQty: (productId, variantId, delta) => dispatch({ type: 'qty', productId, variantId, delta }),
+    setQty: (productId, variantId, qty) => dispatch({ type: 'setqty', productId, variantId, qty }),
     remove: (productId, variantId) => dispatch({ type: 'remove', productId, variantId }),
     clear: () => dispatch({ type: 'clear' }),
     shippingFor: (stateName) => shippingFor(subtotal, stateName, freeShipPromo),

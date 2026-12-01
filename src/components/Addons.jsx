@@ -3,7 +3,7 @@ import { PRODUCTS } from '../config/store'
 import { formatRM } from '../lib/utils'
 import { useCart } from '../state/CartContext'
 import Slider from './Slider'
-import { Qty } from './Product'
+import { Qty, QTY_MAX } from './Product'
 
 function Card({ p }) {
   const { add, buyNow } = useCart()
@@ -18,7 +18,7 @@ function Card({ p }) {
         <p className="addon__price">{formatRM(v.price)}</p>
         <ul className="addon__list">{p.details.map((d) => <li key={d}>{d}</li>)}</ul>
         <div className="addon__buy">
-          <Qty value={qty} label={`Kuantiti ${p.name}`} onChange={(d) => setQty((q) => Math.max(1, Math.min(99, q + d)))} />
+          <Qty value={qty} label={`Kuantiti ${p.name}`} onChange={(d) => setQty((q) => Math.max(1, Math.min(QTY_MAX, q + d)))} onSet={setQty} />
           <button className="btn btn--outline" onClick={() => add(p.id, v.id, qty)}>TAMBAH KE TROLI</button>
         </div>
         <button className="link addon__now" onClick={() => buyNow(p.id, v.id, qty)}>Beli sekarang · {formatRM(v.price * qty)}</button>

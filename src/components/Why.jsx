@@ -1,4 +1,4 @@
-import { Threads } from './Art'
+import pile from '../assets/saffron-pile.webp'
 
 const ITEMS = [
   ['01', 'Helaian Saffron Yang Menarik', 'Helaian panjang dan teratur, mudah dilihat dan dinikmati sejak pertama kali balang dibuka.', 3],
@@ -18,7 +18,7 @@ export default function Why() {
         <div className="why__grid">
           {ITEMS.map(([n, t, d, seed], i) => (
             <article className="why__item reveal" key={n} style={{ transitionDelay: `${i * 90}ms` }}>
-              <div className="why__art" aria-hidden="true"><Threads count={14} seed={seed} w={240} h={140} spread={0.8} /></div>
+              <div className={`why__art why__art--${i}`} aria-hidden="true"><img src={pile} alt="" loading="lazy" decoding="async" /></div>
               <span className="why__n">{n}</span>
               <h3>{t}</h3>
               <p>{d}</p>
