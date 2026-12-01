@@ -36,6 +36,7 @@ function cfgErrors(c) {
     if (!(v.price > 0)) e.push(`Harga ${v.name || v.id} mesti lebih daripada 0.`)
     if (!v.includes.length) e.push(`${v.name || v.id}: senarai kandungan kosong.`)
   })
+  ;(c.addons || []).forEach((a) => { if (!(a.price > 0)) e.push(`Harga ${a.name} mesti lebih daripada 0.`); if (!a.name.trim()) e.push('Nama produk tambahan kosong.') })
   c.testimonials.forEach((t, i) => {
     if (!t.name.trim()) e.push(`Testimoni ${i + 1}: nama kosong.`)
     if (!(Array.isArray(t.text) ? t.text.join('') : t.text).trim()) e.push(`Testimoni ${i + 1}: teks kosong.`)
@@ -630,6 +631,18 @@ function SettingsTab({ cfg, edit }) {
           <label>Penghantaran percuma bagi pembelian (RM, 0 = tiada)<input type="number" min="0" step="1" value={cfg.shipping.freeShippingThreshold} onChange={(e) => edit((c) => { c.shipping.freeShippingThreshold = num(e.target.value) })} /></label>
           <label>Anggaran tempoh hantar<input value={cfg.store.deliveryEstimate} onChange={(e) => edit((c) => { c.store.deliveryEstimate = e.target.value })} /></label>
         </div>
+      </div>
+
+      <div className="ad-card">
+        <h2 className="ad-h2">Produk tambahan</h2>
+        <p className="ad-muted">Dijual berasingan di bahagian "Tambahan". Tandakan "Sembunyikan" jika kehabisan stok.</p>
+        {(cfg.addons || []).map((a, i) => (
+          <div className="ad-grid2 ad-addon" key={a.id}>
+            <label>Nama<input value={a.name} onChange={(e) => edit((c) => { c.addons[i].name = e.target.value })} /></label>
+            <label>Harga (RM)<input id={`ad-ap${i}`} type="number" min="0" step="1" value={a.price} onChange={(e) => edit((c) => { c.addons[i].price = num(e.target.value) })} /></label>
+            <label className="ad-check"><input type="checkbox" checked={!!a.hidden} onChange={(e) => edit((c) => { c.addons[i].hidden = e.target.checked })} /> Sembunyikan (habis stok)</label>
+          </div>
+        ))}
       </div>
 
       {cfg.variants.map((v, i) => (

@@ -79,6 +79,49 @@ export const PRODUCTS = [
       },
     ],
   },
+  /* ---- Produk tambahan (dijual berasingan) ---- */
+  {
+    id: 'pouch',
+    addon: true,
+    name: 'QAVE Pouch Bag',
+    tagline: 'Beg kain hitam berlogo emas',
+    images: [addonPouch1, addonPouch2],
+    alt: 'Pouch bag hitam QAVE dengan logo emas, saiz 10 × 12 cm',
+    details: [
+      'Saiz 10 × 12 cm',
+      'Beg kain hitam bertali serut, dicetak logo QAVE berwarna emas',
+      'Sesuai untuk menyimpan atau menghadiahkan saffron anda',
+    ],
+    variants: [{ id: 'unit', label: '1 unit', weight: '', price: 10 }],
+  },
+  {
+    id: 'pengepit-hitam',
+    addon: true,
+    name: 'Pengepit Saffron Premium Hitam',
+    tagline: 'Pengepit hitam berhujung bengkok',
+    images: [addonBlack1],
+    alt: 'Pengepit saffron premium berwarna hitam dengan hujung bengkok',
+    details: [
+      'Pengepit berwarna hitam dengan hujung bengkok untuk kawalan yang tepat',
+      'Memudahkan anda mengambil helaian saffron tanpa menyentuhnya dengan jari',
+      'Kemas dan mudah dibawa bersama balang saffron anda',
+    ],
+    variants: [{ id: 'unit', label: '1 unit', weight: '', price: 8 }],
+  },
+  {
+    id: 'pengepit-putih',
+    addon: true,
+    name: 'Pengepit Saffron Putih',
+    tagline: 'Pengepit putih ringan untuk kegunaan harian',
+    images: [addonWhite1, addonWhite2, { src: addonWhite3, fit: 'contain', bg: '#000' }],
+    alt: 'Pengepit saffron berwarna putih, panjang kira-kira 8 cm',
+    details: [
+      'Panjang kira-kira 8 cm',
+      'Berwarna putih dan ringan, dengan permukaan bergerigi halus di hujung untuk pegangan yang lebih kukuh',
+      'Pilihan ringkas dan berpatutan untuk mengambil helaian saffron',
+    ],
+    variants: [{ id: 'unit', label: '1 unit', weight: '', price: 2 }],
+  },
 ]
 
 /* ★ PENGHANTARAN
@@ -144,6 +187,12 @@ export const SITE = {
    Letak fail dalam src/assets/ dan import di sini. Tukar fail dengan nama sama
    untuk menggantikan gambar. Jika null, ilustrasi lalai digunakan. */
 import logo from '../assets/logo.webp'
+import addonBlack1 from '../assets/addon-black-1.webp'
+import addonWhite1 from '../assets/addon-white-1.webp'
+import addonWhite2 from '../assets/addon-white-2.webp'
+import addonWhite3 from '../assets/addon-white-3.webp'
+import addonPouch1 from '../assets/addon-pouch-1.webp'
+import addonPouch2 from '../assets/addon-pouch-2.webp'
 import duitnowQr from '../assets/duitnow-qr.webp'
 import mandala from '../assets/mandala.webp'
 import iranSunset from '../assets/iran-sunset.webp'
@@ -207,6 +256,7 @@ export function applyConfig(c) {
     if (c.shipping.zones) for (const k of Object.keys(c.shipping.zones)) Object.assign(SHIPPING.zones[k] || (SHIPPING.zones[k] = {}), c.shipping.zones[k])
   }
   if (Array.isArray(c.variants) && c.variants.length) PRODUCTS[0].variants = c.variants
+  if (Array.isArray(c.addons)) for (const a of c.addons) { const p = PRODUCTS.find((x) => x.id === a.id && x.addon); if (p) { if (a.name) p.name = a.name; if (a.price > 0) p.variants[0].price = a.price; p.hidden = !!a.hidden } }
   if (Array.isArray(c.testimonials)) TESTIMONIALS.splice(0, TESTIMONIALS.length, ...c.testimonials)
   if (typeof c.testimonialNote === 'string') SITE.testimonialNote = c.testimonialNote
   if (typeof c.promoLine === 'string') SITE.promoLine = c.promoLine
@@ -237,6 +287,7 @@ export function snapshotConfig() {
     },
     shipping: clone(SHIPPING),
     variants: clone(PRODUCTS[0].variants),
+    addons: PRODUCTS.filter((p) => p.addon).map((p) => ({ id: p.id, name: p.name, price: p.variants[0].price, hidden: !!p.hidden })),
     testimonials: clone(TESTIMONIALS),
     testimonialNote: SITE.testimonialNote,
     promoLine: SITE.promoLine,

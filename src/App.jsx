@@ -6,6 +6,7 @@ import Header from './components/Header'
 import Hero from './components/Hero'
 import Story from './components/Story'
 import Product from './components/Product'
+import Addons from './components/Addons'
 import Why from './components/Why'
 import Iran from './components/Iran'
 import Enjoy from './components/Enjoy'
@@ -48,6 +49,7 @@ function Store({ isAdmin }) {
         <Hero />
         <Story />
         <Product />
+        <Addons />
         <Why />
         <Iran />
         <Enjoy />

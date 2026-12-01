@@ -77,3 +77,4 @@
 .ad-tag--soon { background: #dfeaf5; color: #1f5f8f; }
 .ad-prevline { margin: 0; font-size: 15px; } .ad-prevline b { color: var(--burgundy); font-weight: 600; }
 .ad-alert--ok { background: #e7ecd9; color: #2f6b3f; }
+.ad-addon { padding: 10px 0; border-top: 1px dashed var(--line); } .ad-check { display: flex !important; flex-direction: row; align-items: center; gap: 8px; } .ad-check input { width: 20px; min-height: 20px; height: 20px; }

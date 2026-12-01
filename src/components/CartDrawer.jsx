@@ -175,7 +175,7 @@ export default function CartDrawer() {
                   <ul className="lines">
                     {lines.map((l) => (
                       <li key={l.productId + l.variantId}>
-                        <div className="lines__img" aria-hidden="true"><Threads count={14} seed={l.variant.price} w={100} h={100} spread={0.9} /></div>
+                        <div className="lines__img" aria-hidden="true">{l.product.images?.[0] ? <img src={typeof l.product.images[0] === 'string' ? l.product.images[0] : l.product.images[0].src} alt="" /> : <Threads count={14} seed={l.variant.price} w={100} h={100} spread={0.9} />}</div>
                         <div className="lines__info">
                           <h3>{l.product.name}</h3>
                           <p>{l.variant.label} · {formatRM(l.variant.price)}</p>
