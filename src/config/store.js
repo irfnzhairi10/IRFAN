@@ -65,17 +65,17 @@ export const PRODUCTS = [
       {
         id: '1g', name: 'QAVE Signature', concept: 'Simple, refined & beautifully everyday.',
          label: 'Signature · 1 gram', weight: '1g', price: 45,
-        includes: ['1 × Iranian Premium Saffron (1g)', '1 × Kotak biasa signature QAVE Silver', '1 × Pengepit Saffron Biru', '1 × Thank You Card'],
+        includes: ['1 × Iranian Premium Saffron (1g)', '1 × Kotak biasa signature QAVE Silver', '1 × Pengepit Saffron Putih', '1 × Thank You Card'],
       },
       {
         id: '3g', name: 'QAVE Premium', label: 'Premium · 3 gram', weight: '3g', price: 99,
         concept: 'Elegant, thoughtful & gift-ready.',
-        includes: ['1 × Iranian Premium Saffron (3g)', '1 × Kotak biasa premium QAVE Hitam', '1 × Pengepit Saffron Hitam', '1 × QAVE Pouch Bag', '1 × Thank You Card'],
+        includes: ['1 × Iranian Premium Saffron (3g)', '1 × Kotak biasa premium QAVE Hitam', '1 × Pengepit Saffron Putih', '1 × QAVE Pouch Bag', '1 × Thank You Card'],
       },
       {
         id: '5g', name: 'QAVE Luxury', concept: 'The ultimate luxury gift experience.',
          label: 'Luxury · 5 gram', weight: '5g', price: 169,
-        includes: ['1 × Iranian Premium Saffron (5g)', '1 × Premium Box', '1 × Pengepit stainless steel', '1 × QAVE Pouch Bag', '1 × Thank You Card', '1 × QAVE Mini Lanyard'],
+        includes: ['1 × Iranian Premium Saffron (5g)', '1 × Premium Box', '1 × Pengepit stainless steel premium hitam', '1 × QAVE Pouch Bag', '1 × Thank You Card', '1 × QAVE Mini Lanyard'],
       },
     ],
   },
@@ -210,8 +210,8 @@ import enjoyBand from '../assets/enjoy-band.webp'
 export const INCLUDE_IMAGES = [
   { re: /thank you card|kad terima kasih/i, src: incCard, label: 'Kad ucapan Terima Kasih' },
   { re: /pouch/i, src: addonPouch1, label: 'QAVE Pouch Bag' },
-  { re: /pengepit saffron hitam|pengepit.*hitam/i, src: addonBlack1, label: 'Pengepit Saffron Hitam' },
-  /* Tiada gambar bagi pengepit biru / stainless steel: sengaja tidak dipaparkan supaya tidak mengelirukan */
+  { re: /stainless steel|premium hitam/i, src: addonBlack1, label: 'Pengepit stainless steel premium hitam' },
+  { re: /pengepit.*putih/i, src: addonWhite2, label: 'Pengepit Saffron Putih' },
 ]
 
 export const IMAGES = {
