@@ -702,3 +702,25 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .final__bg::after { background: linear-gradient(180deg, rgba(74, 20, 37, .72), rgba(100, 30, 50, .82) 55%, rgba(74, 20, 37, .92)); }
 .practice { position: relative; isolation: isolate; overflow: hidden; }
 .practice__pat { position: absolute; inset: 0; z-index: -1; background: var(--pat) center / 520px auto repeat; opacity: .18; -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); pointer-events: none; }
+
+/* ---------- harga: angka sama tinggi, kemas dan profesional ---------- */
+.buy__price, .buy__sub, .chip__p, .chip__w, .addon__price, .sum b, .totals b, .totals__t b, .totals__d b, .lines strong, .lines p, .pay__amt, .mini b, .rc__items em, .rc__tot b, .rc__grand b, .addon__now {
+  font-family: var(--sans); font-variant-numeric: lining-nums tabular-nums; font-feature-settings: 'lnum' 1, 'tnum' 1; font-style: normal; letter-spacing: -.01em;
+}
+.buy__price { font-weight: 600; font-size: clamp(32px, 8.4vw, 40px); line-height: 1.1; color: var(--burgundy); letter-spacing: -.025em; }
+.buy__price small { font-weight: 400; letter-spacing: 0; font-size: 14px; color: var(--muted); margin-left: 4px; }
+.buy__sub { font-weight: 600; font-size: 22px; color: var(--burgundy); }
+.chip__p { font-weight: 500; font-size: 13px; }
+.chip__w { font-weight: 600; font-size: 22px; letter-spacing: -.02em; }
+.addon__price { font-weight: 600; font-size: 28px; letter-spacing: -.02em; color: var(--burgundy); }
+.addon__now { font-weight: 500; font-size: 14px; }
+.sum b { font-weight: 600; font-size: 22px; }
+.sum--t b { font-size: 26px; }
+.totals b { font-weight: 600; }
+.totals__t b { font-weight: 600; font-size: 24px; letter-spacing: -.02em; }
+.pay__amt { font-weight: 600; font-size: 30px; letter-spacing: -.02em; }
+.lines strong { font-weight: 600; }
+.rc__grand b { font-weight: 600; font-size: 24px; }
+.shipest .sum b { font-size: 17px; }
+.sum { align-items: baseline; }
+.addon__buy .btn { letter-spacing: .1em; white-space: nowrap; padding: 0 12px; }
