@@ -729,3 +729,11 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .shipest .sum b { font-size: 18px; }
 .lines strong, .mini b, .totals b { font-size: 15px; font-weight: 600; }
 .lines p { font-family: var(--sans); font-size: 13px; }
+
+/* harga biasa dicoret + promosi */
+.buy__was { font: 400 20px var(--price); color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(100, 30, 50, .55); margin-right: 10px; vertical-align: .18em; }
+.buy__promo { margin: -6px 0 14px; font-size: 13px; color: #7a4f00; background: #f8ebcf; border-radius: 99px; padding: 7px 14px; display: inline-block; }
+.buy__promo b { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 11px; margin-right: 4px; }
+.chip__was { font: 400 12px var(--price); color: var(--muted); text-decoration: line-through; }
+.chip__p { color: var(--burgundy); }
+.lines p s { color: var(--muted); margin-right: 2px; }

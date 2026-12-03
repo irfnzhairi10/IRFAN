@@ -34,7 +34,9 @@ function cfgErrors(c) {
   if (!(f.zones.west.fee >= 0) || !(f.zones.east.fee >= 0) || !(f.freeShippingThreshold >= 0)) e.push('Kadar penghantaran mesti nombor 0 atau lebih.')
   c.variants.forEach((v) => {
     if (!v.name.trim()) e.push(`Nama pakej ${v.id} kosong.`)
-    if (!(v.price > 0)) e.push(`Harga ${v.name || v.id} mesti lebih daripada 0.`)
+    if (!(v.regular > 0)) e.push(`Harga biasa ${v.name || v.id} mesti lebih daripada 0.`)
+    if (v.promo && !(v.promo > 0 && v.promo < v.regular)) e.push(`Harga promosi ${v.name || v.id} mesti kurang daripada harga biasa.`)
+    if (v.promo && !/^\d{4}-\d{2}-\d{2}$/.test(v.promoUntil || '')) e.push(`Tarikh tamat promosi ${v.name || v.id} mesti format TTTT-BB-HH.`)
     if (!v.includes.length) e.push(`${v.name || v.id}: senarai kandungan kosong.`)
   })
   ;(c.addons || []).forEach((a) => { if (!(a.price > 0)) e.push(`Harga ${a.name} mesti lebih daripada 0.`); if (!a.name.trim()) e.push('Nama produk tambahan kosong.') })
@@ -647,7 +649,9 @@ function SettingsTab({ cfg, edit }) {
           <div className="ad-grid2">
             <label>Nama pakej<input value={v.name} onChange={(e) => edit((c) => { const x = c.variants[i]; x.name = e.target.value; x.label = `${x.name.replace(/^QAVE\s+/i, '')} · ${parseInt(x.weight, 10) || ''} gram` })} /></label>
             <label>Berat (gram)<input type="number" min="1" value={parseInt(v.weight, 10) || ''} onChange={(e) => edit((c) => { const x = c.variants[i]; x.weight = `${e.target.value}g`; x.label = `${x.name.replace(/^QAVE\s+/i, '')} · ${e.target.value} gram` })} /></label>
-            <label>Harga (RM)<input id={`ad-p${i}`} type="number" min="0" step="1" value={v.price} onChange={(e) => edit((c) => { c.variants[i].price = num(e.target.value) })} /></label>
+            <label>Harga biasa (RM)<input id={`ad-p${i}`} type="number" min="0" step="1" value={v.regular ?? ''} onChange={(e) => edit((c) => { c.variants[i].regular = num(e.target.value) })} /></label>
+            <label>Harga promosi (RM, kosongkan jika tiada)<input id={`ad-pp${i}`} type="number" min="0" step="1" value={v.promo ?? ''} onChange={(e) => edit((c) => { c.variants[i].promo = num(e.target.value) })} /></label>
+            <label>Promosi sehingga (termasuk hari itu)<input id={`ad-pu${i}`} type="date" value={v.promoUntil || ''} onChange={(e) => edit((c) => { c.variants[i].promoUntil = e.target.value })} /></label>
             <label>Ayat konsep<input value={v.concept || ''} onChange={(e) => edit((c) => { c.variants[i].concept = e.target.value })} /></label>
           </div>
           <label>Kandungan pakej (satu baris satu item)

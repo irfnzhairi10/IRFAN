@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { PRODUCTS, IMAGES, SITE, INCLUDE_IMAGES, VARIANT_PHOTOS } from '../config/store'
+import { PRODUCTS, IMAGES, SITE, INCLUDE_IMAGES, VARIANT_PHOTOS, isPromoActive } from '../config/store'
+
+const untilText = (iso) => new Date(iso + 'T12:00:00+08:00').toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' })
 import { formatRM } from '../lib/utils'
 import { useCart } from '../state/CartContext'
 import { Jar, Threads, Visual } from './Art'
@@ -78,8 +80,12 @@ export default function Product({ product = PRODUCTS[0] }) {
           <div className="buy reveal">
             <p className="buy__tag">{product.tagline}</p>
             <p className="buy__price" aria-live="polite">
+              {isPromoActive(variant) && <s className="buy__was">{formatRM(variant.regular)}</s>}
               {formatRM(variant.price)} <small>/ {variant.name} · {variant.weight}</small>
             </p>
+            {isPromoActive(variant) && (
+              <p className="buy__promo"><b>Harga promosi</b> sehingga {untilText(variant.promoUntil)} · jimat {formatRM(variant.regular - variant.promo)}</p>
+            )}
             <p className="buy__desc">{product.description}</p>
 
             <fieldset className="weights">
@@ -90,6 +96,7 @@ export default function Product({ product = PRODUCTS[0] }) {
                     <input type="radio" name="weight" value={v.id} checked={vid === v.id} onChange={() => { setVid(v.id); setSlide(0) }} />
                     <span className="chip__n">{v.name.replace('QAVE ', '')}</span>
                     <span className="chip__w">{v.weight}</span>
+                    {isPromoActive(v) && <s className="chip__was">{formatRM(v.regular)}</s>}
                     <span className="chip__p">{formatRM(v.price)}</span>
                   </label>
                 ))}

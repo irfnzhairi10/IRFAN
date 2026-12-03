@@ -49,6 +49,18 @@ export const STORE = {
 }
 
 /* ★ PRODUK, PAKEJ, BERAT & HARGA */
+/* ---------- Harga: biasa + promosi (sehingga tarikh tertentu, waktu Malaysia) ----------
+   Setiap varian utama ada: regular (harga biasa), promo (harga promosi), promoUntil ('TTTT-BB-HH', termasuk hari itu).
+   variant.price sentiasa harga yang sah SEKARANG; selepas tarikh tamat ia kembali kepada harga biasa. */
+export const todayMY = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
+export const isPromoActive = (v) => !!(v.promo > 0 && v.promo < v.regular && v.promoUntil && todayMY() <= v.promoUntil)
+export function withPricing(v) {
+  if (v.regular == null) return v // produk tambahan: harga tetap
+  delete v.price
+  Object.defineProperty(v, 'price', { enumerable: true, configurable: true, get() { return isPromoActive(this) ? this.promo : this.regular } })
+  return v
+}
+
 export const PRODUCTS = [
   {
     id: 'super-negin',
@@ -67,17 +79,17 @@ export const PRODUCTS = [
     variants: [
       {
         id: '1g', name: 'QAVE Signature', concept: 'Simple, refined & beautifully everyday.',
-         label: 'Signature · 1 gram', weight: '1g', price: 45,
+         label: 'Signature · 1 gram', weight: '1g', regular: 49, promo: 44, promoUntil: '2027-03-03',
         includes: ['1 × Iranian Premium Saffron (1g)', '1 × Kotak biasa signature QAVE Silver', '1 × Pengepit Saffron Putih', '1 × Thank You Card'],
       },
       {
-        id: '3g', name: 'QAVE Premium', label: 'Premium · 3 gram', weight: '3g', price: 99,
+        id: '3g', name: 'QAVE Premium', label: 'Premium · 3 gram', weight: '3g', regular: 128, promo: 115, promoUntil: '2027-03-03',
         concept: 'Elegant, thoughtful & gift-ready.',
         includes: ['1 × Iranian Premium Saffron (3g)', '1 × Kotak biasa premium QAVE Hitam', '1 × Pengepit Saffron Putih', '1 × QAVE Pouch Bag', '1 × Thank You Card'],
       },
       {
         id: '5g', name: 'QAVE Luxury', concept: 'The ultimate luxury gift experience.',
-         label: 'Luxury · 5 gram', weight: '5g', price: 169,
+         label: 'Luxury · 5 gram', weight: '5g', regular: 228, promo: 205, promoUntil: '2027-03-03',
         includes: ['1 × Iranian Premium Saffron (5g)', '1 × Premium Box', '1 × Pengepit stainless steel premium hitam', '1 × QAVE Pouch Bag', '1 × Thank You Card', '1 × QAVE Mini Lanyard Premium'],
       },
     ],
@@ -140,6 +152,7 @@ export const PRODUCTS = [
     variants: [{ id: 'unit', label: '1 unit', weight: '', price: 2 }],
   },
 ]
+PRODUCTS.forEach((p) => p.variants.forEach(withPricing))
 
 /* ★ PENGHANTARAN
    Setiap negeri dipetakan ke satu zon. Ubah kadar, atau ambang penghantaran
@@ -312,7 +325,7 @@ export function applyConfig(c) {
     if (typeof c.shipping.freeShippingThreshold === 'number') SHIPPING.freeShippingThreshold = c.shipping.freeShippingThreshold
     if (c.shipping.zones) for (const k of Object.keys(c.shipping.zones)) Object.assign(SHIPPING.zones[k] || (SHIPPING.zones[k] = {}), c.shipping.zones[k])
   }
-  if (Array.isArray(c.variants) && c.variants.length) PRODUCTS[0].variants = c.variants
+  if (Array.isArray(c.variants) && c.variants.length) PRODUCTS[0].variants = c.variants.map((v) => withPricing({ ...v }))
   if (Array.isArray(c.addons)) for (const a of c.addons) { const p = PRODUCTS.find((x) => x.id === a.id && x.addon); if (p) { if (a.name) p.name = a.name; if (a.price > 0) p.variants[0].price = a.price; p.hidden = !!a.hidden } }
   if (Array.isArray(c.testimonials)) TESTIMONIALS.splice(0, TESTIMONIALS.length, ...c.testimonials)
   if (typeof c.testimonialNote === 'string') SITE.testimonialNote = c.testimonialNote
