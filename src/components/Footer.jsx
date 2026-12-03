@@ -1,5 +1,6 @@
 import { SHIPPING, STORE, IMAGES } from '../config/store'
 import { whatsappLink } from '../lib/utils'
+import { LangSwitch } from '../i18n'
 
 export const INFO = {
   penghantaran: {
@@ -28,6 +29,7 @@ export const INFO = {
     ],
   },
 }
+
 
 export default function Footer({ onInfo, isAdmin }) {
   return (
@@ -61,6 +63,7 @@ export default function Footer({ onInfo, isAdmin }) {
       </div>
       <div className="wrap footer__legal">
         <span>© {new Date().getFullYear()} {STORE.brand}. Hak cipta terpelihara.</span>
+        <LangSwitch className="langsw--dark" />
         {isAdmin && <a href="#admin">Admin</a>}
       </div>
     </footer>

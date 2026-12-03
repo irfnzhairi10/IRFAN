@@ -86,3 +86,8 @@ Hero cinematic; kisah; produk + galeri + pakej bergambar; tambahan (slaid); Kena
 
 ## 11. Cara kerja yang dipersetujui
 Setiap perubahan: edit → `npm run build` → semak Playwright (telefon, kadangkala desktop) → komit → tolak ke cawangan → kemas Artifact (assemble + sahkan CSS) → laporkan dalam Bahasa Melayu dengan jujur tentang apa yang diuji dan tidak diuji. Jangan buat PR kecuali diminta. Jangan masukkan dakwaan kesihatan.
+
+## Skrin pembuka & dwibahasa (BM / English)
+- `src/i18n/index.jsx`: skrin memuat + pemilih bahasa (`Splash`), penterjemah DOM (`useTranslator`), `LangSwitch` (menu hamburger & footer). Pilihan disimpan dalam localStorage `qave-lang-v1`; pelawat lama hanya nampak skrin memuat ringkas.
+- `src/i18n/en.js`: kamus Melayu → English. Teks Melayu dalam kod kekal sebagai sumber; jika menukar teks laman, tambah/ubah baris yang sepadan di sini (jumlah `RM x` ditulis `{RM}`, no. rujukan `{REF}`).
+- Kekal Bahasa Melayu: halaman Admin, mesej WhatsApp, PDF resit.

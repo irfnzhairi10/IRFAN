@@ -22,6 +22,7 @@ import InfoModal from './components/InfoModal'
 import Admin from './components/Admin'
 import Receipt from './components/Receipt'
 import { useRuntime } from './lib/admin'
+import { Splash, useTranslator } from './i18n'
 
 function Schema() {
   const p = PRODUCTS[0]
@@ -41,9 +42,12 @@ function Schema() {
 
 function Store({ isAdmin }) {
   const [info, setInfo] = useState(null)
+  const [splash, setSplash] = useState(true)
   useReveal()
+  useTranslator()
   return (
     <CartProvider>
+      {splash && <Splash onDone={() => setSplash(false)} />}
       <a className="skip" href="#produk">Terus ke produk</a>
       <Header isAdmin={isAdmin} />
       <main>
@@ -69,6 +73,11 @@ function Store({ isAdmin }) {
   )
 }
 
+function ReceiptPage({ code }) {
+  useTranslator()
+  return <Receipt code={code} />
+}
+
 export default function App() {
   const rt = useRuntime()
   const [hash, setHash] = useState(() => (typeof location !== 'undefined' ? location.hash : ''))
@@ -78,6 +87,6 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   if (hash === '#admin') return <Admin rt={rt} />
-  if (hash.startsWith('#resit')) return <Receipt code={hash.slice(6)} />
+  if (hash.startsWith('#resit')) return <ReceiptPage code={hash.slice(6)} />
   return <Store isAdmin={rt.isAdmin} />
 }

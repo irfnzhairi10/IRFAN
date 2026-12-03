@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useCart } from '../state/CartContext'
 import { STORE, IMAGES } from '../config/store'
+import { LangSwitch } from '../i18n'
 
 const LINKS = [
   ['#kisah', 'Kisah Kami'],
@@ -83,6 +84,7 @@ export default function Header({ isAdmin }) {
             <li><a href={STORE.social.tiktok} target="_blank" rel="noopener noreferrer">Lihat semua video di TikTok →</a></li>
           </ul>
         </div>
+        <div className="mnav__lang"><p className="mnav__h">Bahasa / Language</p><LangSwitch /></div>
         <p className="mnav__foot">Premium Iranian Super Negin Saffron</p>
       </div>
     </>
