@@ -6,6 +6,7 @@ import { formatRM } from '../lib/utils'
 import { useCart } from '../state/CartContext'
 import { Jar, Threads, Visual } from './Art'
 import PromoLine from './PromoLine'
+import Slider from './Slider'
 
 export const QTY_MAX = 999
 
@@ -60,7 +61,7 @@ export default function Product({ product = PRODUCTS[0] }) {
         {SITE.promoLine && <div className="promostrip reveal"><PromoLine text={SITE.promoLine} tone="dark" /></div>}
         {IMAGES.collection && (
           <figure className="collection reveal">
-            <img src={IMAGES.collection} alt="Koleksi QAVE Super Negin: bekas hitam 5g, maroon 3g dan perak 1g disusun bertingkat" loading="lazy" decoding="async" />
+            <Slider images={[].concat(IMAGES.collection)} alt="Koleksi QAVE Super Negin: bekas hitam 5g, maroon 3g dan perak 1g disusun bertingkat" />
           </figure>
         )}
         <div className="sec__head">

@@ -743,3 +743,6 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .collection { margin: 0 auto 38px; width: min(100%, 480px); border-radius: 26px; overflow: hidden; box-shadow: 0 34px 60px -34px rgba(48, 40, 32, .55); }
 .collection img { display: block; width: 100%; height: auto; }
 @media (min-width: 900px) { .collection { width: min(100%, 520px); } }
+
+.collection .slider { aspect-ratio: 900 / 999; background: #e6dfd2; }
+.collection .slider__track img { object-fit: cover; }

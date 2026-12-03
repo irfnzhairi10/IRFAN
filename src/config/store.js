@@ -218,6 +218,7 @@ export const SITE = {
    untuk menggantikan gambar. Jika null, ilustrasi lalai digunakan. */
 import logo from '../assets/logo.webp'
 import collectionStack from '../assets/collection-stack.webp'
+import collectionStraight from '../assets/collection-straight.webp'
 import heroJarCut from '../assets/hero-jar-cut.webp'
 import jar3gA from '../assets/jar3g-a.webp'
 import jar3gB from '../assets/jar3g-b.webp'
@@ -277,7 +278,7 @@ export const VARIANT_PHOTOS = {
 }
 
 export const IMAGES = {
-  collection: collectionStack,   // gambar susunan ketiga-tiga bekas (5g, 3g, 1g) di studio
+  collection: [collectionStraight, collectionStack],   // susunan ketiga-tiga bekas (5g, 3g, 1g) di studio: menegak, kemudian senget
   logo,                          // logo QAVE (lut sinar)
   duitnowQr,                     // kod QR DuitNow / Malaysia National QR
   mandala,                       // corak latar (hero & beberapa seksyen)
