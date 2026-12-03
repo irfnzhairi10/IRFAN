@@ -744,5 +744,5 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .collection img { display: block; width: 100%; height: auto; }
 @media (min-width: 900px) { .collection { width: min(100%, 520px); } }
 
-.collection .slider { aspect-ratio: 900 / 810; background: #e6dfd2; }
+.collection .slider { aspect-ratio: 900 / 999; background: #e6dfd2; }
 .collection .slider__track img { object-fit: cover; }
