@@ -58,6 +58,11 @@ export default function Product({ product = PRODUCTS[0] }) {
     <section className="sec product" id="produk">
       <div className="wrap">
         {SITE.promoLine && <div className="promostrip reveal"><PromoLine text={SITE.promoLine} tone="dark" /></div>}
+        {IMAGES.collection && (
+          <figure className="collection reveal">
+            <img src={IMAGES.collection} alt="Koleksi QAVE Super Negin: bekas hitam 5g, maroon 3g dan perak 1g disusun bertingkat" loading="lazy" decoding="async" />
+          </figure>
+        )}
         <div className="sec__head">
           <p className="eyebrow reveal">Koleksi</p>
           <h2 className="h2 reveal">{product.name}</h2>

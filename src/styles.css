@@ -738,3 +738,8 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .chip__was { font: 400 12px var(--price); color: var(--muted); text-decoration: line-through; }
 .chip__p { color: var(--burgundy); }
 .lines p s { color: var(--muted); margin-right: 2px; }
+
+/* gambar koleksi (susunan bekas) */
+.collection { margin: 0 auto 38px; width: min(100%, 480px); border-radius: 26px; overflow: hidden; box-shadow: 0 34px 60px -34px rgba(48, 40, 32, .55); }
+.collection img { display: block; width: 100%; height: auto; }
+@media (min-width: 900px) { .collection { width: min(100%, 520px); } }
