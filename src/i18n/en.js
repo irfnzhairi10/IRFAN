@@ -401,4 +401,4 @@ export const EN = {
 
 export const DAYS = { Ahad: 'Sunday', Isnin: 'Monday', Selasa: 'Tuesday', Rabu: 'Wednesday', Khamis: 'Thursday', Jumaat: 'Friday', Sabtu: 'Saturday' }
 export const MONTHS = { Januari: 'January', Februari: 'February', Mac: 'March', April: 'April', Mei: 'May', Jun: 'June', Julai: 'July', Ogos: 'August', September: 'September', Oktober: 'October', November: 'November', Disember: 'December' }
-export const HIJRI = { Muharram: 'Muharram', Safar: 'Safar', Rabiulawal: "Rabi' al-Awwal", Rabiulakhir: "Rabi' al-Thani", Jamadilawal: 'Jumada al-Awwal', Jamadilakhir: 'Jumada al-Thani', Rejab: 'Rajab', Syaaban: "Sha'ban", Ramadan: 'Ramadan', Syawal: 'Shawwal', Zulkaedah: "Dhu al-Qi'dah", Zulhijjah: 'Dhu al-Hijjah' }
+export const HIJRI = { Muharram: 'Muharram', Safar: 'Safar', 'Rabiul Awal': "Rabi' al-Awwal", 'Rabiul Akhir': "Rabi' al-Thani", 'Jamadil Awal': 'Jumada al-Awwal', 'Jamadil Akhir': 'Jumada al-Thani', Rejab: 'Rajab', Syaaban: "Sha'ban", Ramadan: 'Ramadan', Syawal: 'Shawwal', Zulkaedah: "Dhu al-Qi'dah", Zulhijjah: 'Dhu al-Hijjah' }
