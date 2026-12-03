@@ -205,6 +205,10 @@ export const SITE = {
    untuk menggantikan gambar. Jika null, ilustrasi lalai digunakan. */
 import logo from '../assets/logo.webp'
 import heroJarCut from '../assets/hero-jar-cut.webp'
+import jar3gA from '../assets/jar3g-a.webp'
+import jar3gB from '../assets/jar3g-b.webp'
+import jar5gA from '../assets/jar5g-a.webp'
+import jar5gB from '../assets/jar5g-b.webp'
 import jar1gA from '../assets/jar1g-a.webp'
 import jar1gB from '../assets/jar1g-b.webp'
 import incCard from '../assets/inc-card.webp'
@@ -233,6 +237,8 @@ import enjoyBand from '../assets/enjoy-band.webp'
 /* Gambar bagi setiap item kandungan pakej (kunci = kata kunci dalam teks kandungan) */
 export const INCLUDE_IMAGES = [
   { re: /saffron \(1g\)/i, src: jar1gA, label: 'Iranian Premium Saffron 1g' },
+  { re: /saffron \(3g\)/i, src: jar3gA, label: 'Iranian Premium Saffron 3g' },
+  { re: /saffron \(5g\)/i, src: jar5gB, label: 'Iranian Premium Saffron 5g' },
   { re: /thank you card|kad terima kasih/i, src: incCard, label: 'Kad ucapan Terima Kasih' },
   { re: /lanyard/i, src: incLanyard, label: 'QAVE Mini Lanyard Premium' },
   { re: /pouch/i, src: addonPouch1, label: 'QAVE Pouch Bag' },
@@ -242,6 +248,14 @@ export const INCLUDE_IMAGES = [
 
 /* Foto bekas 1g untuk galeri pakej Signature 1g (kunci = id varian) */
 export const VARIANT_PHOTOS = {
+  '3g': [
+    { src: jar3gA, alt: 'Bekas QAVE 3g terbuka berisi saffron Super Negin, dengan penutup emas' },
+    { src: jar3gB, alt: 'Bekas QAVE 3g bertutup emas, label burgundy berlogo QAVE' },
+  ],
+  '5g': [
+    { src: jar5gA, alt: 'Bekas QAVE 5g hitam bertutup, label QAVE berwarna emas' },
+    { src: jar5gB, alt: 'Bekas QAVE 5g hitam terbuka berisi saffron Super Negin' },
+  ],
   '1g': [
     { src: jar1gA, alt: 'Bekas QAVE 1g terbuka dengan helaian saffron dan penutup perak' },
     { src: jar1gB, alt: 'Bekas QAVE 1g tertutup dengan penutup perak dan label corak geometri' },
