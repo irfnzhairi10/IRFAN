@@ -38,6 +38,12 @@ export const EN = {
   'pagi': 'AM', 'tengah hari': 'PM', 'petang': 'PM', 'malam': 'PM',
 
   // Hero
+  'Promosi': 'Promotion',
+  'Dapatkan sekarang selagi promosi berjalan': 'Get yours now while the promotion lasts',
+  'Dapatkan hadiah istimewa dengan harga promosi': 'Get a special gift at the promo price',
+  'Harga promosi sehingga': 'Promo price until',
+  'Penghantaran percuma untuk pembelian {RM} ke atas': 'Free shipping for purchases of {RM} and above',
+  'Stok terhad, jangan terlepas!': 'Limited stock, don’t miss out!',
   'Keindahan Saffron, Dalam Setiap Titis Keistimewaan.': 'The Beauty of Saffron, in Every Precious Drop.',
   'Premium Iranian Super Negin Saffron': 'Premium Iranian Super Negin Saffron',
   'Premium Iranian Super Negin Saffron.': 'Premium Iranian Super Negin Saffron.',

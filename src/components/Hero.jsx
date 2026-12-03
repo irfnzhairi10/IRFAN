@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Jar, Threads, Visual } from './Art'
 import TimeBar from './TimeBar'
+import Ticker from './Ticker'
 
 export default function Hero() {
   const ref = useRef(null)
@@ -24,7 +25,7 @@ export default function Hero() {
       <div className="hero__glow" aria-hidden="true" />
 
       <div className="hero__in">
-        <div className="hero__time hero__a1"><TimeBar /></div>
+        <div className="hero__time hero__a1"><TimeBar /><Ticker /></div>
         <p className="eyebrow hero__eyebrow hero__a1">Premium Iranian Super Negin Saffron</p>
         <h1 className="hero__h hero__a2">The Art<br />of Saffron.</h1>
 
