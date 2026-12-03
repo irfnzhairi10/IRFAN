@@ -268,8 +268,8 @@ export const VARIANT_PHOTOS = {
     { src: jar3gB, alt: 'Bekas QAVE 3g bertutup emas, label burgundy berlogo QAVE' },
   ],
   '5g': [
-    { src: jar5gA, alt: 'Bekas QAVE 5g hitam bertutup, label QAVE berwarna emas' },
     { src: jar5gB, alt: 'Bekas QAVE 5g hitam terbuka berisi saffron Super Negin' },
+    { src: jar5gA, alt: 'Bekas QAVE 5g hitam bertutup, label QAVE berwarna emas' },
   ],
   '1g': [
     { src: jar1gA, alt: 'Bekas QAVE 1g terbuka dengan helaian saffron dan penutup perak' },
