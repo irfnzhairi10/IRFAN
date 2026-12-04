@@ -119,7 +119,7 @@ export default function Admin({ rt }) {
       <header className="ad-head">
         <div>
           <h1>QAVE Admin</h1>
-          <a href="#atas" className="ad-link">← Kembali ke kedai</a>
+          <a href="#atas" className="ad-exit"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>Kembali ke kedai</a>
         </div>
         <nav className="ad-tabs" role="tablist">
           {tabs.map(([k, l]) => (
@@ -274,6 +274,7 @@ function OrderCard({ o, db, used, bad }) {
       <p className="ad-muted ad-sub">Kecil {rm(o.subtotal)}{o.kod ? ` · kod ${fmtKod(o.kod)} −${rm(o.diskaun)}` : ''} · hantar {o.shipping === 0 ? 'percuma' : rm(o.shipping)}</p>
       {o.kod && used > 1 && <p className="ad-alert ad-alert--warn">Kod {fmtKod(o.kod)} digunakan dalam {used} pesanan.</p>}
       {o.catatan && <p className="ad-sub"><b>Catatan pelanggan:</b> {o.catatan}</p>}
+      {o.pilihBayar && <p className="ad-sub"><b>Pilihan bayaran pelanggan:</b> {o.pilihBayar}</p>}
       <div className="ad-ctrl">
         <label>Bayaran
           <select value={o.bayar || 'belum'} onChange={(e) => upd({ bayar: e.target.value })} className={`ad-pill ad-pill--${o.bayar || 'belum'}`}>
@@ -291,9 +292,15 @@ function OrderCard({ o, db, used, bad }) {
         <textarea rows="2" defaultValue={o.nota || ''} key={'n' + o.nota} placeholder="Nota dalaman" onBlur={(e) => { const v = e.target.value.trim(); if (v !== (o.nota || '')) upd({ nota: v }) }} />
       </label>
       <footer>
-        {del
-          ? <><span className="ad-muted">Padam tempahan ini?</span><button className="ad-link ad-link--bad" onClick={async () => { try { await db.doc('orders/' + o.id).delete() } catch { bad('Tidak dapat dipadam.') } }}>Ya, padam</button><button className="ad-link" onClick={() => setDel(false)}>Batal</button></>
-          : <button className="ad-link" onClick={() => setDel(true)}>Padam</button>}
+        {del ? (
+          <div className="ad-confirm" role="alertdialog" aria-label="Sahkan padam pesanan">
+            <p><b>Padam pesanan {o.ref}?</b><br /><span className="ad-muted">Tindakan ini tidak boleh dibatalkan.</span></p>
+            <div className="ad-confirm__row">
+              <button className="ad-btn ad-btn--ghost" onClick={() => setDel(false)}>Batal</button>
+              <button className="ad-btn ad-btn--danger" onClick={async () => { try { await db.doc('orders/' + o.id).delete() } catch { bad('Tidak dapat dipadam.') } }}>Ya, padam</button>
+            </div>
+          </div>
+        ) : <button className="ad-link ad-link--bad" onClick={() => setDel(true)}>Padam pesanan</button>}
       </footer>
     </article>
   )

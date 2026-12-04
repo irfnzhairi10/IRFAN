@@ -5,7 +5,7 @@ import { fmtKod, promoLabel } from '../lib/promo'
 import { useCart } from '../state/CartContext'
 import { Qty } from './Product'
 import { Threads } from './Art'
-import PaymentBox from './PaymentBox'
+import { PayChoice } from './PaymentBox'
 
 const EMPTY = { name: '', phone: '', address: '', postcode: '', state: '', notes: '' }
 const FORM_KEY = 'qave-form-v1'
@@ -71,6 +71,7 @@ export default function CartDrawer() {
   const [touched, setTouched] = useState({})
   const [attempted, setAttempted] = useState(false)
   const [sent, setSent] = useState(null)
+  const [payPref, setPayPref] = useState('now')
   const panel = useRef(null)
 
   useEffect(() => {
@@ -115,16 +116,16 @@ export default function CartDrawer() {
       return
     }
     const ref = orderRef()
-    const msg = buildWhatsAppMessage({ lines, subtotal, discount, promo, freeShipPromo, shipping: ship, total, form, ref })
+    const msg = buildWhatsAppMessage({ lines, subtotal, discount, promo, freeShipPromo, shipping: ship, total, form, ref, payChoice: payPref })
     const url = whatsappLink(msg)
     try { localStorage.setItem(FORM_KEY, JSON.stringify({ ...form, notes: '' })) } catch { /* abaikan */ }
-    setSent({ ref, url, amount: total })
+    setSent({ ref, url, amount: total, pay: payPref })
     setView('done')
     window.open(url, '_blank', 'noopener')
   }
 
   const finish = () => {
-    cart.clear(); cart.clearPromo(); setSent(null); setAttempted(false); setTouched({})
+    cart.clear(); cart.clearPromo(); setSent(null); setPayPref('now'); setAttempted(false); setTouched({})
     setForm((f) => ({ ...f, notes: '' })); setView('cart'); closeCart()
   }
 
@@ -154,7 +155,7 @@ export default function CartDrawer() {
             <h3>Hampir siap!</h3>
             <p>WhatsApp telah dibuka dengan pesanan anda. Sila tekan <b>Hantar</b> dalam WhatsApp, kemudian buat pembayaran di bawah.</p>
             <p className="done__ref">No. rujukan: <b>{sent.ref}</b></p>
-            <PaymentBox amount={sent.amount} orderRef={sent.ref} />
+            <PayChoice amount={sent.amount} orderRef={sent.ref} initial={sent.pay} />
             <a className="btn btn--outline" href={sent.url} target="_blank" rel="noopener noreferrer">BUKA WHATSAPP PESANAN SEMULA</a>
             <button className="btn btn--outline" onClick={finish}>SELESAI</button>
             <button className="link" onClick={() => setView('checkout')}>Edit maklumat pesanan</button>
@@ -243,6 +244,18 @@ export default function CartDrawer() {
               <Field k="notes" label="Catatan pesanan (pilihan)" error={errOf('notes')}>
                 <textarea id="f-notes" rows="2" value={form.notes} onChange={set('notes')} placeholder="Cth: Hantar waktu pejabat, hadiah, dan lain-lain" />
               </Field>
+
+              <h3 className="sub">Bayaran</h3>
+              <div className="paypick" role="radiogroup" aria-label="Pilihan bayaran">
+                <label className={payPref === 'now' ? 'on' : ''}>
+                  <input type="radio" name="paypref" checked={payPref === 'now'} onChange={() => setPayPref('now')} />
+                  <b>Bayar sekarang</b><span>Pindahan bank atau DuitNow, kemudian hantar resit.</span>
+                </label>
+                <label className={payPref === 'later' ? 'on' : ''}>
+                  <input type="radio" name="paypref" checked={payPref === 'later'} onChange={() => setPayPref('later')} />
+                  <b>Bayar kemudian / tunai</b><span>Kami hubungi anda di WhatsApp untuk atur bayaran.</span>
+                </label>
+              </div>
 
               <h3 className="sub">Ringkasan Pesanan</h3>
               <ul className="mini">

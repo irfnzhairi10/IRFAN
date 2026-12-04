@@ -49,8 +49,33 @@ export default function PaymentBox({ amount, orderRef }) {
         <li>Ambil gambar skrin <b>resit</b> pembayaran.</li>
         <li>Hantar resit melalui WhatsApp di bawah untuk pengesahan.</li>
       </ol>
-      <a className="btn btn--wa btn--block" href={whatsappLink(receiptMsg)} target="_blank" rel="noopener noreferrer">HANTAR RESIT VIA WHATSAPP</a>
+      <a className="btn btn--wa btn--block" href={whatsappLink(receiptMsg)} target="_blank" rel="noopener noreferrer">SAYA DAH BAYAR · HANTAR RESIT</a>
       <p className="pay__note">Pesanan anda disahkan selepas resit diterima.</p>
     </section>
+  )
+}
+
+/* Pelanggan memilih sendiri: bayar sekarang (pindahan) atau bayar kemudian / tunai */
+export function PayChoice({ amount, orderRef, initial = 'now' }) {
+  const [mode, setMode] = useState(initial)
+  const laterMsg = `Pesanan ${orderRef}: BELUM BAYAR.\nJumlah: ${formatRM(amount)}\nSaya akan bayar kemudian / secara tunai. Boleh kita atur bayaran?`
+  return (
+    <div className="paychoice">
+      <p className="paychoice__q">Bila anda nak bayar?</p>
+      <div className="paychoice__seg" role="radiogroup" aria-label="Pilihan bayaran">
+        <button type="button" role="radio" aria-checked={mode === 'now'} className={mode === 'now' ? 'on' : ''} onClick={() => setMode('now')}>Bayar sekarang</button>
+        <button type="button" role="radio" aria-checked={mode === 'later'} className={mode === 'later' ? 'on' : ''} onClick={() => setMode('later')}>Bayar kemudian / tunai</button>
+      </div>
+      {mode === 'now' ? <PaymentBox amount={amount} orderRef={orderRef} /> : (
+        <section className="pay pay--later" aria-label="Bayar kemudian atau tunai">
+          <h3 className="pay__h">Tiada masalah</h3>
+          <p className="pay__amt">{formatRM(amount)}</p>
+          <p className="pay__txt">Pesanan anda dicatat sebagai <b>belum bayar</b>. Kami akan hubungi anda melalui WhatsApp untuk mengatur bayaran, sama ada pindahan kemudian atau secara tunai.</p>
+          <a className="btn btn--wa btn--block" href={whatsappLink(laterMsg)} target="_blank" rel="noopener noreferrer">MAKLUMKAN KAMI VIA WHATSAPP</a>
+          <p className="pay__note">Pesanan dibungkus dan dihantar selepas bayaran diterima.</p>
+          <button type="button" className="link pay__switch" onClick={() => setMode('now')}>Dah bayar? Hantar resit di sini</button>
+        </section>
+      )}
+    </div>
   )
 }

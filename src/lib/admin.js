@@ -52,7 +52,7 @@ export function parseOrderMessage(raw) {
     ref: ref.toUpperCase(),
     nama: one(t, 'Nama'), telefon: one(t, 'No\\.? ?Telefon'),
     alamat: al ? al[1].replace(/\s*\n+\s*/g, ', ').trim() : '', poskod: one(t, 'Poskod'), negeri: one(t, 'Negeri'),
-    catatan: one(t, 'Catatan'), items, subtotal, kod, diskaun, shipping, zon, total,
+    catatan: one(t, 'Catatan'), pilihBayar: one(t, 'Pilihan Bayaran'), items, subtotal, kod, diskaun, shipping, zon, total,
   }
   if (!ref) errs.push('No. rujukan tiada. Pastikan mesej disalin penuh dari atas.')
   if (!items.length) errs.push('Tiada item pesanan dijumpai.')
