@@ -226,6 +226,11 @@ import jar5gA from '../assets/jar5g-a.webp'
 import jar5gB from '../assets/jar5g-b.webp'
 import jar1gA from '../assets/jar1g-a.webp'
 import jar1gB from '../assets/jar1g-b.webp'
+import jar1gHand from '../assets/jar1g-hand.webp'
+import jar1gTweezers from '../assets/jar1g-tweezers.webp'
+import jar3gHand from '../assets/jar3g-hand.webp'
+import jar5gHand from '../assets/jar5g-hand.webp'
+import jar5gTweezers from '../assets/jar5g-tweezers.webp'
 import incCard from '../assets/inc-card.webp'
 import incLanyard from '../assets/inc-lanyard.webp'
 import addonLanyard1 from '../assets/addon-lanyard-1.webp'
@@ -266,14 +271,19 @@ export const VARIANT_PHOTOS = {
   '3g': [
     { src: jar3gA, alt: 'Bekas QAVE 3g terbuka berisi saffron Super Negin, dengan penutup emas' },
     { src: jar3gB, alt: 'Bekas QAVE 3g bertutup emas, label burgundy berlogo QAVE' },
+    { src: jar3gHand, alt: 'Bekas QAVE 3g bertutup emas dipegang di tangan' },
   ],
   '5g': [
     { src: jar5gB, alt: 'Bekas QAVE 5g hitam terbuka berisi saffron Super Negin' },
     { src: jar5gA, alt: 'Bekas QAVE 5g hitam bertutup, label QAVE berwarna emas' },
+    { src: jar5gTweezers, alt: 'Helaian saffron Super Negin diangkat dengan pengepit hitam dari bekas QAVE 5g' },
+    { src: jar5gHand, alt: 'Bekas QAVE 5g hitam dipegang di tangan' },
   ],
   '1g': [
     { src: jar1gA, alt: 'Bekas QAVE 1g terbuka dengan helaian saffron dan penutup perak' },
     { src: jar1gB, alt: 'Bekas QAVE 1g tertutup dengan penutup perak dan label corak geometri' },
+    { src: jar1gTweezers, alt: 'Helaian saffron Super Negin diangkat dengan pengepit putih dari bekas QAVE 1g' },
+    { src: jar1gHand, alt: 'Bekas QAVE 1g penutup perak dipegang di tangan' },
   ],
 }
 
