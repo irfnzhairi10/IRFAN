@@ -843,10 +843,24 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .leaf__cat img { width: clamp(44px, 12%, 84px); height: auto; }
 .leaf__cat h3 { font: 500 clamp(24px, 6vw, 42px)/1.1 var(--serif); color: var(--burgundy); }
 .leaf__cat p:not(.eyebrow) { color: #6a5f52; font-size: clamp(12px, 3vw, 16px); max-width: 34ch; }
-.leaf__cat .btn { margin-top: 10px; min-height: 0; padding: 14px 22px; font-size: clamp(11px, 2.8vw, 13px); }
+.leaf__cat .btn { margin-top: 10px; min-height: 42px; padding: 0 22px; font-size: clamp(11px, 2.8vw, 13px); }
 .bookov__bar { display: flex; align-items: center; justify-content: center; gap: 16px; color: #f4e9cf; }
 .bookov__btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border-radius: 999px; border: 1px solid rgba(217, 180, 94, .6); background: rgba(247, 241, 228, .08); color: #f4e9cf; font: 500 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
 .bookov__btn:disabled { opacity: .3; }
 .bookov__n { font: 500 13px var(--sans); letter-spacing: .1em; min-width: 54px; text-align: center; }
 .bookov__zoom { background: none; border: 0; color: #d9b45e; font: 500 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .leaf { transition: none; } }
+.book--cat { width: min(88vw, 470px, calc((100svh - 250px) * 1080 / 1920)); aspect-ratio: 1080 / 1920; }
+.leaf__view { margin-top: 12px; min-height: 42px; padding: 0 22px; font-size: clamp(11px, 2.8vw, 13px); }
+.leaf__cat .btn + .btn { margin-top: 8px; }
+.leaf__link { margin-top: 10px; background: none; border: 0; color: var(--burgundy); font: 500 12px var(--sans); letter-spacing: .08em; text-decoration: underline; text-underline-offset: 4px; }
+.bookov__dl { color: #f4e9cf; font: 500 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
+.bookov { gap: 14px; }
+
+.leaf__cat .btn, .leaf__cat .btn:hover, .leaf__cat .btn:active { transform: none; }
+.leaf__link { padding: 10px 12px; }
+.book:not(.book--cat) .leaf__cat { gap: 4px; padding: 4% 6%; }
+.book:not(.book--cat) .leaf__cat > img { display: none; }
+.book:not(.book--cat) .leaf__cat h3 { font-size: clamp(22px, 5.4vw, 36px); }
+.book:not(.book--cat) .leaf__cat p:not(.eyebrow) { font-size: clamp(11px, 2.8vw, 15px); }
+.book:not(.book--cat) .leaf__cat .btn { margin-top: 6px; min-height: 38px; }
