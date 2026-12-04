@@ -21,10 +21,11 @@ body{{font-family:'Inter',sans-serif;color:var(--esp);-webkit-print-color-adjust
 .serif{{font-family:'Cormorant Garamond',serif}} .price{{font-family:'Bodoni Moda',serif;font-variant-numeric:lining-nums}}
 .eyebrow{{font-size:calc(15*var(--u));letter-spacing:.34em;text-transform:uppercase;color:var(--gold);font-weight:600}}
 .lbl{{font-size:calc(13*var(--u));letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:calc(10*var(--u))}}
+.cmp .cr{{display:grid;grid-template-columns:calc(270*var(--u)) repeat(3,1fr);align-items:center;padding:calc(48*var(--u)) 0;border-bottom:calc(1.5*var(--u)) solid rgba(138,110,52,.4)}}.cl{{font-family:'Cormorant Garamond',serif;font-size:calc(32*var(--u));font-weight:500;line-height:1.15;padding-right:calc(14*var(--u))}}.cc{{text-align:center;font-size:calc(23*var(--u));line-height:1.35;padding:0 calc(8*var(--u))}}.cc:not(.dash){{}}.cc.dash{{color:var(--muted);opacity:.6}}.chr{{border-bottom:calc(2*var(--u)) solid var(--gold)!important;padding-top:0!important}}.ch{{text-align:center}}.ch b{{display:block;font-family:'Cormorant Garamond',serif;font-size:calc(40*var(--u));font-weight:500;color:var(--burg)}}.ch span{{display:block;font-size:calc(14*var(--u));letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600}}.ch i{{display:block;font-style:normal;font-size:calc(30*var(--u));color:var(--burg);font-weight:600;margin-top:calc(8*var(--u))}}
 .foot{{position:absolute;left:calc(90*var(--u));right:calc(90*var(--u));bottom:calc(52*var(--u));display:flex;justify-content:space-between;font-size:calc(13*var(--u));letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}}
 .t{{font-family:'Cormorant Garamond',serif;font-weight:500;color:var(--burg)}}
 .rule{{width:calc(70*var(--u));height:calc(2*var(--u));background:var(--gold)}}
-.li li{{list-style:none;font-size:calc(19*var(--u));line-height:1.7}} .li li::before{{content:'';display:inline-block;width:calc(6*var(--u));height:calc(6*var(--u));background:var(--gold);transform:rotate(45deg);margin-right:calc(13*var(--u));vertical-align:middle}}
+.li li{{list-style:none;font-size:calc(21*var(--u));line-height:1.75}} .li li::before{{content:'';display:inline-block;width:calc(6*var(--u));height:calc(6*var(--u));background:var(--gold);transform:rotate(45deg);margin-right:calc(13*var(--u));vertical-align:middle}}
 .row{{display:grid;grid-template-columns:1fr auto;align-items:end;padding:calc(24*var(--u)) 0;border-bottom:calc(1.5*var(--u)) solid rgba(138,110,52,.45)}}
 .row b{{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:calc(44*var(--u));display:block;line-height:1.1}} .row span{{font-size:calc(16*var(--u));color:var(--muted)}}
 .row .price{{font-size:calc(50*var(--u));color:var(--burg);font-weight:600;text-align:right;white-space:nowrap}} .row .price s{{display:block;font-size:calc(21*var(--u));color:var(--muted);font-weight:400}}
@@ -45,6 +46,19 @@ sw,sh=sz('straight'); k=0.88
 H.append(f'''<section class="pg"><p class="a eyebrow" style="left:calc(90*var(--u));top:calc(100*var(--u))">Koleksi</p><div class="a rule" style="left:calc(90*var(--u));top:calc(145*var(--u))"></div><h3 class="a t" style="left:calc(90*var(--u));top:calc(175*var(--u));font-size:calc(66*var(--u));line-height:1.05;font-weight:500">Tiga pakej,<br>satu keistimewaan.</h3>
 <img class="a" src="{D}/straight.png" style="left:calc({(1080-sw*k)/2}*var(--u));top:calc(385*var(--u));width:calc({sw*k}*var(--u))">
 <div class="a" style="left:calc(90*var(--u));top:calc(1360*var(--u));width:calc(900*var(--u))">{rows}<p style="margin-top:calc(22*var(--u));font-size:calc(14.5*var(--u));color:var(--muted);line-height:1.6">Harga TikTok. Harga promosi sehingga 3 Mac 2027. Harga dan stok boleh berubah tanpa notis.</p></div></section>''')
+
+# perbandingan kandungan
+items=[('Saffron Super Negin',['1 gram','3 gram','5 gram']),
+ ('Kotak',['Kotak signature QAVE Silver','Kotak premium QAVE Hitam','Premium Box']),
+ ('Pengepit saffron',['Pengepit putih','Pengepit putih','Pengepit stainless steel premium hitam']),
+ ('QAVE Pouch Bag',['–','✓','✓']),
+ ('Thank You Card',['✓','✓','✓']),
+ ('QAVE Mini Lanyard Premium',['–','–','✓'])]
+hd=''.join(f'<div class="ch"><b>{p["tier"]}</b><span>{p["w"]}</span><i class="price">{f(p["promo"])}</i></div>' for p in pk)
+body=''.join('<div class="cr"><div class="cl">'+n+'</div>'+''.join(f'<div class="cc{" dash" if v=="–" else ""}" style="{"font-size:calc(34*var(--u));color:#641e32" if v=="✓" else ""}">{v}</div>' for v in vs)+'</div>' for n,vs in items)
+H.append(f'''<section class="pg"><p class="a eyebrow" style="left:calc(90*var(--u));top:calc(100*var(--u))">Kandungan pakej</p><div class="a rule" style="left:calc(90*var(--u));top:calc(145*var(--u))"></div><h3 class="a t" style="left:calc(90*var(--u));top:calc(175*var(--u));font-size:calc(66*var(--u));line-height:1.05">Apa yang anda<br>dapat dalam setiap pakej.</h3>
+<div class="a cmp" style="left:calc(90*var(--u));top:calc(470*var(--u));width:calc(900*var(--u))"><div class="cr chr"><div class="cl"></div>{hd}</div>{body}</div>
+<p class="a" style="left:calc(90*var(--u));top:calc(1680*var(--u));width:calc(900*var(--u));font-size:calc(16*var(--u));color:var(--muted);line-height:1.6">Harga TikTok, promosi sehingga 3 Mac 2027. Setiap pakej dikemas dalam balang kaca QAVE bersama kad terima kasih.</p><div class="foot"><span>QAVE Official</span><span>@qave.official</span></div></section>''')
 for p in pk:
     inc=''.join(f'<li>{x}</li>' for x in p['inc'])
     H.append(f'''<section class="pg"><p class="a eyebrow" style="left:calc(90*var(--u));top:calc(100*var(--u))">QAVE</p><h3 class="a t" style="left:calc(90*var(--u));top:calc(132*var(--u));font-size:calc(92*var(--u));line-height:1">{p["tier"]}</h3><p class="a serif" style="left:calc(90*var(--u));top:calc(236*var(--u));font-size:calc(38*var(--u));font-style:italic">{p["w"]} <span style="color:var(--muted);font-size:calc(26*var(--u))">· {p["en"]}</span></p>
