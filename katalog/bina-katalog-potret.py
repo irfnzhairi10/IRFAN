@@ -97,7 +97,7 @@ for p_ in pk:
 H.append(f'<section class="pg"><img class="a" src="{D}/logo.png" style="left:calc(470*var(--u));top:calc(700*var(--u));width:calc(140*var(--u))"><h2 class="a t" style="left:0;right:0;top:calc(870*var(--u));text-align:center;font-size:calc(70*var(--u))">Terima kasih</h2><p class="a" style="left:0;right:0;top:calc(990*var(--u));text-align:center;font-size:calc(24*var(--u));line-height:1.9">WhatsApp +60 11-2310 3231<br>qaveofficial26@gmail.com<br>TikTok &amp; Instagram: @qave.official</p><p class="a eyebrow" style="left:0;right:0;top:calc(1210*var(--u));text-align:center">Premium Iranian Super Negin Saffron</p></section>')
 import re
 joined=''.join(H); parts=joined.split('<section class="pg">')
-SP={0,1,3,4,5,6,7,8,9}
+SP=set()
 out=[parts[0]]
 for i,p in enumerate(parts[1:]):
     tag=f'<img class="a" src="{D}/spr-{i}.png" style="left:0;top:0;width:calc(1080*var(--u));height:calc(1920*var(--u));pointer-events:none">' if i in SP else ''
