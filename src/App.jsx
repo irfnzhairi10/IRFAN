@@ -7,7 +7,7 @@ import Hero from './components/Hero'
 import Story from './components/Story'
 import Product from './components/Product'
 import Addons from './components/Addons'
-import Info from './components/Info'
+import Book from './components/Book'
 import Wholesale from './components/Wholesale'
 import Why from './components/Why'
 import Iran from './components/Iran'
@@ -59,7 +59,6 @@ function Store({ isAdmin }) {
         <Addons />
         <Wholesale />
         <Why />
-        <Info />
         <Iran />
         <Enjoy />
         <Practice />
@@ -72,6 +71,7 @@ function Store({ isAdmin }) {
       <CartDrawer />
       <FloatingWhatsApp />
       <InfoModal id={info} onClose={() => setInfo(null)} />
+      <Book />
       <Schema />
     </CartProvider>
   )

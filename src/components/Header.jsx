@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { useCart } from '../state/CartContext'
 import { STORE, IMAGES } from '../config/store'
 import { LangSwitch } from '../i18n'
+import { openBook } from './Book'
 
 const LINKS = [
   ['#kisah', 'Kisah Kami'],
   ['#produk', 'Produk'],
   ['#kenapa', 'Super Negin'],
   ['#nikmati', 'Cara Nikmati'],
-  ['#kenali', 'Kenali Saffron'],
   ['#wholesale', 'Wholesale'],
   ['#faq', 'Soalan Lazim'],
 ]
@@ -69,6 +69,7 @@ export default function Header({ isAdmin }) {
           {LINKS.map(([h, t], i) => (
             <a key={h} href={h} onClick={() => setMenu(false)} style={{ transitionDelay: `${i * 60}ms` }}>{t}</a>
           ))}
+          <a href="#info" onClick={(e) => { e.preventDefault(); setMenu(false); setTimeout(openBook, 250) }} style={{ transitionDelay: `${LINKS.length * 60}ms` }}>Info Saffron &amp; Katalog</a>
           <a href="#produk" className="btn btn--burgundy" onClick={() => setMenu(false)}>BELI SEKARANG</a>
           {isAdmin && <a href="#admin" className="mnav__admin" onClick={() => setMenu(false)}>Buka halaman Admin →</a>}
         </nav>

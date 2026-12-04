@@ -1,6 +1,7 @@
 import { SHIPPING, STORE, IMAGES } from '../config/store'
 import { whatsappLink } from '../lib/utils'
 import { LangSwitch } from '../i18n'
+import { openBook } from './Book'
 
 export const INFO = {
   penghantaran: {
@@ -53,6 +54,7 @@ export default function Footer({ onInfo, isAdmin }) {
           <button onClick={() => onInfo('penghantaran')}>Maklumat Penghantaran</button>
           <button onClick={() => onInfo('privasi')}>Dasar Privasi</button>
           <button onClick={() => onInfo('terma')}>Terma &amp; Syarat</button>
+          <button onClick={openBook}>Info Saffron &amp; Katalog</button>
         </nav>
         <div>
           <h3>Hubungi Kami</h3>
