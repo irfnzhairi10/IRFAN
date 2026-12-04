@@ -896,3 +896,12 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .ad-order footer .ad-link--bad { border: 1px solid #e8b9b4; border-radius: 99px; padding: 0 16px; min-height: 40px; text-decoration: none; }
 .done__mark { width: min(250px, 72%); height: auto; opacity: 1; }
 .done__mark img { display: block; width: 100%; height: auto; }
+/* Hampir siap: balang yang dibeli (maks 3, bertindih) */
+.done__jars { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 150px; margin: 4px auto 6px; }
+.done__jars img { position: relative; height: 100%; width: auto; border-radius: 16px; box-shadow: 0 14px 26px -14px rgba(60, 20, 30, .55); background: #fff; aspect-ratio: 1; object-fit: cover; }
+.done__jars.n1 img { height: 150px; }
+.done__jars.n2 img + img, .done__jars.n3 img + img { margin-left: -46px; }
+.done__jars.n2 img:first-child { transform: rotate(-5deg); } .done__jars.n2 img:last-child { transform: rotate(4deg) translateY(-6px); }
+.done__jars.n3 img:nth-child(1) { transform: rotate(-7deg); } .done__jars.n3 img:nth-child(2) { transform: translateY(-10px); } .done__jars.n3 img:nth-child(3) { transform: rotate(7deg); }
+.done__jars.n3 img, .done__jars.n2 img { height: 132px; }
+.paychoice__seg button, .paypick b { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }

@@ -120,7 +120,7 @@ export default function CartDrawer() {
     const msg = buildWhatsAppMessage({ lines, subtotal, discount, promo, freeShipPromo, shipping: ship, total, form, ref, payChoice: payPref })
     const url = whatsappLink(msg)
     try { localStorage.setItem(FORM_KEY, JSON.stringify({ ...form, notes: '' })) } catch { /* abaikan */ }
-    setSent({ ref, url, amount: total, pay: payPref })
+    setSent({ ref, url, amount: total, pay: payPref, jars: [...new Set(lines.map((l) => l.variantId))].filter((v) => CART_IMAGES[v]).slice(0, 3) })
     setView('done')
     window.open(url, '_blank', 'noopener')
   }
@@ -152,7 +152,9 @@ export default function CartDrawer() {
 
         {view === 'done' && sent && (
           <div className="drawer__body done">
-            <div className="done__mark" aria-hidden="true"><img src={saffronDone} alt="" /></div>
+            <div className={`done__jars n${(sent.jars || []).length || 1}`} aria-hidden="true">
+              {(sent.jars && sent.jars.length ? sent.jars : [null]).map((v, i) => <img key={v || 'x'} src={v ? CART_IMAGES[v] : saffronDone} alt="" style={{ zIndex: i + 1 }} />)}
+            </div>
             <h3>Hampir siap!</h3>
             <p>WhatsApp telah dibuka dengan pesanan anda. Sila tekan <b>Hantar</b> dalam WhatsApp, kemudian buat pembayaran di bawah.</p>
             <p className="done__ref">No. rujukan: <b>{sent.ref}</b></p>
