@@ -1,9 +1,9 @@
 import sys
 U=int(sys.argv[1]); D=sys.argv[2]   # U=1 (FHD) atau 2 (4K); D=hd|4k
 pk=[
- dict(img=('{}/1g-b.jpg','{}/1g-a.jpg'),tier='Signature',w='1 gram',colour='Perak',en='Simple, refined & beautifully everyday.',reg=49,promo=44,inc=['Iranian Premium Saffron (1g)','Kotak biasa signature QAVE Silver','Pengepit Saffron Putih','Thank You Card']),
- dict(img=('{}/3g-b.jpg','{}/3g-a.jpg'),tier='Premium',w='3 gram',colour='Maroon & emas',en='Elegant, thoughtful & gift-ready.',reg=128,promo=115,inc=['Iranian Premium Saffron (3g)','Kotak biasa premium QAVE Hitam','Pengepit Saffron Putih','QAVE Pouch Bag','Thank You Card']),
- dict(img=('{}/5g-a.jpg','{}/5g-b.jpg'),tier='Luxury',w='5 gram',colour='Hitam & emas',en='The ultimate luxury gift experience.',reg=228,promo=205,inc=['Iranian Premium Saffron (5g)','Premium Box','Pengepit stainless steel premium hitam','QAVE Pouch Bag','Thank You Card','QAVE Mini Lanyard Premium']),
+ dict(img=('{}/1g-b.jpg','{}/1g-a.jpg'),tier='Signature',w='1 gram',colour='Perak',en='Simple, refined & beautifully everyday.',reg=70,promo=63,inc=['Iranian Premium Saffron (1g)','Kotak biasa signature QAVE Silver','Pengepit Saffron Putih','Thank You Card']),
+ dict(img=('{}/3g-b.jpg','{}/3g-a.jpg'),tier='Premium',w='3 gram',colour='Maroon & emas',en='Elegant, thoughtful & gift-ready.',reg=183,promo=165,inc=['Iranian Premium Saffron (3g)','Kotak biasa premium QAVE Hitam','Pengepit Saffron Putih','QAVE Pouch Bag','Thank You Card']),
+ dict(img=('{}/5g-a.jpg','{}/5g-b.jpg'),tier='Luxury',w='5 gram',colour='Hitam & emas',en='The ultimate luxury gift experience.',reg=326,promo=293,inc=['Iranian Premium Saffron (5g)','Premium Box','Pengepit stainless steel premium hitam','QAVE Pouch Bag','Thank You Card','QAVE Mini Lanyard Premium']),
 ]
 css=f"""
 @page {{ size: {1920*U}px {1080*U}px; margin:0 }}
@@ -61,7 +61,7 @@ def f(n): return f'RM {n:.2f}'
 H=['<!doctype html><html lang="ms"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"><style>'+css+'</style></head><body>']
 H.append(f'<section class="pg"><div class="in cover"><img src="{D}/logo.png"><h1>QAVE</h1><h2>Official</h2><p class="eyebrow">Katalog Produk &nbsp;·&nbsp; Premium Iranian Super Negin Saffron</p></div></section>')
 rows=''.join(f'<div class="row"><div><b>{p["tier"]} · {p["w"]}</b><span>Warna: {p["colour"]}</span></div><div class="price">{f(p["promo"])}<s>{f(p["reg"])}</s></div></div>' for p in reversed(pk))
-H.append(f'''<section class="pg"><div class="in"><div class="col"><div class="card"><img src="{D}/stack.jpg" style="object-position:center 40%"></div><div><p class="eyebrow">Koleksi</p><div class="rule"></div><h3>Tiga pakej,<br>satu keistimewaan.</h3><div style="margin-top:36px">{rows}</div><p class="note">Harga promosi sehingga 3 Mac 2027. Penghantaran percuma untuk pembelian RM 150 ke atas.<br>Harga dan stok boleh berubah tanpa notis.</p></div></div></div></section>''')
+H.append(f'''<section class="pg"><div class="in"><div class="col"><div class="card"><img src="{D}/stack.jpg" style="object-position:center 40%"></div><div><p class="eyebrow">Koleksi</p><div class="rule"></div><h3>Tiga pakej,<br>satu keistimewaan.</h3><div style="margin-top:36px">{rows}</div><p class="note">Harga TikTok. Harga promosi sehingga 3 Mac 2027.<br>Harga dan stok boleh berubah tanpa notis.</p></div></div></div></section>''')
 H.append(f'<section class="pg"><div class="in"><div class="two"><div><div class="card"><img src="{D}/straight.jpg"></div><p class="cap">Luxury 5g · Premium 3g · Signature 1g</p></div><div><div class="card"><img src="{D}/stack.jpg"></div><p class="cap">Koleksi QAVE Super Negin</p></div></div></div></section>')
 for p in pk:
     a,b=[x.format(D) for x in p['img']]
@@ -69,7 +69,7 @@ for p in pk:
     H.append(f'''<section class="pg"><div class="in"><div class="pk"><div class="txt"><p class="eyebrow">QAVE</p><h3>{p["tier"]}</h3><p class="wt">{p["w"]}</p><p class="en">{p["en"]}</p>
 <div class="colour"><p class="lbl">Warna</p><b>{p["colour"]}</b></div>
 <div class="inc"><p class="lbl">Kandungan pakej</p><ul>{inc}</ul></div>
-<div class="pbox"><p class="lbl">Harga</p><div class="price now">{f(p["promo"])}<s>{f(p["reg"])}</s></div><small>Harga promosi sehingga 3 Mac 2027</small></div></div>
+<div class="pbox"><p class="lbl">Harga</p><div class="price now">{f(p["promo"])}<s>{f(p["reg"])}</s></div><small>Harga TikTok · promosi sehingga 3 Mac 2027</small></div></div>
 <div class="card"><img src="{a}"></div><div class="card"><img src="{b}"></div></div></div><div class="foot"><span>QAVE Official</span><span>@qave.official</span></div></section>''')
 H.append(f'<section class="pg"><div class="in end"><img src="{D}/logo.png"><h2>Terima kasih</h2><p>WhatsApp +60 11-2310 3231<br>qaveofficial26@gmail.com<br>TikTok &amp; Instagram: @qave.official</p><p class="eyebrow" style="margin-top:30px">Premium Iranian Super Negin Saffron</p></div></section>')
 H.append('</body></html>')
