@@ -92,5 +92,12 @@ for p_ in pk:
 {cells}
 <div class="a" style="left:90px;right:90px;bottom:calc(130*var(--u));left:calc(90*var(--u));right:calc(90*var(--u));text-align:center"><p class="price" style="font-size:calc(58*var(--u));color:var(--burg);font-weight:600">{f(p_["promo"])}</p><p style="margin-top:calc(8*var(--u));font-size:calc(17*var(--u));letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600">Harga TikTok Live sahaja</p></div><div class="foot"><span>QAVE Official</span><span>@qave.official</span></div></section>''')
 H.append(f'<section class="pg"><img class="a" src="{D}/logo.png" style="left:calc(470*var(--u));top:calc(700*var(--u));width:calc(140*var(--u))"><h2 class="a t" style="left:0;right:0;top:calc(870*var(--u));text-align:center;font-size:calc(70*var(--u))">Terima kasih</h2><p class="a" style="left:0;right:0;top:calc(990*var(--u));text-align:center;font-size:calc(24*var(--u));line-height:1.9">WhatsApp +60 11-2310 3231<br>qaveofficial26@gmail.com<br>TikTok &amp; Instagram: @qave.official</p><p class="a eyebrow" style="left:0;right:0;top:calc(1210*var(--u));text-align:center">Premium Iranian Super Negin Saffron</p></section>')
-H.append('</body></html>')
+import re
+joined=''.join(H); parts=joined.split('<section class="pg">')
+SP={0,1,3,4,5,6,7,8,9}
+out=[parts[0]]
+for i,p in enumerate(parts[1:]):
+    tag=f'<img class="a" src="{D}/spr-{i}.png" style="left:0;top:0;width:calc(1080*var(--u));height:calc(1920*var(--u));pointer-events:none">' if i in SP else ''
+    out.append('<section class="pg">'+tag+p)
+H=[''.join(out),'</body></html>']
 open(f'/tmp/claude-0/cat/pot-{TAG}.html','w').write(''.join(H))
