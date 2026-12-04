@@ -8,6 +8,7 @@ const LINKS = [
   ['#produk', 'Produk'],
   ['#kenapa', 'Super Negin'],
   ['#nikmati', 'Cara Nikmati'],
+  ['#kenali', 'Kenali Saffron'],
   ['#wholesale', 'Wholesale'],
   ['#faq', 'Soalan Lazim'],
 ]

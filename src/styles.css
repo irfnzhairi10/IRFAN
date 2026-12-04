@@ -816,3 +816,23 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .gallery__thumbs { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; padding: 3px 3px 5px; margin-inline: -3px; }
 .gallery__thumbs::-webkit-scrollbar { display: none; }
 .gallery__thumbs button { scroll-snap-align: center; flex-shrink: 0; }
+
+/* ===== Kenali Saffron + Katalog ===== */
+.info__box { position: relative; max-width: 980px; margin: 0 auto; border-radius: 20px; overflow: hidden; box-shadow: 0 24px 48px -30px rgba(48, 40, 32, .55), 0 0 0 1px rgba(138, 110, 52, .35); background: #f7f1e4; }
+.info__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.info__track::-webkit-scrollbar { display: none; }
+.info__slide { flex: 0 0 100%; scroll-snap-align: center; padding: 0; border: 0; background: none; cursor: zoom-in; aspect-ratio: 841 / 595; }
+.info__slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.info__nav { display: grid; place-items: center; padding: 0; position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(247, 241, 228, .88); color: var(--burgundy); font-size: 26px; line-height: 1; box-shadow: 0 4px 14px -6px rgba(0,0,0,.5); cursor: pointer; }
+.info__nav--l { left: 10px; } .info__nav--r { right: 10px; }
+.info__dots { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+.info__dots button { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 0; background: rgba(138, 110, 52, .35); transition: all .3s; }
+.info__dots button.on { background: var(--burgundy); width: 26px; border-radius: 5px; }
+.catbar { max-width: 980px; margin: clamp(36px, 6vw, 60px) auto 0; display: flex; flex-direction: column; gap: 20px; padding: clamp(24px, 5vw, 38px); border-radius: 22px; background: linear-gradient(160deg, #fbf5e8, #efe3cb); box-shadow: inset 0 0 0 1px rgba(138, 110, 52, .45); }
+.catbar__h { font: 500 clamp(26px, 5.6vw, 38px)/1.1 var(--serif); color: var(--burgundy); margin: 8px 0 6px; }
+.catbar__p { color: var(--muted, #6a5f52); line-height: 1.55; }
+.catbar .btn { text-align: center; }
+@media (min-width: 760px) { .catbar { flex-direction: row; align-items: center; justify-content: space-between; } .catbar .btn { flex: 0 0 auto; padding-inline: 32px; } }
+.info__zoom { position: fixed; inset: 0; z-index: 1000; background: rgba(20, 14, 10, .92); display: grid; place-items: center; padding: 16px; cursor: zoom-out; }
+.info__zoom img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+.info__x { display: grid; place-items: center; padding: 0; position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(247, 241, 228, .92); font-size: 28px; line-height: 1; color: var(--burgundy); }
