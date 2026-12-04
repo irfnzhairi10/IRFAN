@@ -810,3 +810,9 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 @media (min-width: 760px) { .wholesale__bar { flex-direction: row; align-items: center; justify-content: space-between; } .wholesale__btn { align-self: center; flex: 0 0 auto; padding-inline: 34px; } }
 .nav a { white-space: nowrap; }
 @media (min-width: 960px) and (max-width: 1360px) { .nav { gap: 20px; letter-spacing: .1em; } }
+
+/* Galeri: gambar utama bergerak sendiri; bar gambar kecil boleh dileret kiri/kanan */
+.gallery__stage { touch-action: pan-y; }
+.gallery__thumbs { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; padding: 3px 3px 5px; margin-inline: -3px; }
+.gallery__thumbs::-webkit-scrollbar { display: none; }
+.gallery__thumbs button { scroll-snap-align: center; flex-shrink: 0; }

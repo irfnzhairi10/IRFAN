@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { PRODUCTS, IMAGES, SITE, INCLUDE_IMAGES, VARIANT_PHOTOS, isPromoActive } from '../config/store'
 
 const untilText = (iso) => new Date(iso + 'T12:00:00+08:00').toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' })
@@ -55,6 +55,25 @@ export default function Product({ product = PRODUCTS[0] }) {
     : slides
   const cur = gallery[Math.min(slide, gallery.length - 1)]
 
+  /* Gambar bergerak sendiri; ditahan 10 saat selepas pelanggan memilih / meleret sendiri */
+  const holdRef = useRef(0)
+  const thumbsRef = useRef(null)
+  const touchX = useRef(null)
+  const n = gallery.length
+  const pick = (i) => { holdRef.current = Date.now() + 10000; setSlide(((i % n) + n) % n) }
+  useEffect(() => {
+    if (n < 2 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return
+    const id = setInterval(() => {
+      if (document.hidden || Date.now() < holdRef.current) return
+      setSlide((s) => (s + 1) % n)
+    }, 3800)
+    return () => clearInterval(id)
+  }, [n, vid])
+  useEffect(() => {
+    const box = thumbsRef.current, b = box && box.children[Math.min(slide, n - 1)]
+    if (box && b) box.scrollTo({ left: b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' })
+  }, [slide, vid, n])
+
   return (
     <section className="sec product" id="produk">
       <div className="wrap">
@@ -71,12 +90,16 @@ export default function Product({ product = PRODUCTS[0] }) {
 
         <div className="product__grid">
           <div className="gallery reveal">
-            {cur.photo
-              ? <div className="visual gallery__main gallery__main--photo" key={vid + slide} role="img" aria-label={cur.alt}><img src={cur.photo} alt={cur.alt} decoding="async" /></div>
-              : <Visual slot={cur.slot} alt={cur.alt} className="gallery__main" key={vid + slide}>{cur.el}</Visual>}
-            <div className="gallery__thumbs" role="tablist" aria-label="Gambar produk">
+            <div className="gallery__stage"
+              onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
+              onTouchEnd={(e) => { const x0 = touchX.current; touchX.current = null; if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) pick(slide + (dx < 0 ? 1 : -1)) }}>
+              {cur.photo
+                ? <div className="visual gallery__main gallery__main--photo" key={vid + slide} role="img" aria-label={cur.alt}><img src={cur.photo} alt={cur.alt} decoding="async" /></div>
+                : <Visual slot={cur.slot} alt={cur.alt} className="gallery__main" key={vid + slide}>{cur.el}</Visual>}
+            </div>
+            <div className="gallery__thumbs" role="tablist" aria-label="Gambar produk" ref={thumbsRef}>
               {gallery.map((s, i) => (
-                <button key={i} role="tab" aria-selected={slide === i} aria-label={`Gambar ${i + 1}`} className={slide === i ? 'on' : ''} onClick={() => setSlide(i)}>
+                <button key={i} role="tab" aria-selected={slide === i} aria-label={`Gambar ${i + 1}`} className={slide === i ? 'on' : ''} onClick={() => pick(i)}>
                   {s.photo ? <div className="visual thumb"><img src={s.photo} alt="" loading="lazy" /></div> : <Visual slot={s.slot} alt="" className="thumb">{s.el}</Visual>}
                 </button>
               ))}
