@@ -249,11 +249,11 @@ export default function CartDrawer() {
               <div className="paypick" role="radiogroup" aria-label="Pilihan bayaran">
                 <label className={payPref === 'now' ? 'on' : ''}>
                   <input type="radio" name="paypref" checked={payPref === 'now'} onChange={() => setPayPref('now')} />
-                  <b>Bayar sekarang</b><span>Pindahan bank atau DuitNow, kemudian hantar resit.</span>
+                  <b>Dah / nak bayar sekarang</b><span>Pindahan bank atau DuitNow, kemudian hantar resit.</span>
                 </label>
                 <label className={payPref === 'later' ? 'on' : ''}>
                   <input type="radio" name="paypref" checked={payPref === 'later'} onChange={() => setPayPref('later')} />
-                  <b>Bayar kemudian / tunai</b><span>Kami hubungi anda di WhatsApp untuk atur bayaran.</span>
+                  <b>Belum bayar</b><span>Tempah dulu, bayar bila-bila selepas ini. Pesanan dihantar selepas bayaran diterima.</span>
                 </label>
               </div>
 

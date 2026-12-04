@@ -124,7 +124,7 @@ export function buildWhatsAppMessage({ lines, subtotal, discount = 0, promo = nu
     `Poskod: ${form.postcode.trim()}`,
     `Negeri: ${form.state}`,
     form.notes.trim() ? `Catatan: ${form.notes.trim().toUpperCase()}` : null,
-    `Pilihan Bayaran: ${payChoice === 'later' ? 'Bayar kemudian / tunai (belum bayar)' : 'Bayar sekarang (pindahan / DuitNow)'}`,
+    `Pilihan Bayaran: ${payChoice === 'later' ? 'Belum bayar (akan bayar selepas checkout)' : 'Bayar sekarang (pindahan / DuitNow)'}`,
     '',
     'Terima kasih. Mohon sahkan pesanan dan cara pembayaran. 🙏',
   ]
