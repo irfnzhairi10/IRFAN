@@ -894,3 +894,5 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .ad-confirm__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ad-confirm__row .ad-btn { margin: 0; width: 100%; }
 .ad-order footer .ad-link--bad { border: 1px solid #e8b9b4; border-radius: 99px; padding: 0 16px; min-height: 40px; text-decoration: none; }
+.done__mark { width: min(250px, 72%); height: auto; opacity: 1; }
+.done__mark img { display: block; width: 100%; height: auto; }

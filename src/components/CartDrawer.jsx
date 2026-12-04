@@ -5,6 +5,7 @@ import { fmtKod, promoLabel } from '../lib/promo'
 import { useCart } from '../state/CartContext'
 import { Qty } from './Product'
 import { Threads } from './Art'
+import saffronDone from '../assets/saffron-done.webp'
 import { PayChoice } from './PaymentBox'
 
 const EMPTY = { name: '', phone: '', address: '', postcode: '', state: '', notes: '' }
@@ -151,7 +152,7 @@ export default function CartDrawer() {
 
         {view === 'done' && sent && (
           <div className="drawer__body done">
-            <div className="done__mark" aria-hidden="true"><Threads count={12} seed={4} w={160} h={100} /></div>
+            <div className="done__mark" aria-hidden="true"><img src={saffronDone} alt="" /></div>
             <h3>Hampir siap!</h3>
             <p>WhatsApp telah dibuka dengan pesanan anda. Sila tekan <b>Hantar</b> dalam WhatsApp, kemudian buat pembayaran di bawah.</p>
             <p className="done__ref">No. rujukan: <b>{sent.ref}</b></p>
