@@ -1,6 +1,7 @@
 import sys
 U=int(sys.argv[1]); D='c'+sys.argv[2]; TAG=sys.argv[2]
 BG='#e7e1d5'
+WEB=len(sys.argv)>3 and sys.argv[3]=='web'
 F=0.44   # unit per piksel sumber
 from PIL import Image
 def sz(n): 
@@ -10,6 +11,8 @@ pk=[
  dict(closed='jar3g-b',open='jar3g-a',tier='Premium',w='3 gram',colour='Maroon & emas',en='Elegant, thoughtful & gift-ready.',reg=183,promo=165,pc=(0,330),po=(330,720),inc=['Iranian Premium Saffron (3g)','Kotak biasa premium QAVE Hitam','Pengepit Saffron Putih','QAVE Pouch Bag','Thank You Card']),
  dict(closed='jar5g-a',open='jar5g-b',tier='Luxury',w='5 gram',colour='Hitam & emas',en='The ultimate luxury gift experience.',reg=326,promo=293,pc=(0,330),po=(300,760),inc=['Iranian Premium Saffron (5g)','Premium Box','Pengepit stainless steel premium hitam','QAVE Pouch Bag','Thank You Card','QAVE Mini Lanyard Premium']),
 ]
+if WEB:
+    for p,(r,pr) in zip(pk,[(49,44),(128,115),(228,205)]): p['reg']=r; p['promo']=pr
 css=f"""
 @page {{ size: {1080*U}px {1920*U}px; margin:0 }}
 :root{{--u:{U}px;--burg:#641e32;--gold:#8a6e34;--esp:#302820;--muted:#6a5f52}}
@@ -69,9 +72,9 @@ for p in pk:
 
 # halaman barang dalam pakej
 ITEMS={
- '1g':[('item-white-tongs','Pengepit Saffron Putih','Ringan, untuk mengambil helaian saffron'),('item-card','Thank You Card','Kad ucapan terima kasih')],
- '3g':[('item-white-tongs','Pengepit Saffron Putih','Ringan, untuk mengambil helaian saffron'),('item-pouch','QAVE Pouch Bag','Saiz 10 × 12 cm'),('item-card','Thank You Card','Kad ucapan terima kasih')],
- '5g':[('item-black-tongs','Pengepit Stainless Steel','Premium hitam, hujung bengkok'),('item-pouch','QAVE Pouch Bag','Saiz 10 × 12 cm'),('item-card','Thank You Card','Kad ucapan terima kasih'),('item-lanyard','QAVE Mini Lanyard Premium','Hitam bergaris emas, pengapit perak')],
+ '1g':[('item-white-tongs','Pengepit Saffron Putih','Ringan, untuk mengambil helaian saffron'),('item-cards','Thank You Card','Kad ucapan terima kasih (depan & belakang)')],
+ '3g':[('item-white-tongs','Pengepit Saffron Putih','Ringan, untuk mengambil helaian saffron'),('item-pouch','QAVE Pouch Bag','Saiz 10 × 12 cm'),('item-cards','Thank You Card','Kad ucapan terima kasih (depan & belakang)')],
+ '5g':[('item-black-tongs','Pengepit Stainless Steel','Premium hitam, hujung bengkok'),('item-pouch','QAVE Pouch Bag','Saiz 10 × 12 cm'),('item-cards','Thank You Card','Kad ucapan terima kasih (depan & belakang)'),('item-lanyard','QAVE Mini Lanyard Premium','Hitam bergaris emas, pengapit perak')],
 }
 BOX={'1g':'Kotak biasa signature QAVE Silver','3g':'Kotak biasa premium QAVE Hitam','5g':'Premium Box'}
 JAR={'1g':'jar1g-b','3g':'jar3g-b','5g':'jar5g-a'}
@@ -100,4 +103,7 @@ for i,p in enumerate(parts[1:]):
     tag=f'<img class="a" src="{D}/spr-{i}.png" style="left:0;top:0;width:calc(1080*var(--u));height:calc(1920*var(--u));pointer-events:none">' if i in SP else ''
     out.append('<section class="pg">'+tag+p)
 H=[''.join(out),'</body></html>']
-open(f'/tmp/claude-0/cat/pot-{TAG}.html','w').write(''.join(H))
+html=''.join(H)
+if WEB:
+    html=html.replace('Harga untuk TikTok Live sahaja','Harga laman web rasmi QAVE').replace('Harga TikTok Live sahaja','Harga laman web rasmi')
+open(f'/tmp/claude-0/cat/pot-{TAG}{"-web" if WEB else ""}.html','w').write(html)
