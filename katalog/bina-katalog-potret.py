@@ -45,7 +45,7 @@ rows=''.join(f'<div class="row"><div><b>{p["tier"]} · {p["w"]}</b><span>Warna: 
 sw,sh=sz('straight'); k=0.88
 H.append(f'''<section class="pg"><p class="a eyebrow" style="left:calc(90*var(--u));top:calc(100*var(--u))">Koleksi</p><div class="a rule" style="left:calc(90*var(--u));top:calc(145*var(--u))"></div><h3 class="a t" style="left:calc(90*var(--u));top:calc(175*var(--u));font-size:calc(66*var(--u));line-height:1.05;font-weight:500">Tiga pakej,<br>satu keistimewaan.</h3>
 <img class="a" src="{D}/straight.png" style="left:calc({(1080-sw*k)/2}*var(--u));top:calc(385*var(--u));width:calc({sw*k}*var(--u))">
-<div class="a" style="left:calc(90*var(--u));top:calc(1360*var(--u));width:calc(900*var(--u))">{rows}<p style="margin-top:calc(22*var(--u));font-size:calc(14.5*var(--u));color:var(--muted);line-height:1.6">Harga TikTok. Harga promosi sehingga 3 Mac 2027. Harga dan stok boleh berubah tanpa notis.</p></div></section>''')
+<div class="a" style="left:calc(90*var(--u));top:calc(1360*var(--u));width:calc(900*var(--u))">{rows}<p style="margin-top:calc(22*var(--u));font-size:calc(14.5*var(--u));color:var(--muted);line-height:1.6">Harga untuk TikTok Live sahaja. Harga promosi sehingga 3 Mac 2027. Harga dan stok boleh berubah tanpa notis.</p></div></section>''')
 
 # perbandingan kandungan
 items=[('Saffron Super Negin',['1 gram','3 gram','5 gram']),
@@ -58,14 +58,39 @@ hd=''.join(f'<div class="ch"><b>{p["tier"]}</b><span>{p["w"]}</span><i class="pr
 body=''.join('<div class="cr"><div class="cl">'+n+'</div>'+''.join(f'<div class="cc{" dash" if v=="–" else ""}" style="{"font-size:calc(34*var(--u));color:#641e32" if v=="✓" else ""}">{v}</div>' for v in vs)+'</div>' for n,vs in items)
 H.append(f'''<section class="pg"><p class="a eyebrow" style="left:calc(90*var(--u));top:calc(100*var(--u))">Kandungan pakej</p><div class="a rule" style="left:calc(90*var(--u));top:calc(145*var(--u))"></div><h3 class="a t" style="left:calc(90*var(--u));top:calc(175*var(--u));font-size:calc(66*var(--u));line-height:1.05">Apa yang anda<br>dapat dalam setiap pakej.</h3>
 <div class="a cmp" style="left:calc(90*var(--u));top:calc(470*var(--u));width:calc(900*var(--u))"><div class="cr chr"><div class="cl"></div>{hd}</div>{body}</div>
-<p class="a" style="left:calc(90*var(--u));top:calc(1680*var(--u));width:calc(900*var(--u));font-size:calc(16*var(--u));color:var(--muted);line-height:1.6">Harga TikTok, promosi sehingga 3 Mac 2027. Setiap pakej dikemas dalam balang kaca QAVE bersama kad terima kasih.</p><div class="foot"><span>QAVE Official</span><span>@qave.official</span></div></section>''')
+<p class="a" style="left:calc(90*var(--u));top:calc(1680*var(--u));width:calc(900*var(--u));font-size:calc(16*var(--u));color:var(--muted);line-height:1.6">Harga untuk TikTok Live sahaja, promosi sehingga 3 Mac 2027. Setiap pakej dikemas dalam balang kaca QAVE bersama kad terima kasih.</p><div class="foot"><span>QAVE Official</span><span>@qave.official</span></div></section>''')
 for p in pk:
     inc=''.join(f'<li>{x}</li>' for x in p['inc'])
     H.append(f'''<section class="pg"><p class="a eyebrow" style="left:calc(90*var(--u));top:calc(100*var(--u))">QAVE</p><h3 class="a t" style="left:calc(90*var(--u));top:calc(132*var(--u));font-size:calc(92*var(--u));line-height:1">{p["tier"]}</h3><p class="a serif" style="left:calc(90*var(--u));top:calc(236*var(--u));font-size:calc(38*var(--u));font-style:italic">{p["w"]} <span style="color:var(--muted);font-size:calc(26*var(--u))">· {p["en"]}</span></p>
 {img(p["closed"],p["pc"][0],p["pc"][1])}{img(p["open"],p["po"][0],p["po"][1])}
 <div class="a" style="left:calc(90*var(--u));top:calc(1290*var(--u));width:calc(470*var(--u))"><p class="lbl">Warna</p><p class="serif" style="font-size:calc(36*var(--u));font-weight:500">{p["colour"]}</p><p class="lbl" style="margin-top:calc(34*var(--u))">Kandungan pakej</p><ul class="li">{inc}</ul></div>
-<div class="a" style="left:calc(610*var(--u));top:calc(1290*var(--u));width:calc(390*var(--u))"><p class="lbl">Harga</p><div class="price" style="font-size:calc(66*var(--u));line-height:1;color:var(--burg);font-weight:600;white-space:nowrap">{f(p["promo"])}</div><s class="price" style="display:block;margin-top:calc(10*var(--u));font-size:calc(28*var(--u));color:var(--muted)">{f(p["reg"])}</s><p style="margin-top:calc(14*var(--u));font-size:calc(14.5*var(--u));color:var(--muted);line-height:1.6">Harga TikTok<br>Promosi sehingga 3 Mac 2027</p></div>
+<div class="a" style="left:calc(610*var(--u));top:calc(1290*var(--u));width:calc(390*var(--u))"><p class="lbl">Harga</p><div class="price" style="font-size:calc(66*var(--u));line-height:1;color:var(--burg);font-weight:600;white-space:nowrap">{f(p["promo"])}</div><s class="price" style="display:block;margin-top:calc(10*var(--u));font-size:calc(28*var(--u));color:var(--muted)">{f(p["reg"])}</s><p style="margin-top:calc(14*var(--u));font-size:calc(14.5*var(--u));color:var(--muted);line-height:1.6">Harga untuk TikTok Live sahaja<br>Promosi sehingga 3 Mac 2027</p></div>
 <div class="foot"><span>QAVE Official</span><span>@qave.official</span></div></section>''')
+
+# halaman barang dalam pakej
+ITEMS={
+ '1g':[('item-white-tongs','Pengepit Saffron Putih','Ringan, untuk mengambil helaian saffron'),('item-card','Thank You Card','Kad ucapan terima kasih')],
+ '3g':[('item-white-tongs','Pengepit Saffron Putih','Ringan, untuk mengambil helaian saffron'),('item-pouch','QAVE Pouch Bag','Saiz 10 × 12 cm'),('item-card','Thank You Card','Kad ucapan terima kasih')],
+ '5g':[('item-black-tongs','Pengepit Stainless Steel','Premium hitam, hujung bengkok'),('item-pouch','QAVE Pouch Bag','Saiz 10 × 12 cm'),('item-card','Thank You Card','Kad ucapan terima kasih'),('item-lanyard','QAVE Mini Lanyard Premium','Hitam bergaris emas, pengapit perak')],
+}
+BOX={'1g':'Kotak biasa signature QAVE Silver','3g':'Kotak biasa premium QAVE Hitam','5g':'Premium Box'}
+JAR={'1g':'jar1g-b','3g':'jar3g-b','5g':'jar5g-a'}
+for p_ in pk:
+    key=p_['w'].split()[0]+'g'
+    its=ITEMS[key]
+    cells=''
+    for i,(im,nm,sp) in enumerate(its):
+        row,col=divmod(i,2)
+        n=len(its); last_single=(n%2==1 and i==n-1)
+        x=90+col*460 if not last_single else 90+230
+        y=(870 if n>2 else 960)+row*365
+        cells+=f'<div class="a" style="left:calc({x}*var(--u));top:calc({y}*var(--u));width:calc(440*var(--u));text-align:center"><div style="height:calc(250*var(--u));display:flex;align-items:flex-end;justify-content:center"><img src="{D}/{im}.png" style="max-width:100%;max-height:100%"></div><p class="serif" style="font-size:calc(29*var(--u));font-weight:500;margin-top:calc(14*var(--u));line-height:1.15">{nm}</p><p style="font-size:calc(15*var(--u));color:var(--muted);margin-top:calc(4*var(--u))">{sp}</p></div>'
+    jw,jh=sz(JAR[key]); jk=0.74
+    H.append(f'''<section class="pg"><p class="a eyebrow" style="left:calc(90*var(--u));top:calc(100*var(--u))">Apa yang anda dapat</p><h3 class="a t" style="left:calc(90*var(--u));top:calc(132*var(--u));font-size:calc(80*var(--u));line-height:1">{p_["tier"]} <span style="font-style:italic;font-size:calc(46*var(--u))">{p_["w"]}</span></h3>
+<img class="a" src="{D}/{JAR[key]}.png" style="left:calc({(1080-jw*jk)/2}*var(--u));top:calc(240*var(--u));width:calc({jw*jk}*var(--u))">
+<p class="a serif" style="left:0;right:0;top:calc(712*var(--u));text-align:center;font-size:calc(31*var(--u));font-weight:500">Iranian Premium Saffron ({p_["w"].replace(" gram","g")})</p><p class="a" style="left:0;right:0;top:calc(754*var(--u));text-align:center;font-size:calc(15*var(--u));color:var(--muted)">{BOX[key]}</p><div class="a rule" style="left:calc(505*var(--u));top:calc(812*var(--u))"></div>
+{cells}
+<div class="a" style="left:90px;right:90px;bottom:calc(130*var(--u));left:calc(90*var(--u));right:calc(90*var(--u));text-align:center"><p class="price" style="font-size:calc(58*var(--u));color:var(--burg);font-weight:600">{f(p_["promo"])}</p><p style="margin-top:calc(8*var(--u));font-size:calc(17*var(--u));letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600">Harga TikTok Live sahaja</p></div><div class="foot"><span>QAVE Official</span><span>@qave.official</span></div></section>''')
 H.append(f'<section class="pg"><img class="a" src="{D}/logo.png" style="left:calc(470*var(--u));top:calc(700*var(--u));width:calc(140*var(--u))"><h2 class="a t" style="left:0;right:0;top:calc(870*var(--u));text-align:center;font-size:calc(70*var(--u))">Terima kasih</h2><p class="a" style="left:0;right:0;top:calc(990*var(--u));text-align:center;font-size:calc(24*var(--u));line-height:1.9">WhatsApp +60 11-2310 3231<br>qaveofficial26@gmail.com<br>TikTok &amp; Instagram: @qave.official</p><p class="a eyebrow" style="left:0;right:0;top:calc(1210*var(--u));text-align:center">Premium Iranian Super Negin Saffron</p></section>')
 H.append('</body></html>')
 open(f'/tmp/claude-0/cat/pot-{TAG}.html','w').write(''.join(H))
