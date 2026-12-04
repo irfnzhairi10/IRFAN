@@ -287,6 +287,9 @@ export const VARIANT_PHOTOS = {
   ],
 }
 
+/* Gambar kecil dalam troli: botol bertutup mengikut pakej (kunci = id varian) */
+export const CART_IMAGES = { '1g': jar1gB, '3g': jar3gB, '5g': jar5gA }
+
 export const IMAGES = {
   collection: [collectionStraight, collectionStack],   // susunan ketiga-tiga bekas (5g, 3g, 1g) di studio: menegak, kemudian senget
   logo,                          // logo QAVE (lut sinar)

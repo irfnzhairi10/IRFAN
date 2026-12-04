@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { SHIPPING, STATES, STORE, isPromoActive } from '../config/store'
+import { SHIPPING, STATES, STORE, CART_IMAGES, isPromoActive } from '../config/store'
 import { buildWhatsAppMessage, formatRM, orderRef, validate, whatsappLink, FIELD_LABELS, stateForPostcode } from '../lib/utils'
 import { fmtKod, promoLabel } from '../lib/promo'
 import { useCart } from '../state/CartContext'
@@ -59,6 +59,7 @@ function PromoBox() {
         <button type="button" className="btn btn--outline" onClick={submit} disabled={busy}>{busy ? '...' : 'GUNA'}</button>
       </div>
       {msg && <p className="promobox__bad" role="alert">{msg.text}</p>}
+      <p className="promobox__wa">Dapatkan kod diskaun di WhatsApp kami. <a href={`https://wa.me/${STORE.whatsappNumber}?text=${encodeURIComponent('Salam QAVE, saya nak tanya tentang kod diskaun.')}`} target="_blank" rel="noopener noreferrer">Minta kod di WhatsApp</a></p>
     </div>
   )
 }
@@ -175,7 +176,7 @@ export default function CartDrawer() {
                   <ul className="lines">
                     {lines.map((l) => (
                       <li key={l.productId + l.variantId}>
-                        <div className="lines__img" aria-hidden="true">{l.product.images?.[0] ? <img src={typeof l.product.images[0] === 'string' ? l.product.images[0] : l.product.images[0].src} alt="" /> : <Threads count={14} seed={l.variant.price} w={100} h={100} spread={0.9} />}</div>
+                        <div className="lines__img" aria-hidden="true">{CART_IMAGES[l.variantId] ? <img src={CART_IMAGES[l.variantId]} alt="" /> : l.product.images?.[0] ? <img src={typeof l.product.images[0] === 'string' ? l.product.images[0] : l.product.images[0].src} alt="" /> : <Threads count={14} seed={l.variant.price} w={100} h={100} spread={0.9} />}</div>
                         <div className="lines__info">
                           <h3>{l.product.name}</h3>
                           <p>{l.variant.label} · {isPromoActive(l.variant) && <s>{formatRM(l.variant.regular)}</s>} {formatRM(l.variant.price)}</p>

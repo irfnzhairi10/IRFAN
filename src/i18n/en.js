@@ -16,6 +16,8 @@ export const EN = {
   'Simpan katalog ini dan kongsi dengan keluarga atau rakan.': 'Save this catalogue and share it with family or friends.',
   'Kembali ke Info Saffron': 'Back to Saffron Info',
   'Muat turun PDF': 'Download PDF',
+  'Dapatkan kod diskaun di WhatsApp kami.': 'Get a discount code on our WhatsApp.',
+  'Minta kod di WhatsApp': 'Ask for a code on WhatsApp',
   'Sebelumnya': 'Previous',
   'Seterusnya': 'Next',
   'Besarkan gambar': 'Enlarge image',

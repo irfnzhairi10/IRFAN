@@ -864,3 +864,6 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .book:not(.book--cat) .leaf__cat h3 { font-size: clamp(22px, 5.4vw, 36px); }
 .book:not(.book--cat) .leaf__cat p:not(.eyebrow) { font-size: clamp(11px, 2.8vw, 15px); }
 .book:not(.book--cat) .leaf__cat .btn { margin-top: 6px; min-height: 38px; }
+.promobox__wa { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.promobox__wa a { color: var(--burgundy); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.lines__img img { object-position: 50% 52%; transform: scale(1.55); transform-origin: 50% 52%; }
