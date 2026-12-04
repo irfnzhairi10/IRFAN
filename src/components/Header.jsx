@@ -8,6 +8,7 @@ const LINKS = [
   ['#produk', 'Produk'],
   ['#kenapa', 'Super Negin'],
   ['#nikmati', 'Cara Nikmati'],
+  ['#wholesale', 'Wholesale'],
   ['#faq', 'Soalan Lazim'],
 ]
 
@@ -53,6 +54,7 @@ export default function Header({ isAdmin }) {
           <a href="#atas" className="logo logo--mark" aria-label="QAVE Official — ke atas"><img src={IMAGES.logo} alt="" width="40" height="40" /><span>QAVE</span></a>
           <nav className="nav nav--r" aria-label="Navigasi sekunder">
             {LINKS.slice(2, 4).map(([h, t]) => <a key={h} href={h}>{t}</a>)}
+            <a href="#wholesale">Wholesale</a>
             <a href="#faq">FAQ</a>
           </nav>
           <button className="cartbtn" onClick={() => openCart('cart')} aria-label={`Troli, ${count} item`}>
