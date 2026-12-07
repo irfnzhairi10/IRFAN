@@ -94,6 +94,8 @@ export const EN = {
   'Balang saffron QAVE Super Negin dengan helaian saffron merah': 'QAVE Super Negin saffron jar with red saffron threads',
   'Dapatkan sekarang,': 'Get yours now,',
   'stok terhad!': 'limited stock!',
+  'Promosi sehingga 31 Disember 2026,': 'Promo until 31 December 2026,',
+  'dapatkan sekarang!': 'get yours now!',
   'Dikemas dalam balang kaca yang elegan': 'Packed in an elegant glass jar',
   'Saffron Dari Iran': 'Saffron From Iran',
   'Dari Tanah Iran, Untuk Pengalaman': 'From the Land of Iran, For the Experience',

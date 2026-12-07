@@ -79,17 +79,17 @@ export const PRODUCTS = [
     variants: [
       {
         id: '1g', name: 'QAVE Signature', concept: 'Simple, refined & beautifully everyday.',
-         label: 'Signature · 1 gram', weight: '1g', regular: 49, promo: 44, promoUntil: '2027-03-03',
+         label: 'Signature · 1 gram', weight: '1g', regular: 49, promo: 44, promoUntil: '2026-12-31',
         includes: ['1 × Iranian Premium Saffron (1g)', '1 × Kotak biasa signature QAVE Silver', '1 × Pengepit Saffron Putih', '1 × Thank You Card'],
       },
       {
-        id: '3g', name: 'QAVE Premium', label: 'Premium · 3 gram', weight: '3g', regular: 128, promo: 115, promoUntil: '2027-03-03',
+        id: '3g', name: 'QAVE Premium', label: 'Premium · 3 gram', weight: '3g', regular: 128, promo: 115, promoUntil: '2026-12-31',
         concept: 'Elegant, thoughtful & gift-ready.',
         includes: ['1 × Iranian Premium Saffron (3g)', '1 × Kotak biasa premium QAVE Hitam', '1 × Pengepit Saffron Putih', '1 × QAVE Pouch Bag', '1 × Thank You Card'],
       },
       {
         id: '5g', name: 'QAVE Luxury', concept: 'The ultimate luxury gift experience.',
-         label: 'Luxury · 5 gram', weight: '5g', regular: 228, promo: 205, promoUntil: '2027-03-03',
+         label: 'Luxury · 5 gram', weight: '5g', regular: 228, promo: 205, promoUntil: '2026-12-31',
         includes: ['1 × Iranian Premium Saffron (5g)', '1 × Premium Box', '1 × Pengepit stainless steel premium hitam', '1 × QAVE Pouch Bag', '1 × Thank You Card', '1 × QAVE Mini Lanyard Premium'],
       },
     ],
@@ -206,7 +206,7 @@ export const TESTIMONIALS = [
 /* Nota di bawah ulasan (kosongkan '' untuk sembunyikan) */
 export const SITE = {
   /* Ayat promosi (kosongkan untuk sembunyikan) */
-  promoLine: 'Dapatkan sekarang, stok terhad!',
+  promoLine: 'Promosi sehingga 31 Disember 2026, dapatkan sekarang!',
   /* Ayat tambahan di bahagian "Amalkan" (satu ayat setiap item) */
   taglines: ['Teman rutin pagi anda', 'Hadiah istimewa untuk insan tersayang'],
   testimonialNote: 'Ini ialah pengalaman peribadi seorang pelanggan. Hasil berbeza bagi setiap individu.',
