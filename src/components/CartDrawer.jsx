@@ -6,7 +6,7 @@ import { useCart } from '../state/CartContext'
 import { Qty } from './Product'
 import { Threads } from './Art'
 import saffronDone from '../assets/saffron-done.webp'
-import { PayChoice } from './PaymentBox'
+import PaymentBox from './PaymentBox'
 
 const EMPTY = { name: '', phone: '', address: '', postcode: '', state: '', notes: '' }
 const FORM_KEY = 'qave-form-v1'
@@ -72,7 +72,6 @@ export default function CartDrawer() {
   const [touched, setTouched] = useState({})
   const [attempted, setAttempted] = useState(false)
   const [sent, setSent] = useState(null)
-  const [payPref, setPayPref] = useState('now')
   const panel = useRef(null)
 
   useEffect(() => {
@@ -117,16 +116,15 @@ export default function CartDrawer() {
       return
     }
     const ref = orderRef()
-    const msg = buildWhatsAppMessage({ lines, subtotal, discount, promo, freeShipPromo, shipping: ship, total, form, ref, payChoice: payPref })
+    const msg = buildWhatsAppMessage({ lines, subtotal, discount, promo, freeShipPromo, shipping: ship, total, form, ref })
     const url = whatsappLink(msg)
     try { localStorage.setItem(FORM_KEY, JSON.stringify({ ...form, notes: '' })) } catch { /* abaikan */ }
-    setSent({ ref, url, amount: total, pay: payPref, jars: [...new Set(lines.map((l) => l.variantId))].filter((v) => CART_IMAGES[v]).slice(0, 3) })
+    setSent({ ref, url, amount: total, jars: [...new Set(lines.map((l) => l.variantId))].filter((v) => CART_IMAGES[v]).slice(0, 3) })
     setView('done')
-    window.open(url, '_blank', 'noopener')
   }
 
   const finish = () => {
-    cart.clear(); cart.clearPromo(); setSent(null); setPayPref('now'); setAttempted(false); setTouched({})
+    cart.clear(); cart.clearPromo(); setSent(null); setAttempted(false); setTouched({})
     setForm((f) => ({ ...f, notes: '' })); setView('cart'); closeCart()
   }
 
@@ -155,13 +153,11 @@ export default function CartDrawer() {
             <div className={`done__jars n${(sent.jars || []).length || 1}`} aria-hidden="true">
               {(sent.jars && sent.jars.length ? sent.jars : [null]).map((v, i) => <img key={v || 'x'} src={v ? CART_IMAGES[v] : saffronDone} alt="" style={{ zIndex: i + 1 }} />)}
             </div>
-            <h3>Hampir siap!</h3>
-            <p>WhatsApp telah dibuka dengan pesanan anda. Sila tekan <b>Hantar</b> dalam WhatsApp, kemudian buat pembayaran di bawah.</p>
+            <h3>Satu langkah lagi!</h3>
+            <p>Sila buat pembayaran dahulu. Selepas bayar, tekan butang hijau di bawah dan <b>senarai pesanan penuh</b> anda terus dihantar ke WhatsApp kami.</p>
             <p className="done__ref">No. rujukan: <b>{sent.ref}</b></p>
-            <PayChoice amount={sent.amount} orderRef={sent.ref} initial={sent.pay} />
-            <a className="btn btn--outline" href={sent.url} target="_blank" rel="noopener noreferrer">BUKA WHATSAPP PESANAN SEMULA</a>
-            <button className="btn btn--outline" onClick={finish}>SELESAI</button>
-            <button className="link" onClick={() => setView('checkout')}>Edit maklumat pesanan</button>
+            <PaymentBox amount={sent.amount} orderRef={sent.ref} url={sent.url} />
+                        <button className="link" onClick={() => setView('checkout')}>Edit maklumat pesanan</button>
           </div>
         )}
 
@@ -248,18 +244,6 @@ export default function CartDrawer() {
                 <textarea id="f-notes" rows="2" value={form.notes} onChange={set('notes')} placeholder="Cth: Hantar waktu pejabat, hadiah, dan lain-lain" />
               </Field>
 
-              <h3 className="sub">Bayaran</h3>
-              <div className="paypick" role="radiogroup" aria-label="Pilihan bayaran">
-                <label className={payPref === 'now' ? 'on' : ''}>
-                  <input type="radio" name="paypref" checked={payPref === 'now'} onChange={() => setPayPref('now')} />
-                  <b>Dah / nak bayar sekarang</b><span>Pindahan bank atau DuitNow, kemudian hantar resit.</span>
-                </label>
-                <label className={payPref === 'later' ? 'on' : ''}>
-                  <input type="radio" name="paypref" checked={payPref === 'later'} onChange={() => setPayPref('later')} />
-                  <b>Belum bayar</b><span>Tempah dulu, bayar bila-bila selepas ini. Pesanan dihantar selepas bayaran diterima.</span>
-                </label>
-              </div>
-
               <h3 className="sub">Ringkasan Pesanan</h3>
               <ul className="mini">
                 {lines.map((l) => (
@@ -288,19 +272,19 @@ export default function CartDrawer() {
                   <ul>{errList.map((k) => <li key={k}><button type="button" onClick={() => document.getElementById(`f-${k}`)?.focus()}>{FIELD_LABELS[k]}</button>: {errors[k]}</li>)}</ul>
                 </div>
               ) : errList.length === 0 && !emptyCart ? (
-                <div className="problems problems--ok" role="status">Semua maklumat lengkap. Sedia dihantar melalui WhatsApp.</div>
+                <div className="problems problems--ok" role="status">Semua maklumat lengkap. Sedia untuk pembayaran.</div>
               ) : (
                 <div className="problems problems--info">Sila isi nama, no. telefon, alamat penuh, poskod dan negeri.</div>
               )}
               {Object.values(warnings).length > 0 && errList.length === 0 && (
                 <div className="problems problems--warn" role="status">{Object.values(warnings).join(' ')}</div>
               )}
-              <p className="muted">Selepas pesanan dihantar, butiran bayaran dan kod QR akan dipaparkan. Hantar resit melalui WhatsApp untuk pengesahan.</p>
+              <p className="muted">Seterusnya anda akan melihat butiran bayaran dan kod QR. Buat pembayaran dahulu, kemudian tekan satu butang untuk hantar senarai pesanan ke WhatsApp kami.</p>
             </div>
             <footer className="drawer__foot">
               <button type="submit" className="btn btn--wa btn--block">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.3.1.8-.1 1.4Z" /></svg>
-                HANTAR VIA WHATSAPP
+                TERUSKAN KE PEMBAYARAN
               </button>
             </footer>
           </form>

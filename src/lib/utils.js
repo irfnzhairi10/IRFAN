@@ -94,7 +94,7 @@ export function orderRef() {
 }
 
 /* Mesej pesanan WhatsApp yang diformatkan */
-export function buildWhatsAppMessage({ lines, subtotal, discount = 0, promo = null, freeShipPromo = false, shipping, total, form, ref, payChoice = 'now' }) {
+export function buildWhatsAppMessage({ lines, subtotal, discount = 0, promo = null, freeShipPromo = false, shipping, total, form, ref }) {
   const items = lines
     .map(
       (l, i) =>
@@ -124,9 +124,9 @@ export function buildWhatsAppMessage({ lines, subtotal, discount = 0, promo = nu
     `Poskod: ${form.postcode.trim()}`,
     `Negeri: ${form.state}`,
     form.notes.trim() ? `Catatan: ${form.notes.trim().toUpperCase()}` : null,
-    `Pilihan Bayaran: ${payChoice === 'later' ? 'Belum bayar (akan bayar selepas checkout)' : 'Bayar sekarang (pindahan / DuitNow)'}`,
+    'Pilihan Bayaran: SUDAH BAYAR (pindahan bank / DuitNow). Resit dilampirkan di bawah.',
     '',
-    'Terima kasih. Mohon sahkan pesanan dan cara pembayaran. 🙏',
+    'Terima kasih. Saya dah bayar, mohon semak resit dan sahkan pesanan. 🙏',
   ]
     .filter((x) => x !== null)
     .join('\n')
