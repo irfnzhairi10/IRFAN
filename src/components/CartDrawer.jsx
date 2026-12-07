@@ -7,6 +7,7 @@ import { Qty } from './Product'
 import { Threads } from './Art'
 import saffronDone from '../assets/saffron-done.webp'
 import PaymentBox from './PaymentBox'
+import DayCode from './DayCode'
 
 const EMPTY = { name: '', phone: '', address: '', postcode: '', state: '', notes: '' }
 const FORM_KEY = 'qave-form-v1'
@@ -189,7 +190,8 @@ export default function CartDrawer() {
                       </li>
                     ))}
                   </ul>
-                  <PromoBox />
+                  <DayCode />
+<PromoBox />
                 </>
               )}
             </div>
@@ -253,7 +255,8 @@ export default function CartDrawer() {
                   </li>
                 ))}
               </ul>
-              <PromoBox />
+              <DayCode />
+<PromoBox />
               <div className="totals">
                 <div><span>Jumlah kecil</span><b>{formatRM(subtotal)}</b></div>
                 <DiscRow />

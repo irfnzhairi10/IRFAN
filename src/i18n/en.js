@@ -470,6 +470,11 @@ export const EN = {
   "Selepas anda tekan teruskan ke pembayaran, laman memaparkan butiran akaun Bank Islam (ABSOLUTE BASE SDN. BHD.) dan kod QR DuitNow. Anda boleh salin no. akaun atau imbas kod QR dengan app bank atau e-wallet. Selepas bayar, tekan butang \"Saya dah bayar · Hantar pesanan\" untuk hantar senarai pesanan dan resit melalui WhatsApp.": "After you tap continue to payment, the site shows the Bank Islam account details (ABSOLUTE BASE SDN. BHD.) and a DuitNow QR code. You can copy the account number or scan the QR code with your banking or e-wallet app. After paying, tap “I have paid · Send order” to send your order list and receipt via WhatsApp.",
   "Harga istimewa dengan kod affiliate sehingga 31 Disember 2026, masukkan kod anda di troli!": "Special price with an affiliate code until 31 December 2026, enter your code in the cart!",
   "harga affiliate": "affiliate price",
+  "· Penghantaran PERCUMA, tanpa minimum pembelian": "· FREE shipping, no minimum purchase",
+  "Salin kod": "Copy code",
+  "Tampal kod ini di kotak \"Ada kod diskaun?\" dalam troli. Sah hari ini sahaja.": "Paste this code into the \"Have a discount code?\" box in the cart. Valid today only.",
+  "Kod disalin. Tampal di kotak kod.": "Code copied. Paste it into the code box.",
+  "Tidak dapat salin. Taip kod secara manual": "Could not copy. Please type the code manually",
 }
 
 export const DAYS = { Ahad: 'Sunday', Isnin: 'Monday', Selasa: 'Tuesday', Rabu: 'Wednesday', Khamis: 'Thursday', Jumaat: 'Friday', Sabtu: 'Saturday' }

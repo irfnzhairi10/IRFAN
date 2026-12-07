@@ -3,7 +3,7 @@ import { STORE, IMAGES } from '../config/store'
 import { formatRM } from '../lib/utils'
 import { useCart } from '../state/CartContext'
 
-async function copy(text) {
+export async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true } catch {
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'
     document.body.appendChild(ta); ta.select(); let ok = false
@@ -18,7 +18,7 @@ export default function PaymentBox({ amount, orderRef, url }) {
   const [qr, setQr] = useState(false)
   const pay = STORE.payment
 
-  const onCopy = async () => notify((await copy(pay.accountNo)) ? 'No. akaun disalin' : 'Tidak dapat salin. Salin secara manual')
+  const onCopy = async () => notify((await copyText(pay.accountNo)) ? 'No. akaun disalin' : 'Tidak dapat salin. Salin secara manual')
 
   return (
     <section className="pay" aria-label="Maklumat pembayaran">

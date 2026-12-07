@@ -6,6 +6,7 @@ import { formatRM } from '../lib/utils'
 import { useCart } from '../state/CartContext'
 import { Jar, Threads, Visual } from './Art'
 import PromoLine from './PromoLine'
+import DayCode from './DayCode'
 import Slider from './Slider'
 
 export const QTY_MAX = 999
@@ -115,6 +116,7 @@ export default function Product({ product = PRODUCTS[0] }) {
             {isPromoActive(variant) && (
               <p className="buy__promo"><b>Harga promosi</b> sehingga {untilText(variant.promoUntil)} · jimat {formatRM(variant.regular - variant.promo)}</p>
             )}
+            <DayCode />
             <p className="buy__desc">{product.description}</p>
 
             <fieldset className="weights">

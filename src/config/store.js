@@ -323,6 +323,12 @@ export const IMAGES = {
 /* Kod lalai (dibakar), satu set bagi setiap tarikh kembar (sah pada hari itu sahaja, waktu Malaysia):
    QVS-SALE1212 / QVS-SALE0101 / QVS-SALE0202 = 5% bagi pembelian RM150 ke atas
    QVS-SHIP1212 / QVS-SHIP0101 / QVS-SHIP0202 = penghantaran percuma (bagi pembelian di bawah RM150) */
+/* Kod penghantaran percuma umum, dipaparkan automatik pada tarikh berkenaan (kod mesti wujud dalam PROMOS) */
+export const DAY_CODES = [
+  { on: '2026-12-12', kod: 'QVSSHIP1212', title: '12.12' },
+  { on: '2027-01-01', kod: 'QVSSHIP0101', title: '1.1' },
+  { on: '2027-02-02', kod: 'QVSSHIP0202', title: '2.2' },
+]
 export const PROMOS = {
   'e38fd9656587fd72c647b4d13efe3bf72f4126ef30aa191946ac2fe5c181c5e6': { t: 'pct', v: 5, min: 150, on: ['2026-12-12'] }, // QVS-SALE1212
   'da165597c2ea4a8c7863b28df333f8dfe0468ef40d253b29a215681c0095c00e': { t: 'ship', v: 0, on: ['2026-12-12'] }, // QVS-SHIP1212

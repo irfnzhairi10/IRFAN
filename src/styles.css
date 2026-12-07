@@ -905,3 +905,11 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 .done__jars.n3 img:nth-child(1) { transform: rotate(-7deg); } .done__jars.n3 img:nth-child(2) { transform: translateY(-10px); } .done__jars.n3 img:nth-child(3) { transform: rotate(7deg); }
 .done__jars.n3 img, .done__jars.n2 img { height: 132px; }
 .paychoice__seg button, .paypick b { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+
+/* Kod hari kembar (12.12 dll) */
+.daycode { margin: 12px 0; padding: 14px 14px 12px; border-radius: 16px; border: 1px dashed var(--gold, #b08d3c); background: rgba(176, 141, 60, .1); text-align: center; }
+.daycode__t { margin: 0 0 8px; font-size: 14px; line-height: 1.4; }
+.daycode__row { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+.daycode code { font-size: 18px; font-weight: 700; letter-spacing: .08em; padding: 6px 12px; background: #fff; border-radius: 10px; border: 1px solid rgba(100, 30, 50, .25); }
+.daycode__copy { font-size: 12.5px; text-transform: uppercase; color: var(--burgundy); border: 1px solid var(--burgundy); border-radius: 99px; padding: 6px 14px; min-height: 32px; }
+.daycode__n { margin: 8px 0 0; font-size: 12.5px; opacity: .8; }
