@@ -1,14 +1,14 @@
 /* Kod diskaun: kod sebenar tidak disimpan dalam halaman, hanya cap jari PBKDF2.
    Jenis: 'pct' (peratus), 'rm' (ringgit), 'ship' (penghantaran percuma).
    Syarat pilihan: min (pembelian minimum RM), on (senarai tarikh YYYY-MM-DD yang sah), exp (tarikh tamat). */
-import { PROMOS } from '../config/store'
+import { PROMOS, affActive } from '../config/store'
 
 const SALT = 'qave-official-v1'
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // tiada I, L, O, 0, 1
 
 export const normKod = (x) => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
 export const fmtKod = (n) => (/^QVS/.test(n) ? `QVS-${n.slice(3)}` : n.length === 8 ? `${n.slice(0, 4)}-${n.slice(4)}` : n)
-export const promoLabel = (p) => (p.t === 'ship' ? 'Penghantaran percuma' : p.t === 'pct' ? `${p.v}%` : `RM ${p.v}`)
+export const promoLabel = (p) => (p.t === 'aff' ? 'Harga affiliate' : p.t === 'ship' ? 'Penghantaran percuma' : p.t === 'pct' ? `${p.v}%` : `RM ${p.v}`)
 
 export function genKod() {
   const a = new Uint32Array(8)
@@ -38,11 +38,16 @@ export async function checkKod(raw) {
 }
 
 /* Nilai kod pada jumlah kecil semasa. Pulangkan { ok, discount, freeShip, msg } */
-export function evalPromo(p, subtotal, shippingAlreadyFree = false) {
+export function evalPromo(p, subtotal, shippingAlreadyFree = false, lines = []) {
   const today = myToday()
   if (p.exp && today > p.exp) return { ok: false, discount: 0, freeShip: false, msg: 'Kod ini telah tamat tempoh.' }
   if (p.on && p.on.length && !p.on.includes(today)) return { ok: false, discount: 0, freeShip: false, msg: `Kod ini hanya sah pada ${fmtDates(p.on)}.` }
   if (p.min && subtotal < p.min) return { ok: false, discount: 0, freeShip: false, msg: `Kod ini untuk pembelian RM ${p.min} ke atas. Tambah RM ${(p.min - subtotal).toFixed(2)} lagi.` }
+  if (p.t === 'aff') {
+    const d = Math.round(lines.reduce((n, l) => n + (affActive(l.variant) ? (l.variant.regular - l.variant.promo) * l.qty : 0), 0) * 100) / 100
+    if (d <= 0) return { ok: false, discount: 0, freeShip: false, msg: 'Harga affiliate tidak tersedia untuk item dalam troli, atau tempoh telah tamat.' }
+    return { ok: true, discount: d, freeShip: false, msg: '' }
+  }
   if (p.t === 'ship') {
     if (shippingAlreadyFree) return { ok: false, discount: 0, freeShip: false, msg: 'Penghantaran anda sudah percuma. Kod ini tidak diperlukan.' }
     return { ok: true, discount: 0, freeShip: true, msg: '' }

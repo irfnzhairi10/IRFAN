@@ -36,7 +36,7 @@ function PromoBox() {
     return (
       <div className="promobox">
         <p className="promobox__ok" role="status">
-          Kod <b>{fmtKod(promo.kod)}</b> diterima: {promo.t === 'ship' ? 'penghantaran percuma' : `diskaun ${promoLabel(promo)}`}
+          Kod <b>{fmtKod(promo.kod)}</b> diterima: {promo.t === 'aff' ? 'harga affiliate' : promo.t === 'ship' ? 'penghantaran percuma' : `diskaun ${promoLabel(promo)}`}
           {subtotal && discount > 0 ? <> (−{formatRM(discount)})</> : null}
         </p>
         {promoWarn && <p className="promobox__bad" role="alert">{promoWarn}</p>}

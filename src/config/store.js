@@ -53,11 +53,13 @@ export const STORE = {
    Setiap varian utama ada: regular (harga biasa), promo (harga promosi), promoUntil ('TTTT-BB-HH', termasuk hari itu).
    variant.price sentiasa harga yang sah SEKARANG; selepas tarikh tamat ia kembali kepada harga biasa. */
 export const todayMY = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
-export const isPromoActive = (v) => !!(v.promo > 0 && v.promo < v.regular && v.promoUntil && todayMY() <= v.promoUntil)
+/* Harga 'promo' kini ialah HARGA AFFILIATE: hanya terpakai dengan kod affiliate, sehingga promoUntil. Harga umum sentiasa 'regular'. */
+export const affActive = (v) => !!(v.promo > 0 && v.promo < v.regular && v.promoUntil && todayMY() <= v.promoUntil)
+export const isPromoActive = () => false // tiada harga promosi untuk umum
 export function withPricing(v) {
   if (v.regular == null) return v // produk tambahan: harga tetap
   delete v.price
-  Object.defineProperty(v, 'price', { enumerable: true, configurable: true, get() { return isPromoActive(this) ? this.promo : this.regular } })
+  Object.defineProperty(v, 'price', { enumerable: true, configurable: true, get() { return this.regular } })
   return v
 }
 
@@ -206,7 +208,7 @@ export const TESTIMONIALS = [
 /* Nota di bawah ulasan (kosongkan '' untuk sembunyikan) */
 export const SITE = {
   /* Ayat promosi (kosongkan untuk sembunyikan) */
-  promoLine: 'Promosi sehingga 31 Disember 2026, dapatkan sekarang!',
+  promoLine: 'Harga istimewa dengan kod affiliate sehingga 31 Disember 2026, masukkan kod anda di troli!',
   /* Ayat tambahan di bahagian "Amalkan" (satu ayat setiap item) */
   taglines: ['Teman rutin pagi anda', 'Hadiah istimewa untuk insan tersayang'],
   testimonialNote: 'Ini ialah pengalaman peribadi seorang pelanggan. Hasil berbeza bagi setiap individu.',

@@ -425,11 +425,11 @@ function ReviewsTab({ db, reviews, cfg, edit, publish, busy, ok, bad }) {
 
 /* =====================  KOD DISKAUN  ===================== */
 function CodesTab({ db, kods, orders, cfg, setCfg, publish, busy, ok, bad }) {
-  const [f, setF] = useState({ t: 'pct', v: 10, n: 1, exp: '', note: '', min: '', name: '', dates: '' })
+  const [f, setF] = useState({ t: 'aff', v: 10, n: 1, exp: '', note: '', min: '', name: '', dates: '' })
   const [err, setErr] = useState('')
   const usage = useMemo(() => {
     const m = {}
-    ;(orders || []).forEach((o) => { if (o.kod) (m[o.kod] ||= []).push(o.ref) })
+    ;(orders || []).forEach((o) => { if (o.kod) (m[o.kod] ||= []).push(o.ref); if (o.kod) m['$' + o.kod] = (m['$' + o.kod] || 0) + (Number(o.total) || 0) })
     return m
   }, [orders])
   const list = (kods || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
@@ -439,9 +439,12 @@ function CodesTab({ db, kods, orders, cfg, setCfg, publish, busy, ok, bad }) {
   const entryOf = (k) => ({ t: k.t, v: k.v || 0, ...(k.min ? { min: k.min } : {}), ...(k.on && k.on.length ? { on: k.on } : {}), ...(k.exp ? { exp: k.exp } : {}) })
 
   const generate = async () => {
-    const isShip = f.t === 'ship'
+    const isAff = f.t === 'aff'
+    const isShip = f.t === 'ship' || isAff
     const v = isShip ? 0 : Number(f.v)
-    const custom = normKod(f.name)
+    const nm = normKod(f.name).replace(/^QVS/, '')
+    const custom = isAff ? (nm ? 'QVS' + nm : '') : normKod(f.name)
+    if (isAff && (nm.length < 1 || nm.length > 9)) return setErr('Nama affiliate mesti 1 hingga 9 huruf atau nombor, cth AMIR.')
     const n = custom ? 1 : Number(f.n)
     const min = f.min === '' ? 0 : Number(f.min)
     const on = parseDates(f.dates)
@@ -449,7 +452,7 @@ function CodesTab({ db, kods, orders, cfg, setCfg, publish, busy, ok, bad }) {
     if (f.t === 'pct' && v > 100) return setErr('Peratus tidak boleh melebihi 100.')
     if (f.t === 'rm' && v > 1000) return setErr('Nilai RM terlalu besar (maksimum RM 1,000).')
     if (!(min >= 0) || min > 100000) return setErr('Pembelian minimum tidak sah.')
-    if (f.name.trim() && (custom.length < 4 || custom.length > 12)) return setErr('Nama kod tersuai mesti 4 hingga 12 huruf atau nombor.')
+    if (!isAff && f.name.trim() && (custom.length < 4 || custom.length > 12)) return setErr('Nama kod tersuai mesti 4 hingga 12 huruf atau nombor.')
     if (!custom && (!Number.isInteger(n) || n < 1 || n > 50)) return setErr('Bilangan kod mesti antara 1 dan 50.')
     if (on.some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d) || isNaN(new Date(d)))) return setErr('Tarikh mesti format TTTT-BB-HH, contoh 2026-12-12. Asingkan dengan koma.')
     if (on.length && on.every((d) => d < myToday())) return setErr('Semua tarikh sudah lepas.')
@@ -465,7 +468,7 @@ function CodesTab({ db, kods, orders, cfg, setCfg, publish, busy, ok, bad }) {
       const base = { t: f.t, v, ...(min ? { min } : {}), ...(on.length ? { on } : {}), ...(f.exp ? { exp: f.exp } : {}) }
       for (const c of codes) {
         promos[await hashKod(c)] = clone(base)
-        await db.doc('kod/' + c).set({ code: c, t: f.t, v, min: min || 0, on, exp: f.exp || '', note: f.note.trim(), active: true, createdAt: Date.now() })
+        await db.doc('kod/' + c).set({ code: c, t: f.t, v, min: min || 0, on, exp: f.exp || '', note: f.note.trim() || (isAff ? `Affiliate: ${nm}` : ''), active: true, createdAt: Date.now() })
       }
       const next = { ...clone(cfg), promos }
       setCfg(next)
@@ -492,7 +495,7 @@ function CodesTab({ db, kods, orders, cfg, setCfg, publish, busy, ok, bad }) {
     } catch { bad('Tidak dapat dipadam.') }
   }
   const copyMsg = async (k) => {
-    const what = k.t === 'ship' ? 'penghantaran percuma' : `diskaun ${promoLabel(k)}`
+    const what = k.t === 'aff' ? 'harga istimewa affiliate' : k.t === 'ship' ? 'penghantaran percuma' : `diskaun ${promoLabel(k)}`
     const rules = [k.min ? `untuk pembelian RM ${k.min} ke atas` : '', k.on && k.on.length ? `sah pada ${fmtDates(k.on)}` : '', k.exp ? `sah sehingga ${k.exp}` : ''].filter(Boolean).join(', ')
     const okc = await copyText(`Kod QAVE anda: ${fmtKod(k.code)} (${what}${rules ? ', ' + rules : ''}). Masukkan kod ini di bahagian Troli semasa membuat pesanan: ${url}`)
     okc ? ok('Mesej disalin. Tampal kepada pelanggan.') : bad('Salin tidak berjaya. Salin kod secara manual.')
@@ -508,13 +511,13 @@ function CodesTab({ db, kods, orders, cfg, setCfg, publish, busy, ok, bad }) {
   return (
     <section className="ad-sec">
       <div className="ad-card">
-        <h2 className="ad-h2">Jana kod diskaun</h2>
+        <h2 className="ad-h2">Jana kod affiliate / diskaun</h2>
         <div className="ad-grid2">
-          <label>Jenis<select value={f.t} onChange={(e) => setF({ ...f, t: e.target.value })}><option value="pct">Peratus (%)</option><option value="rm">Ringgit (RM)</option><option value="ship">Penghantaran percuma</option></select></label>
-          {f.t !== 'ship' && <label>Nilai {f.t === 'pct' ? '(%)' : '(RM)'}<input id="ad-kv" type="number" min="1" step="1" value={f.v} onChange={(e) => setF({ ...f, v: e.target.value })} /></label>}
+          <label>Jenis<select value={f.t} onChange={(e) => setF({ ...f, t: e.target.value })}><option value="aff">Affiliate (harga istimewa)</option><option value="pct">Peratus (%)</option><option value="rm">Ringgit (RM)</option><option value="ship">Penghantaran percuma</option></select></label>
+          {f.t !== 'ship' && f.t !== 'aff' && <label>Nilai {f.t === 'pct' ? '(%)' : '(RM)'}<input id="ad-kv" type="number" min="1" step="1" value={f.v} onChange={(e) => setF({ ...f, v: e.target.value })} /></label>}
           <label>Pembelian minimum (RM, pilihan)<input id="ad-kmin" type="number" min="0" step="1" value={f.min} onChange={(e) => setF({ ...f, min: e.target.value })} /></label>
-          <label>Nama kod tersuai (pilihan, cth QVSSALE)<input id="ad-kname" value={f.name} maxLength={13} onChange={(e) => setF({ ...f, name: e.target.value.toUpperCase() })} /></label>
-          <label>Bilangan kod (abaikan jika nama tersuai)<input id="ad-kn" type="number" min="1" max="50" value={f.n} disabled={!!f.name.trim()} onChange={(e) => setF({ ...f, n: e.target.value })} /></label>
+          <label>{f.t === 'aff' ? 'Nama affiliate (cth AMIR, kod jadi QVS-AMIR)' : 'Nama kod tersuai (pilihan, cth QVSSALE)'}<input id="ad-kname" value={f.name} maxLength={13} onChange={(e) => setF({ ...f, name: e.target.value.toUpperCase() })} /></label>
+          <label>Bilangan kod (abaikan jika nama tersuai)<input id="ad-kn" type="number" min="1" max="50" value={f.n} disabled={!!f.name.trim() || f.t === 'aff'} onChange={(e) => setF({ ...f, n: e.target.value })} /></label>
           <label>Tamat pada (pilihan)<input type="date" value={f.exp} onChange={(e) => setF({ ...f, exp: e.target.value })} /></label>
         </div>
         <label>Hanya sah pada tarikh (pilihan, TTTT-BB-HH dipisah koma)<input id="ad-kdates" value={f.dates} placeholder="2026-12-12, 2027-01-01, 2027-02-02" onChange={(e) => setF({ ...f, dates: e.target.value })} /></label>
@@ -536,7 +539,7 @@ function CodesTab({ db, kods, orders, cfg, setCfg, publish, busy, ok, bad }) {
                   <code>{fmtKod(k.code)}</code>
                   <span className={`ad-tag ad-tag--${cls}`}>{lbl}</span>
                   <span className="ad-muted"> · {promoLabel(k)}{k.min ? ` · min RM ${k.min}` : ''}{k.on && k.on.length ? ` · sah ${fmtDates(k.on)}` : ''}{k.exp ? ` · tamat ${k.exp}` : ''}{k.note ? ` · ${k.note}` : ''}</span>
-                  <div className={`ad-sub ${used.length ? 'ad-used' : 'ad-muted'}`}>{used.length ? `Digunakan ${used.length} kali: ${used.join(', ')}` : 'Belum digunakan'}</div>
+                  <div className={`ad-sub ${used.length ? 'ad-used' : 'ad-muted'}`}>{used.length ? `Digunakan ${used.length} kali${k.t === 'aff' ? ` · jualan RM ${(usage['$' + k.code] || 0).toFixed(2)}` : ''}: ${used.join(', ')}` : 'Belum digunakan'}</div>
                 </div>
                 <div className="ad-acts">
                   <button className="ad-link" onClick={() => copyMsg(k)}>Salin mesej</button>
@@ -657,8 +660,8 @@ function SettingsTab({ cfg, edit }) {
             <label>Nama pakej<input value={v.name} onChange={(e) => edit((c) => { const x = c.variants[i]; x.name = e.target.value; x.label = `${x.name.replace(/^QAVE\s+/i, '')} · ${parseInt(x.weight, 10) || ''} gram` })} /></label>
             <label>Berat (gram)<input type="number" min="1" value={parseInt(v.weight, 10) || ''} onChange={(e) => edit((c) => { const x = c.variants[i]; x.weight = `${e.target.value}g`; x.label = `${x.name.replace(/^QAVE\s+/i, '')} · ${e.target.value} gram` })} /></label>
             <label>Harga biasa (RM)<input id={`ad-p${i}`} type="number" min="0" step="1" value={v.regular ?? ''} onChange={(e) => edit((c) => { c.variants[i].regular = num(e.target.value) })} /></label>
-            <label>Harga promosi (RM, kosongkan jika tiada)<input id={`ad-pp${i}`} type="number" min="0" step="1" value={v.promo ?? ''} onChange={(e) => edit((c) => { c.variants[i].promo = num(e.target.value) })} /></label>
-            <label>Promosi sehingga (termasuk hari itu)<input id={`ad-pu${i}`} type="date" value={v.promoUntil || ''} onChange={(e) => edit((c) => { c.variants[i].promoUntil = e.target.value })} /></label>
+            <label>Harga affiliate (RM, hanya dengan kod affiliate)<input id={`ad-pp${i}`} type="number" min="0" step="1" value={v.promo ?? ''} onChange={(e) => edit((c) => { c.variants[i].promo = num(e.target.value) })} /></label>
+            <label>Harga affiliate sah sehingga (termasuk hari itu)<input id={`ad-pu${i}`} type="date" value={v.promoUntil || ''} onChange={(e) => edit((c) => { c.variants[i].promoUntil = e.target.value })} /></label>
             <label>Ayat konsep<input value={v.concept || ''} onChange={(e) => edit((c) => { c.variants[i].concept = e.target.value })} /></label>
           </div>
           <label>Kandungan pakej (satu baris satu item)

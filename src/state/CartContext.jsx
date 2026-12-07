@@ -61,7 +61,7 @@ export function CartProvider({ children }) {
   const subtotal = lines.reduce((n, l) => n + l.lineTotal, 0)
   /* kod diskaun: nilai semula setiap kali jumlah/tarikh berubah */
   const baseFree = SHIPPING.freeShippingThreshold > 0 && subtotal >= SHIPPING.freeShippingThreshold
-  const pr = promo && subtotal ? evalPromo(promo, subtotal, baseFree) : null
+  const pr = promo && subtotal ? evalPromo(promo, subtotal, baseFree, lines) : null
   const discount = pr?.ok ? pr.discount : 0
   const freeShipPromo = !!pr?.ok && pr.freeShip
   const promoWarn = promo && subtotal && pr && !pr.ok ? pr.msg : ''
@@ -91,7 +91,7 @@ export function CartProvider({ children }) {
       try {
         const r = await checkKod(raw)
         if (!r) return { ok: false, msg: 'Kod tidak sah. Sila semak ejaan dan cuba lagi.' }
-        const chk = evalPromo(r, subtotal, baseFree)
+        const chk = evalPromo(r, subtotal, baseFree, lines)
         if (!chk.ok) return { ok: false, msg: chk.msg }
         setPromo(r)
         return { ok: true, promo: r }
