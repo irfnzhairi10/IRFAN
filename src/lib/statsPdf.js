@@ -1,6 +1,7 @@
 /* PDF laporan statistik (A4, berbilang halaman) tanpa pustaka. Fon Helvetica terbina dalam PDF. */
 import { tw, clean, esc, latin1 } from './receipt'
 import { tablesOf, periodLabel } from './stats'
+import { pieSlices } from '../components/Pie'
 
 const PW = 595, PH = 842, M = 40
 const BUR = '0.392 0.118 0.196', GOLD = '0.725 0.604 0.349', INK = '0.188 0.157 0.125', MUT = '0.427 0.384 0.337', LINEC = '0.88 0.86 0.82', TINT = '0.96 0.94 0.9'
@@ -30,7 +31,7 @@ export function buildStatsPdf(s, generated = new Date()) {
   }
 
   const need = (h) => { if (y + h > PH - 50) newPage(false) }
-  const heading = (txt) => { need(120); y += 12; T(M, y, txt, { f: 'F3', size: 17, col: BUR }); y += 8; LINE(M, y, PW - M, GOLD, 0.8); y += 18 }
+  const heading = (txt) => { need(210); y += 12; T(M, y, txt, { f: 'F3', size: 17, col: BUR }); y += 8; LINE(M, y, PW - M, GOLD, 0.8); y += 18 }
 
   newPage(true)
   const a = s.summary
@@ -46,6 +47,34 @@ export function buildStatsPdf(s, generated = new Date()) {
 
   const tables = tablesOf(s)
   const byName = Object.fromEntries(tables.map((t) => [t.name, t]))
+  const rgb = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ')
+  const pie = (rows, fmtV = (v) => String(v)) => {
+    const sl = pieSlices(rows.filter((r) => r.value > 0))
+    const total = sl.reduce((q, x) => q + x.value, 0)
+    if (!total) return
+    const R = 56, r = 30, h = Math.max(2 * R + 12, sl.length * 17 + 16)
+    need(h + 30)
+    const cx = M + R + 10, cy = y + R
+    let a0 = 0
+    sl.forEach((x) => {
+      const a1 = a0 + (x.value / total) * Math.PI * 2
+      const n = Math.max(2, Math.ceil((a1 - a0) / (Math.PI / 60)))
+      const P = (rad, a) => `${(cx + rad * Math.sin(a)).toFixed(2)} ${(PH - (cy - rad * Math.cos(a))).toFixed(2)}`
+      let d = `${P(R, a0)} m`
+      for (let i = 1; i <= n; i++) d += ` ${P(R, a0 + (a1 - a0) * i / n)} l`
+      for (let i = n; i >= 0; i--) d += ` ${P(r, a0 + (a1 - a0) * i / n)} l`
+      ops.push(`${rgb(x.color)} rg 1 1 1 RG 1.2 w ${d} h B`)
+      a0 = a1
+    })
+    const lx = cx + R + 30
+    sl.forEach((x, i) => {
+      const ly = y + 14 + i * 17
+      RECT(lx, ly - 8, 9, 9, rgb(x.color))
+      T(lx + 16, ly, fit(x.label, 200, 9), { size: 9 })
+      TR(PW - M - 6, ly, `${fmtV(x.value)}  (${(x.value / total * 100).toFixed(x.value / total < 0.1 ? 1 : 0)}%)`, { size: 9, col: MUT })
+    })
+    y += h + 8
+  }
   const draw = (t, { bar } = {}) => {
     if (!t.rows.length) { need(40); T(M, y, 'Tiada data untuk tempoh ini.', { size: 9, col: MUT }); y += 22; return }
     const tot = t.cols.reduce((x, c) => x + (c.w || 14), 0), W = PW - 2 * M
@@ -76,11 +105,11 @@ export function buildStatsPdf(s, generated = new Date()) {
   }
 
   heading('Ringkasan'); draw(byName['Ringkasan'])
-  heading('Pesanan mengikut negeri'); draw(byName['Negeri'], { bar: 1 })
-  heading('Produk & pakej'); draw(byName['Produk'])
-  heading('Kod & affiliate'); draw(byName['Kod & Affiliate'])
-  heading('Jualan bulanan'); draw(byName['Bulanan'])
-  heading('Status bayaran'); draw(byName['Bayaran'])
+  heading('Pesanan mengikut negeri'); pie(s.negeri.map((r) => ({ label: r.negeri, value: r.pesanan })), (v) => `${v} pesanan`); draw(byName['Negeri'], { bar: 1 })
+  heading('Produk & pakej'); pie(s.produk.map((r) => ({ label: r.produk, value: r.unit })), (v) => `${v} unit`); draw(byName['Produk'])
+  heading('Kod & affiliate'); pie(s.kod.map((r) => ({ label: r.affiliate ? `${r.kod} (${r.affiliate})` : r.kod, value: r.pesanan })), (v) => `${v} pesanan`); draw(byName['Kod & Affiliate'])
+  heading('Jualan bulanan'); pie(s.bulan.map((r) => ({ label: r.bulan, value: r.jualan })), rmText); draw(byName['Bulanan'])
+  heading('Status bayaran'); pie(s.bayar.map((r) => ({ label: r.status, value: r.pesanan })), (v) => `${v} pesanan`); draw(byName['Bayaran'])
   heading('Status penghantaran'); draw(byName['Penghantaran'])
   heading('Pelanggan teratas'); draw(byName['Pelanggan teratas'])
 

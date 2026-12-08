@@ -3,6 +3,7 @@ import { PERIODS, computeStats, tablesOf, ordersSheet, periodLabel } from '../li
 import { buildStatsPdf } from '../lib/statsPdf'
 import { buildXlsx } from '../lib/xlsx'
 import { rm } from '../lib/admin'
+import Pie from './Pie'
 
 const PDF_MIME = 'application/pdf'
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -90,26 +91,28 @@ export default function StatsTab({ orders, downloads, ok, bad }) {
           </div>
 
           <div className="ad-card"><h2 className="ad-h2 st-h">Pesanan mengikut negeri</h2>
-            <Bars rows={s.negeri} label="negeri" value="pesanan" fmt={(v, r) => `${v} · ${rm(r.jualan)}`} />
+            <Pie rows={s.negeri.map((r) => ({ label: r.negeri, value: r.pesanan, note: rm(r.jualan) }))} unit="pesanan" centerLabel="Pesanan" />
           </div>
-          <div className="ad-card"><h2 className="ad-h2 st-h">Produk &amp; pakej</h2>
-            <Bars rows={s.produk} label="produk" value="unit" fmt={(v, r) => `${v} unit · ${rm(r.jualan)}`} />
+          <div className="ad-card"><h2 className="ad-h2 st-h">Produk &amp; pakej (unit terjual)</h2>
+            <Pie rows={s.produk.map((r) => ({ label: r.produk, value: r.unit, note: rm(r.jualan) }))} unit="unit" centerLabel="Unit" />
           </div>
           <div className="ad-card"><h2 className="ad-h2 st-h">Kod &amp; affiliate</h2>
-            <Bars rows={s.kod.map((k) => ({ ...k, nama: k.affiliate ? `${k.kod} (${k.affiliate})` : k.kod }))} label="nama" value="pesanan" fmt={(v, r) => `${v} pesanan · ${rm(r.jualan)}`} empty="Tiada pesanan yang menggunakan kod." />
+            <Pie rows={s.kod.map((k) => ({ label: k.affiliate ? `${k.kod} (${k.affiliate})` : k.kod, value: k.pesanan, note: rm(k.jualan) }))} unit="pesanan" centerLabel="Pesanan" empty="Tiada pesanan yang menggunakan kod." />
           </div>
           <div className="ad-card"><h2 className="ad-h2 st-h">Jualan bulanan</h2>
-            <Bars rows={s.bulan} label="bulan" value="jualan" fmt={(v, r) => `${rm(v)} · ${r.pesanan} pesanan`} />
+            <Pie rows={s.bulan.map((r) => ({ label: r.bulan, value: r.jualan, note: `${r.pesanan} pesanan` }))} fmtValue={(v) => rm(v)} centerLabel="Jualan" />
+          </div>
+          <div className="ad-card"><h2 className="ad-h2 st-h">Status bayaran</h2>
+            <Pie rows={s.bayar.map((r) => ({ label: r.status, value: r.pesanan, note: rm(r.jualan) }))} unit="pesanan" centerLabel="Pesanan" />
+          </div>
+          <div className="ad-card"><h2 className="ad-h2 st-h">Status penghantaran</h2>
+            <Pie rows={s.hantar.map((r) => ({ label: r.status, value: r.pesanan }))} unit="pesanan" centerLabel="Pesanan" />
+          </div>
+          <div className="ad-card"><h2 className="ad-h2 st-h">Pelanggan teratas (jualan)</h2>
+            <Pie rows={s.pelanggan.map((r) => ({ label: r.nama, value: r.jualan, note: `${r.pesanan} pesanan` }))} fmtValue={(v) => rm(v)} centerLabel="Jualan" />
           </div>
           <div className="ad-card"><h2 className="ad-h2 st-h">14 hari terakhir yang ada pesanan</h2>
             <Bars rows={recent} label="tarikh" value="pesanan" fmt={(v, r) => `${v} · ${rm(r.jualan)}`} />
-          </div>
-          <div className="ad-card"><h2 className="ad-h2 st-h">Bayaran &amp; penghantaran</h2>
-            <Bars rows={s.bayar} label="status" value="pesanan" fmt={(v, r) => `${v} · ${rm(r.jualan)}`} max={a.pesanan} />
-            <Bars rows={s.hantar} label="status" value="pesanan" max={Math.max(a.pesanan + a.dibatal, 1)} />
-          </div>
-          <div className="ad-card"><h2 className="ad-h2 st-h">Pelanggan teratas</h2>
-            <Bars rows={s.pelanggan} label="nama" value="jualan" fmt={(v, r) => `${rm(v)} · ${r.pesanan} pesanan`} />
           </div>
         </>
       )}
