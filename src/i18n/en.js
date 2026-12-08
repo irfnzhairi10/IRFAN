@@ -475,6 +475,8 @@ export const EN = {
   "Tampal kod ini di kotak \"Ada kod diskaun?\" dalam troli. Sah hari ini sahaja.": "Paste this code into the \"Have a discount code?\" box in the cart. Valid today only.",
   "Kod disalin. Tampal di kotak kod.": "Code copied. Paste it into the code box.",
   "Tidak dapat salin. Taip kod secara manual": "Could not copy. Please type the code manually",
+  "Tukar ke mod gelap": "Switch to dark mode",
+  "Tukar ke mod cerah": "Switch to light mode",
 }
 
 export const DAYS = { Ahad: 'Sunday', Isnin: 'Monday', Selasa: 'Tuesday', Rabu: 'Wednesday', Khamis: 'Thursday', Jumaat: 'Friday', Sabtu: 'Saturday' }

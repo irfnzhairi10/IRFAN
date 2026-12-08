@@ -26,6 +26,7 @@ import Receipt from './components/Receipt'
 import { useRuntime } from './lib/admin'
 import { Splash, useTranslator } from './i18n'
 import LivePrice from './components/LivePrice'
+import { applyTheme, savedTheme, lightOnly } from './lib/theme'
 
 function Schema() {
   const p = PRODUCTS[0]
@@ -87,7 +88,7 @@ export default function App() {
   const rt = useRuntime()
   const [hash, setHash] = useState(() => (typeof location !== 'undefined' ? location.hash : ''))
   useEffect(() => {
-    const on = () => setHash(location.hash)
+    const on = () => { setHash(location.hash); applyTheme(lightOnly(location.hash) ? 'light' : savedTheme()) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])

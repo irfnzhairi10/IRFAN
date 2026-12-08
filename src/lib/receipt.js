@@ -42,9 +42,9 @@ export const receiptDate = (ts) => new Date(ts).toLocaleDateString('ms-MY', { da
 
 /* ---------- PDF ---------- */
 const W = { ' ': 278, '.': 278, ',': 278, '-': 333, ':': 278, '/': 278, '(': 333, ')': 333, R: 722, M: 833, '0': 556, '1': 556, '2': 556, '3': 556, '4': 556, '5': 556, '6': 556, '7': 556, '8': 556, '9': 556 }
-const tw = (s, size) => [...s].reduce((a, c) => a + (W[c] || 556), 0) * size / 1000
-const clean = (s) => String(s ?? '').replace(/[×✕]/g, 'x').replace(/[—–]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/·/g, '-').replace(/[^\x20-\x7E]/g, '')
-const esc = (s) => clean(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')
+export const tw = (s, size) => [...s].reduce((a, c) => a + (W[c] || 556), 0) * size / 1000
+export const clean = (s) => String(s ?? '').replace(/[×✕]/g, 'x').replace(/[—–]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/·/g, '-').replace(/[^\x20-\x7E]/g, '')
+export const esc = (s) => clean(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')
 const BUR = '0.392 0.118 0.196', GOLD = '0.725 0.604 0.349', INK = '0.188 0.157 0.125', MUT = '0.427 0.384 0.337'
 
 function wrap(text, max) {
@@ -157,7 +157,7 @@ export function buildReceiptPdf(r, imgs = {}) {
   return out
 }
 
-function latin1(str) { const b = new Uint8Array(str.length); for (let i = 0; i < str.length; i++) b[i] = str.charCodeAt(i) & 255; return b }
+export function latin1(str) { const b = new Uint8Array(str.length); for (let i = 0; i < str.length; i++) b[i] = str.charCodeAt(i) & 255; return b }
 
 /* ---------- gambar pengepala & ayat terima kasih, dilukis dengan fon laman (Cormorant Garamond / Inter) ---------- */
 async function renderImages(r) {

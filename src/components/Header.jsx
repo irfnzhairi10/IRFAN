@@ -3,6 +3,7 @@ import { useCart } from '../state/CartContext'
 import { STORE, IMAGES } from '../config/store'
 import { LangSwitch } from '../i18n'
 import { openBook } from './Book'
+import ThemeToggle from './ThemeToggle'
 
 const LINKS = [
   ['#kisah', 'Kisah Kami'],
@@ -58,6 +59,7 @@ export default function Header({ isAdmin }) {
             <a href="#wholesale">Wholesale</a>
             <a href="#faq">FAQ</a>
           </nav>
+          <ThemeToggle />
           <button className="cartbtn" onClick={() => openCart('cart')} aria-label={`Troli, ${count} item`}>
             <span>Troli</span>
             <b className={count ? 'has' : ''}>{count}</b>

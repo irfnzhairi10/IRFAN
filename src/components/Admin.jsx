@@ -6,6 +6,7 @@ import { buildDocument, ordersToCSV, parseOrderMessage, parseReviewMessage, rm }
 import './admin.css'
 
 const BAYAR = { belum: 'Belum bayar', deposit: 'Deposit', sudah: 'Sudah bayar' }
+import StatsTab from './AdminStats'
 import ShipTab, { SHIP, normStatus, statusLabel } from './AdminShip'
 const HANTAR = Object.fromEntries([...SHIP, ['dibatal', 'Dibatalkan']])
 const clone = (x) => JSON.parse(JSON.stringify(x))
@@ -110,7 +111,7 @@ export default function Admin({ rt }) {
     )
   }
 
-  const tabs = [['pesanan', 'Pesanan'], ['hantar', 'Penghantaran'], ['ulasan', 'Ulasan'], ['kod', 'Kod diskaun'], ['tetapan', 'Tetapan']]
+  const tabs = [['pesanan', 'Pesanan'], ['hantar', 'Penghantaran'], ['ulasan', 'Ulasan'], ['kod', 'Kod diskaun'], ['statistik', 'Statistik'], ['tetapan', 'Tetapan']]
   const toShip = (orders || []).filter((o) => ['diterima', 'dipos'].includes(normStatus(o.hantar))).length
   const newReviews = (reviews || []).filter((r) => (r.status || 'baru') === 'baru').length
 
@@ -143,6 +144,7 @@ export default function Admin({ rt }) {
       {tab === 'hantar' && <ShipTab db={db} orders={orders} ok={ok} bad={bad} />}
       {tab === 'ulasan' && <ReviewsTab db={db} reviews={reviews} cfg={cfg} edit={edit} publish={publish} busy={busy} ok={ok} bad={bad} />}
       {tab === 'kod' && <CodesTab db={db} kods={kods} orders={orders} cfg={cfg} setCfg={setCfg} publish={publish} busy={busy} ok={ok} bad={bad} />}
+      {tab === 'statistik' && <StatsTab orders={orders} downloads={downloads} ok={ok} bad={bad} />}
       {tab === 'tetapan' && <SettingsTab cfg={cfg} edit={edit} />}
 
       {dirty && (
