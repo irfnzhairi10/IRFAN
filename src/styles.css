@@ -28,7 +28,7 @@
 :root[data-theme="dark"] {
   --ivory: #15110e; --ivory-2: #1d1713; --card: #241d18; --card-s: #241d188c;
   --espresso: #efe7d7; --muted: #b8ac99; --line: rgba(239, 231, 215, 0.16);
-  --burgundy: #7d2a42; --burgundy-d: #4a1425; --wine: #e0a0b2; --gold: #c9aa68;
+  --burgundy: #7d2a42; --burgundy-d: #4a1425; --wine: #e8d6a8; --gold: #c9aa68;
   --footer-bg: #0d0a08;
   --ok-bg: #20301f; --ok-fg: #9fd3a8; --warn-bg: #3a2c12; --warn-fg: #ecc775; --bad-bg: #3a1c1a; --bad-fg: #f0a39a;
   --glass: 38, 30, 25; --tint: #2b2118;
