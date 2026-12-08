@@ -25,6 +25,7 @@ import Admin from './components/Admin'
 import Receipt from './components/Receipt'
 import { useRuntime } from './lib/admin'
 import { Splash, useTranslator } from './i18n'
+import LivePrice from './components/LivePrice'
 
 function Schema() {
   const p = PRODUCTS[0]
@@ -91,6 +92,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   if (hash === '#admin') return <Admin rt={rt} />
+  if (hash === '#live') return <LivePrice />
   if (hash.startsWith('#resit')) return <ReceiptPage code={hash.slice(6)} />
   return <Store isAdmin={rt.isAdmin} />
 }
