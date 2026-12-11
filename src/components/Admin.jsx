@@ -7,6 +7,7 @@ import './admin.css'
 
 const BAYAR = { belum: 'Belum bayar', deposit: 'Deposit', sudah: 'Sudah bayar' }
 import StatsTab from './AdminStats'
+import SalesTab from './AdminSales'
 import ShipTab, { SHIP, normStatus, statusLabel } from './AdminShip'
 const HANTAR = Object.fromEntries([...SHIP, ['dibatal', 'Dibatalkan']])
 const clone = (x) => JSON.parse(JSON.stringify(x))
@@ -58,6 +59,7 @@ export default function Admin({ rt }) {
   const [orders, setOrders] = useState(null)
   const [reviews, setReviews] = useState(null)
   const [kods, setKods] = useState(null)
+  const [sales, setSales] = useState(null)
   const [loadWarn, setLoadWarn] = useState(false)
 
   const ok = (text) => setNote({ kind: 'ok', text })
@@ -72,7 +74,8 @@ export default function Admin({ rt }) {
     const u1 = db.collection('orders').onSnapshot((s) => { if (!s.metadata.fromCache) clear(); setOrders(s.docs.map((d) => ({ id: d.id, ...d.data() }))) }, err)
     const u2 = db.collection('reviews').onSnapshot((s) => setReviews(s.docs.map((d) => ({ id: d.id, ...d.data() }))), err)
     const u3 = db.collection('kod').onSnapshot((s) => setKods(s.docs.map((d) => ({ id: d.id, ...d.data() }))), err)
-    return () => { clearTimeout(timer); u1(); u2(); u3() }
+    const u4 = db.collection('jualan').onSnapshot((s) => setSales(s.docs.map((d) => ({ id: d.id, ...d.data() }))), err)
+    return () => { clearTimeout(timer); u1(); u2(); u3(); u4() }
   }, [db, isAdmin])
 
   async function publish(next = cfg) {
@@ -111,7 +114,7 @@ export default function Admin({ rt }) {
     )
   }
 
-  const tabs = [['pesanan', 'Pesanan'], ['hantar', 'Penghantaran'], ['ulasan', 'Ulasan'], ['kod', 'Kod diskaun'], ['statistik', 'Statistik'], ['tetapan', 'Tetapan']]
+  const tabs = [['pesanan', 'Pesanan'], ['hantar', 'Penghantaran'], ['ulasan', 'Ulasan'], ['kod', 'Kod diskaun'], ['saluran', 'Saluran jualan'], ['statistik', 'Statistik'], ['tetapan', 'Tetapan']]
   const toShip = (orders || []).filter((o) => ['diterima', 'dipos'].includes(normStatus(o.hantar))).length
   const newReviews = (reviews || []).filter((r) => (r.status || 'baru') === 'baru').length
 
@@ -144,6 +147,7 @@ export default function Admin({ rt }) {
       {tab === 'hantar' && <ShipTab db={db} orders={orders} ok={ok} bad={bad} />}
       {tab === 'ulasan' && <ReviewsTab db={db} reviews={reviews} cfg={cfg} edit={edit} publish={publish} busy={busy} ok={ok} bad={bad} />}
       {tab === 'kod' && <CodesTab db={db} kods={kods} orders={orders} cfg={cfg} setCfg={setCfg} publish={publish} busy={busy} ok={ok} bad={bad} />}
+      {tab === 'saluran' && <SalesTab db={db} sales={sales} orders={orders} ok={ok} bad={bad} />}
       {tab === 'statistik' && <StatsTab orders={orders} downloads={downloads} ok={ok} bad={bad} />}
       {tab === 'tetapan' && <SettingsTab cfg={cfg} edit={edit} />}
 
