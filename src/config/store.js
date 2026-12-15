@@ -208,7 +208,7 @@ export const TESTIMONIALS = [
 /* Nota di bawah ulasan (kosongkan '' untuk sembunyikan) */
 export const SITE = {
   /* Ayat promosi (kosongkan untuk sembunyikan) */
-  promoLine: 'Harga istimewa dengan kod affiliate sehingga 31 Disember 2026, masukkan kod anda di troli!',
+  promoLine: 'Harga istimewa + penghantaran percuma dengan kod affiliate hingga 31 Dis 2026!',
   /* Ayat tambahan di bahagian "Amalkan" (satu ayat setiap item) */
   taglines: ['Teman rutin pagi anda', 'Hadiah istimewa untuk insan tersayang'],
   testimonialNote: 'Ini ialah pengalaman peribadi seorang pelanggan. Hasil berbeza bagi setiap individu.',
