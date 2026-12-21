@@ -943,3 +943,4 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 :root[data-theme="dark"] .splash::before { background: rgba(21, 17, 14, .92); }
 :root[data-theme="dark"] .timebar__hm, :root[data-theme="dark"] .timebar__ss, :root[data-theme="dark"] .timebar__pd, :root[data-theme="dark"] .timebar__d, :root[data-theme="dark"] .ticker__row li { text-shadow: none; }
 :root[data-theme="dark"] .ticker__row li { color: var(--wine); }
+.pay__mail { margin-top: 2px; }

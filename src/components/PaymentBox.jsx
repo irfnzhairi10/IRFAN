@@ -13,7 +13,7 @@ export async function copyText(text) {
 }
 
 /* Bayar dahulu, kemudian satu butang menghantar senarai pesanan penuh ke WhatsApp syarikat */
-export default function PaymentBox({ amount, orderRef, url }) {
+export default function PaymentBox({ amount, orderRef, url, mail }) {
   const { notify } = useCart()
   const [qr, setQr] = useState(false)
   const pay = STORE.payment
@@ -49,6 +49,7 @@ export default function PaymentBox({ amount, orderRef, url }) {
         <li>Tekan butang di bawah. WhatsApp akan dibuka dengan senarai pesanan penuh anda, kemudian tekan <b>Hantar</b> dan lampirkan resit.</li>
       </ol>
       <a className="btn btn--wa btn--block" href={url} target="_blank" rel="noopener noreferrer">SAYA DAH BAYAR · HANTAR PESANAN</a>
+      {mail && <a className="btn btn--outline btn--block pay__mail" href={mail} target="_blank" rel="noopener noreferrer">Hantar juga ke emel kami</a>}
       <p className="pay__note">Pesanan hanya sampai kepada kami selepas butang ini ditekan. Pesanan dibungkus dan dihantar selepas bayaran disahkan.</p>
     </section>
   )

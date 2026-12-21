@@ -479,6 +479,10 @@ export const EN = {
   "Tidak dapat salin. Taip kod secara manual": "Could not copy. Please type the code manually",
   "Tukar ke mod gelap": "Switch to dark mode",
   "Tukar ke mod cerah": "Switch to light mode",
+  "Emel (pilihan, untuk resit)": "Email (optional, for your receipt)",
+  "Emel tidak betul. Contoh: nama@emel.com. Atau kosongkan.": "Email looks wrong. Example: name@email.com. Or leave it empty.",
+  "Hantar juga ke emel kami": "Also send to our email",
+  "(Sila lampirkan gambar resit pembayaran.)": "(Please attach the payment receipt photo.)",
 }
 
 export const DAYS = { Ahad: 'Sunday', Isnin: 'Monday', Selasa: 'Tuesday', Rabu: 'Wednesday', Khamis: 'Thursday', Jumaat: 'Friday', Sabtu: 'Saturday' }

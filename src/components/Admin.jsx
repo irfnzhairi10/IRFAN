@@ -8,7 +8,8 @@ import './admin.css'
 const BAYAR = { belum: 'Belum bayar', deposit: 'Deposit', sudah: 'Sudah bayar' }
 import StatsTab from './AdminStats'
 import SalesTab from './AdminSales'
-import ShipTab, { SHIP, normStatus, statusLabel } from './AdminShip'
+import ShipTab, { SHIP, normStatus, statusLabel, receiptMsg } from './AdminShip'
+import { STORE } from '../config/store'
 const HANTAR = Object.fromEntries([...SHIP, ['dibatal', 'Dibatalkan']])
 const clone = (x) => JSON.parse(JSON.stringify(x))
 const waPhone = (p) => { const d = String(p).replace(/\D/g, ''); return d.startsWith('0') ? '6' + d : d }
@@ -276,6 +277,11 @@ function OrderCard({ o, db, used, bad }) {
       </header>
       <p className="ad-who"><b>{o.nama}</b> · <a href={`https://wa.me/${waPhone(o.telefon)}`} target="_blank" rel="noopener noreferrer">{o.telefon}</a></p>
       <p className="ad-addr">{o.alamat}, {o.poskod} {o.negeri}</p>
+      {o.email ? (
+        <p className="ad-sub">Emel: <a href={`mailto:${o.email}`}>{o.email}</a>{' '}
+          <a className="ad-btn ad-btn--ghost ad-btn--sm" target="_blank" rel="noopener noreferrer" href={`mailto:${o.email}?subject=${encodeURIComponent(`Resit pesanan ${STORE.brand} ${o.ref}`)}&body=${encodeURIComponent(receiptMsg(o))}`}>Hantar resit melalui emel</a>
+        </p>
+      ) : <p className="ad-sub ad-muted">Pelanggan tidak beri emel.</p>}
       <ul className="ad-items">{(o.items || []).map((i, k) => <li key={k}><span>{i.qty} × {i.nama}</span><span>{rm(i.jumlah)}</span></li>)}</ul>
       <p className="ad-muted ad-sub">Kecil {rm(o.subtotal)}{o.kod ? ` · kod ${fmtKod(o.kod)} −${rm(o.diskaun)}` : ''} · hantar {o.shipping === 0 ? 'percuma' : rm(o.shipping)}</p>
       {o.kod && used > 1 && <p className="ad-alert ad-alert--warn">Kod {fmtKod(o.kod)} digunakan dalam {used} pesanan.</p>}

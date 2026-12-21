@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { SHIPPING, STATES, STORE, CART_IMAGES, isPromoActive } from '../config/store'
-import { buildWhatsAppMessage, formatRM, orderRef, validate, whatsappLink, FIELD_LABELS, stateForPostcode } from '../lib/utils'
+import { buildWhatsAppMessage, mailtoOrder, formatRM, orderRef, validate, whatsappLink, FIELD_LABELS, stateForPostcode } from '../lib/utils'
 import { fmtKod, promoLabel } from '../lib/promo'
 import { useCart } from '../state/CartContext'
 import { Qty } from './Product'
@@ -9,7 +9,7 @@ import saffronDone from '../assets/saffron-done.webp'
 import PaymentBox from './PaymentBox'
 import DayCode from './DayCode'
 
-const EMPTY = { name: '', phone: '', address: '', postcode: '', state: '', notes: '' }
+const EMPTY = { name: '', phone: '', email: '', address: '', postcode: '', state: '', notes: '' }
 const FORM_KEY = 'qave-form-v1'
 const ORDER_FIELDS = ['name', 'phone', 'address', 'postcode', 'state']
 
@@ -102,7 +102,7 @@ export default function CartDrawer() {
     setForm((f) => ({ ...f, postcode: v, state: f.state || (v.length === 5 && stateForPostcode(v)) || f.state }))
   }
 
-  const errList = ORDER_FIELDS.concat('notes').filter((k) => errors[k])
+  const errList = ORDER_FIELDS.concat('email', 'notes').filter((k) => errors[k])
   const emptyCart = lines.length === 0
 
   const submit = (e) => {
@@ -120,7 +120,7 @@ export default function CartDrawer() {
     const msg = buildWhatsAppMessage({ lines, subtotal, discount, promo, freeShipPromo, shipping: ship, total, form, ref })
     const url = whatsappLink(msg)
     try { localStorage.setItem(FORM_KEY, JSON.stringify({ ...form, notes: '' })) } catch { /* abaikan */ }
-    setSent({ ref, url, amount: total, jars: [...new Set(lines.map((l) => l.variantId))].filter((v) => CART_IMAGES[v]).slice(0, 3) })
+    setSent({ ref, url, mail: mailtoOrder(msg, ref), amount: total, jars: [...new Set(lines.map((l) => l.variantId))].filter((v) => CART_IMAGES[v]).slice(0, 3) })
     setView('done')
   }
 
@@ -157,7 +157,7 @@ export default function CartDrawer() {
             <h3>Satu langkah lagi!</h3>
             <p>Sila buat pembayaran dahulu. Selepas bayar, tekan butang hijau di bawah dan <b>senarai pesanan penuh</b> anda terus dihantar ke WhatsApp kami.</p>
             <p className="done__ref">No. rujukan: <b>{sent.ref}</b></p>
-            <PaymentBox amount={sent.amount} orderRef={sent.ref} url={sent.url} />
+            <PaymentBox amount={sent.amount} orderRef={sent.ref} url={sent.url} mail={sent.mail} />
                         <button className="link" onClick={() => setView('checkout')}>Edit maklumat pesanan</button>
           </div>
         )}
@@ -227,6 +227,9 @@ export default function CartDrawer() {
               </Field>
               <Field k="phone" label="No. telefon" error={errOf('phone')}>
                 <input id="f-phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} onBlur={blur('phone')} placeholder="012-345 6789" aria-invalid={!!errOf('phone')} />
+              </Field>
+              <Field k="email" label="Emel (pilihan, untuk resit)" error={errOf('email')}>
+                <input id="f-email" type="email" inputMode="email" autoComplete="email" value={form.email} onChange={set('email')} onBlur={blur('email')} placeholder="nama@emel.com" aria-invalid={!!errOf('email')} />
               </Field>
               <Field k="address" label="Alamat penuh" error={errOf('address')}>
                 <textarea id="f-address" rows="3" autoComplete="street-address" value={form.address} onChange={set('address')} onBlur={blur('address')} placeholder="No. rumah, jalan, taman, bandar" aria-invalid={!!errOf('address')} />

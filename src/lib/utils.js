@@ -74,6 +74,9 @@ export function validate(f) {
   else if (!/^\d{5}$/.test(pc)) errors.postcode = 'Poskod mesti 5 digit nombor sahaja.'
   else if (!stateForPostcode(pc)) errors.postcode = 'Poskod ini tidak dikenali. Sila semak semula.'
 
+  const em = (f.email || '').trim()
+  if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) errors.email = 'Emel tidak betul. Contoh: nama@emel.com. Atau kosongkan.'
+
   if (!f.state) errors.state = 'Sila pilih negeri.'
 
   if (!errors.postcode && !errors.state && pc && f.state) {
@@ -85,7 +88,7 @@ export function validate(f) {
 }
 
 /* Penerangan kosong/tidak lengkap untuk kotak ringkasan */
-export const FIELD_LABELS = { name: 'Nama', phone: 'No. telefon', address: 'Alamat', postcode: 'Poskod', state: 'Negeri', notes: 'Catatan' }
+export const FIELD_LABELS = { name: 'Nama', phone: 'No. telefon', email: 'Emel', address: 'Alamat', postcode: 'Poskod', state: 'Negeri', notes: 'Catatan' }
 
 export function orderRef() {
   const d = new Date()
@@ -120,6 +123,7 @@ export function buildWhatsAppMessage({ lines, subtotal, discount = 0, promo = nu
     '*MAKLUMAT PENGHANTARAN*',
     `Nama: ${form.name.trim().toUpperCase()}`,
     `No. Telefon: ${form.phone.trim()}`,
+    form.email && form.email.trim() ? `Emel: ${form.email.trim().toLowerCase()}` : null,
     `Alamat: ${form.address.trim().toUpperCase()}`,
     `Poskod: ${form.postcode.trim()}`,
     `Negeri: ${form.state}`,
@@ -149,6 +153,10 @@ export function buildReviewMessage(r) {
     .filter((x) => x !== null)
     .join('\n')
 }
+
+/* Pautan mailto ke emel syarikat dengan senarai pesanan (tanpa penanda tebal WhatsApp) */
+export const mailtoOrder = (msg, ref) =>
+  `mailto:${STORE.email}?subject=${encodeURIComponent(`Pesanan ${STORE.brand} ${ref}`)}&body=${encodeURIComponent(String(msg).replace(/\*/g, '') + '\n\n(Sila lampirkan gambar resit pembayaran.)')}`
 
 export const whatsappLink = (text = '') =>
   `https://wa.me/${STORE.whatsappNumber}${text ? `?text=${encodeURIComponent(text)}` : ''}`

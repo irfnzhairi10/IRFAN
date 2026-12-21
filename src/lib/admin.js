@@ -50,7 +50,7 @@ export function parseOrderMessage(raw) {
   const al = t.match(/Alamat:\s*([\s\S]*?)\n[ \t>*_-]*Poskod:/i)
   const d = {
     ref: ref.toUpperCase(),
-    nama: one(t, 'Nama'), telefon: one(t, 'No\\.? ?Telefon'),
+    nama: one(t, 'Nama'), telefon: one(t, 'No\\.? ?Telefon'), email: (one(t, 'Emel').match(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/) || [''])[0].toLowerCase(),
     alamat: al ? al[1].replace(/\s*\n+\s*/g, ', ').trim() : '', poskod: one(t, 'Poskod'), negeri: one(t, 'Negeri'),
     catatan: one(t, 'Catatan'), pilihBayar: one(t, 'Pilihan Bayaran'), items, subtotal, kod, diskaun, shipping, zon, total,
   }
