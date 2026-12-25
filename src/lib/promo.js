@@ -44,7 +44,7 @@ export function evalPromo(p, subtotal, shippingAlreadyFree = false, lines = []) 
   if (p.on && p.on.length && !p.on.includes(today)) return { ok: false, discount: 0, freeShip: false, msg: `Kod ini hanya sah pada ${fmtDates(p.on)}.` }
   if (p.min && subtotal < p.min) return { ok: false, discount: 0, freeShip: false, msg: `Kod ini untuk pembelian RM ${p.min} ke atas. Tambah RM ${(p.min - subtotal).toFixed(2)} lagi.` }
   if (p.t === 'aff') {
-    const d = Math.round(lines.reduce((n, l) => n + (affActive(l.variant) ? (l.variant.regular - l.variant.promo) * l.qty : 0), 0) * 100) / 100
+    const d = Math.round(lines.reduce((n, l) => n + (affActive(l.variant) ? (l.variant.price - l.variant.promo) * l.qty : 0), 0) * 100) / 100
     if (d <= 0) return { ok: false, discount: 0, freeShip: false, msg: 'Harga affiliate tidak tersedia untuk item dalam troli, atau tempoh telah tamat.' }
     return { ok: true, discount: d, freeShip: true, msg: '' }
   }

@@ -54,12 +54,13 @@ export const STORE = {
    variant.price sentiasa harga yang sah SEKARANG; selepas tarikh tamat ia kembali kepada harga biasa. */
 export const todayMY = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
 /* Harga 'promo' kini ialah HARGA AFFILIATE: hanya terpakai dengan kod affiliate, sehingga promoUntil. Harga umum sentiasa 'regular'. */
-export const affActive = (v) => !!(v.promo > 0 && v.promo < v.regular && v.promoUntil && todayMY() <= v.promoUntil)
-export const isPromoActive = () => false // tiada harga promosi untuk umum
+/* Harga promosi umum ('sale') sehingga saleUntil; selepas itu kembali ke 'regular'. Harga affiliate ('promo') dikira daripada harga semasa. */
+export const isPromoActive = (v) => !!(v.sale > 0 && v.sale < v.regular && v.saleUntil && todayMY() <= v.saleUntil)
+export const affActive = (v) => !!(v.promo > 0 && v.promo < v.price && v.promoUntil && todayMY() <= v.promoUntil)
 export function withPricing(v) {
   if (v.regular == null) return v // produk tambahan: harga tetap
   delete v.price
-  Object.defineProperty(v, 'price', { enumerable: true, configurable: true, get() { return this.regular } })
+  Object.defineProperty(v, 'price', { enumerable: true, configurable: true, get() { return isPromoActive(this) ? this.sale : this.regular } })
   return v
 }
 
@@ -81,17 +82,17 @@ export const PRODUCTS = [
     variants: [
       {
         id: '1g', name: 'QAVE Signature', concept: 'Simple, refined & beautifully everyday.',
-         label: 'Signature · 1 gram', weight: '1g', regular: 49, promo: 44, promoUntil: '2026-12-31',
+         label: 'Signature · 1 gram', weight: '1g', regular: 49, sale: 44, saleUntil: '2026-12-31', promo: 39.6, promoUntil: '2026-12-31',
         includes: ['1 × Iranian Premium Saffron (1g)', '1 × Kotak biasa signature QAVE Silver', '1 × Pengepit Saffron Putih', '1 × Thank You Card'],
       },
       {
-        id: '3g', name: 'QAVE Premium', label: 'Premium · 3 gram', weight: '3g', regular: 128, promo: 115, promoUntil: '2026-12-31',
+        id: '3g', name: 'QAVE Premium', label: 'Premium · 3 gram', weight: '3g', regular: 128, sale: 115, saleUntil: '2026-12-31', promo: 103.5, promoUntil: '2026-12-31',
         concept: 'Elegant, thoughtful & gift-ready.',
         includes: ['1 × Iranian Premium Saffron (3g)', '1 × Kotak biasa premium QAVE Hitam', '1 × Pengepit Saffron Putih', '1 × QAVE Pouch Bag', '1 × Thank You Card'],
       },
       {
         id: '5g', name: 'QAVE Luxury', concept: 'The ultimate luxury gift experience.',
-         label: 'Luxury · 5 gram', weight: '5g', regular: 228, promo: 205, promoUntil: '2026-12-31',
+         label: 'Luxury · 5 gram', weight: '5g', regular: 228, sale: 205, saleUntil: '2026-12-31', promo: 184.5, promoUntil: '2026-12-31',
         includes: ['1 × Iranian Premium Saffron (5g)', '1 × Premium Box', '1 × Pengepit stainless steel premium hitam', '1 × QAVE Pouch Bag', '1 × Thank You Card', '1 × QAVE Mini Lanyard Premium'],
       },
     ],

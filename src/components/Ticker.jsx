@@ -10,7 +10,7 @@ export default function Ticker() {
   const items = [
     <span key="a">Dapatkan sekarang selagi promosi berjalan</span>,
     <span key="b">Dapatkan hadiah istimewa dengan harga promosi</span>,
-    promo && <span key="c">Harga promosi sehingga <b>{untilText(promo.promoUntil)}</b></span>,
+    promo && <span key="c">Harga promosi sehingga <b>{untilText(promo.saleUntil)}</b></span>,
     free ? <span key="d">{`Penghantaran percuma untuk pembelian ${formatRM(free)} ke atas`}</span> : null,
     <span key="e">Stok terhad, jangan terlepas!</span>,
   ].filter(Boolean)

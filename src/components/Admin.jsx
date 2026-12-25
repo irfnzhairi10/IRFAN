@@ -38,8 +38,10 @@ function cfgErrors(c) {
   c.variants.forEach((v) => {
     if (!v.name.trim()) e.push(`Nama pakej ${v.id} kosong.`)
     if (!(v.regular > 0)) e.push(`Harga biasa ${v.name || v.id} mesti lebih daripada 0.`)
-    if (v.promo && !(v.promo > 0 && v.promo < v.regular)) e.push(`Harga promosi ${v.name || v.id} mesti kurang daripada harga biasa.`)
-    if (v.promo && !/^\d{4}-\d{2}-\d{2}$/.test(v.promoUntil || '')) e.push(`Tarikh tamat promosi ${v.name || v.id} mesti format TTTT-BB-HH.`)
+    if (v.sale && !(v.sale > 0 && v.sale < v.regular)) e.push(`Harga promosi ${v.name || v.id} mesti kurang daripada harga biasa.`)
+    if (v.sale && !/^\d{4}-\d{2}-\d{2}$/.test(v.saleUntil || '')) e.push(`Tarikh tamat harga promosi ${v.name || v.id} mesti format TTTT-BB-HH.`)
+    if (v.promo && !(v.promo > 0 && v.promo < (v.sale || v.regular))) e.push(`Harga affiliate ${v.name || v.id} mesti kurang daripada harga jualan.`)
+    if (v.promo && !/^\d{4}-\d{2}-\d{2}$/.test(v.promoUntil || '')) e.push(`Tarikh tamat harga affiliate ${v.name || v.id} mesti format TTTT-BB-HH.`)
     if (!v.includes.length) e.push(`${v.name || v.id}: senarai kandungan kosong.`)
   })
   ;(c.addons || []).forEach((a) => { if (!(a.price > 0)) e.push(`Harga ${a.name} mesti lebih daripada 0.`); if (!a.name.trim()) e.push('Nama produk tambahan kosong.') })
@@ -672,7 +674,9 @@ function SettingsTab({ cfg, edit }) {
             <label>Nama pakej<input value={v.name} onChange={(e) => edit((c) => { const x = c.variants[i]; x.name = e.target.value; x.label = `${x.name.replace(/^QAVE\s+/i, '')} · ${parseInt(x.weight, 10) || ''} gram` })} /></label>
             <label>Berat (gram)<input type="number" min="1" value={parseInt(v.weight, 10) || ''} onChange={(e) => edit((c) => { const x = c.variants[i]; x.weight = `${e.target.value}g`; x.label = `${x.name.replace(/^QAVE\s+/i, '')} · ${e.target.value} gram` })} /></label>
             <label>Harga biasa (RM)<input id={`ad-p${i}`} type="number" min="0" step="1" value={v.regular ?? ''} onChange={(e) => edit((c) => { c.variants[i].regular = num(e.target.value) })} /></label>
-            <label>Harga affiliate (RM, hanya dengan kod affiliate)<input id={`ad-pp${i}`} type="number" min="0" step="1" value={v.promo ?? ''} onChange={(e) => edit((c) => { c.variants[i].promo = num(e.target.value) })} /></label>
+            <label>Harga promosi umum (RM, kosongkan jika tiada)<input id={`ad-ps${i}`} type="number" min="0" step="0.01" value={v.sale ?? ''} onChange={(e) => edit((c) => { c.variants[i].sale = num(e.target.value) })} /></label>
+            <label>Harga promosi umum sah sehingga (termasuk hari itu)<input id={`ad-psu${i}`} type="date" value={v.saleUntil || ''} onChange={(e) => edit((c) => { c.variants[i].saleUntil = e.target.value })} /></label>
+            <label>Harga affiliate (RM, hanya dengan kod affiliate)<input id={`ad-pp${i}`} type="number" min="0" step="0.01" value={v.promo ?? ''} onChange={(e) => edit((c) => { c.variants[i].promo = num(e.target.value) })} /></label>
             <label>Harga affiliate sah sehingga (termasuk hari itu)<input id={`ad-pu${i}`} type="date" value={v.promoUntil || ''} onChange={(e) => edit((c) => { c.variants[i].promoUntil = e.target.value })} /></label>
             <label>Ayat konsep<input value={v.concept || ''} onChange={(e) => edit((c) => { c.variants[i].concept = e.target.value })} /></label>
           </div>

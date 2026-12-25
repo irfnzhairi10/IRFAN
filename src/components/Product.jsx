@@ -114,7 +114,7 @@ export default function Product({ product = PRODUCTS[0] }) {
               {formatRM(variant.price)} <small>/ {variant.name} · {variant.weight}</small>
             </p>
             {isPromoActive(variant) && (
-              <p className="buy__promo"><b>Harga promosi</b> sehingga {untilText(variant.promoUntil)} · jimat {formatRM(variant.regular - variant.promo)}</p>
+              <p className="buy__promo"><b>Harga promosi</b> sehingga {untilText(variant.saleUntil)} · jimat {formatRM(variant.regular - variant.sale)}</p>
             )}
             <DayCode />
             <p className="buy__desc">{product.description}</p>
