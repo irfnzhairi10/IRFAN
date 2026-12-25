@@ -944,3 +944,16 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 :root[data-theme="dark"] .timebar__hm, :root[data-theme="dark"] .timebar__ss, :root[data-theme="dark"] .timebar__pd, :root[data-theme="dark"] .timebar__d, :root[data-theme="dark"] .ticker__row li { text-shadow: none; }
 :root[data-theme="dark"] .ticker__row li { color: var(--wine); }
 .pay__mail { margin-top: 2px; }
+
+/* Years End Sales: tajuk + kiraan jam sehingga 31/12 */
+.yes { display: grid; justify-items: center; gap: 4px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(185, 154, 89, .35); text-align: center; color: var(--wine); }
+.yes__t { margin: 0; font: italic 500 22px/1.1 var(--serif); letter-spacing: .12em; text-transform: uppercase; color: var(--wine); }
+.yes__c { display: inline-flex; align-items: baseline; gap: 8px; font-variant-numeric: lining-nums tabular-nums; }
+.yes__h { font: 500 44px/1 var(--price, var(--serif)); color: var(--wine); letter-spacing: .02em; }
+.yes__u { font: 500 12px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--espresso); }
+.yes__ms { font: italic 400 18px/1 var(--serif); color: #8f7233; min-width: 2.8em; }
+.yes__ms i { font-style: normal; margin: 0 1px; }
+.yes__s { margin: 0; font: 600 10px/1.2 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: #8f7233; }
+.yes__t, .yes__h, .yes__u, .yes__ms, .yes__s { text-shadow: 0 1px 0 rgba(255, 255, 255, .9), 0 0 14px rgba(247, 243, 235, .95); }
+:root[data-theme="dark"] .yes__t, :root[data-theme="dark"] .yes__h, :root[data-theme="dark"] .yes__u, :root[data-theme="dark"] .yes__ms, :root[data-theme="dark"] .yes__s { text-shadow: none; }
+@media (min-width: 900px) { .yes { justify-items: start; text-align: left; } .yes__t { font-size: 26px; } .yes__h { font-size: 56px; } .yes__u { font-size: 13px; } .yes__ms { font-size: 22px; } .yes__s { font-size: 11px; } }
