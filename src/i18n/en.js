@@ -483,7 +483,9 @@ export const EN = {
   "Emel tidak betul. Contoh: nama@emel.com. Atau kosongkan.": "Email looks wrong. Example: name@email.com. Or leave it empty.",
   "Hantar juga ke emel kami": "Also send to our email",
   "(Sila lampirkan gambar resit pembayaran.)": "(Please attach the payment receipt photo.)",
-  "jam lagi": "hours left",
+  "Jam": "Hours",
+  "Minit": "Minutes",
+  "Saat": "Seconds",
   "sehingga 31/12": "until 31/12",
 }
 
