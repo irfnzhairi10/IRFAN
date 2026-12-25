@@ -487,6 +487,12 @@ export const EN = {
   "Minit": "Minutes",
   "Saat": "Seconds",
   "sehingga 31/12": "until 31/12",
+  "Stok tersedia:": "Stock available:",
+  "unit": "units",
+  "Stok habis": "Out of stock",
+  "STOK HABIS": "OUT OF STOCK",
+  "Habis": "Sold out",
+  "Stok": "Stock",
 }
 
 export const DAYS = { Ahad: 'Sunday', Isnin: 'Monday', Selasa: 'Tuesday', Rabu: 'Wednesday', Khamis: 'Thursday', Jumaat: 'Friday', Sabtu: 'Saturday' }

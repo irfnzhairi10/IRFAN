@@ -969,3 +969,14 @@ input[type="tel"], input[inputmode="numeric"] { text-transform: none; }
 @keyframes flipBot { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
 @media (prefers-reduced-motion: reduce) { .fl__ft, .fl__fb { animation: none; display: none; } }
 @media (min-width: 900px) { .yes { padding: 14px 16px 12px; } .yes__t { font-size: 17px; } .fl { --w: 36px; --h: 54px; } .yes__g em { font-size: 12px; } .yes__d { gap: 4px; } .yes__c { margin-top: 14px; } .yes__s { font-size: 11px; } }
+
+/* stok */
+.buy__stock { display: inline-flex; align-items: center; gap: 8px; margin: -4px 0 12px; font-size: 13.5px; color: var(--ok-fg, #2f6b3f); }
+.buy__stock i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(47, 107, 63, .18); }
+.buy__stock b { font-weight: 600; font-variant-numeric: lining-nums; }
+.buy__stock.low { color: var(--warn-fg); } .buy__stock.low i { box-shadow: 0 0 0 3px rgba(160, 110, 20, .2); }
+.buy__stock.out { color: var(--bad-fg, #9a2a2a); } .buy__stock.out i { box-shadow: 0 0 0 3px rgba(154, 42, 42, .18); }
+.chip__st { display: block; margin-top: 3px; font: 500 10.5px/1.2 var(--sans); letter-spacing: .04em; color: var(--muted); font-variant-numeric: lining-nums; }
+.chip__st.out { color: var(--bad-fg, #9a2a2a); }
+.buy__actions .btn:disabled { opacity: .5; cursor: not-allowed; }
+.product__grid > * { min-width: 0; } .gallery__thumbs { max-width: 100%; }

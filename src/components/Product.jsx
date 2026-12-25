@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { PRODUCTS, IMAGES, SITE, INCLUDE_IMAGES, VARIANT_PHOTOS, isPromoActive } from '../config/store'
+import { PRODUCTS, IMAGES, SITE, INCLUDE_IMAGES, VARIANT_PHOTOS, isPromoActive, stokOf } from '../config/store'
 
 const untilText = (iso) => new Date(iso + 'T12:00:00+08:00').toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' })
 import { formatRM } from '../lib/utils'
@@ -12,13 +12,13 @@ import Slider from './Slider'
 export const QTY_MAX = 999
 
 /* Pemilih kuantiti: tekan + / − atau taip terus bilangan (cth. 28). onSet(n) menerima nombor sah 1..999 */
-function Qty({ value, onChange, onSet, label = 'Kuantiti', min = 1 }) {
+function Qty({ value, onChange, onSet, label = 'Kuantiti', min = 1, max = QTY_MAX }) {
   const [txt, setTxt] = useState(String(value))
   const [focus, setFocus] = useState(false)
   const shown = focus ? txt : String(value)
   const commit = (raw) => {
     const n = parseInt(String(raw).replace(/\D/g, ''), 10)
-    const v = Number.isFinite(n) ? Math.max(min, Math.min(QTY_MAX, n)) : value
+    const v = Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : value
     if (onSet) onSet(v); else onChange(v - value)
     setTxt(String(v))
   }
@@ -27,10 +27,10 @@ function Qty({ value, onChange, onSet, label = 'Kuantiti', min = 1 }) {
       <button type="button" onClick={() => onChange(-1)} aria-label="Kurangkan" disabled={value <= min}>−</button>
       <input className="qty__in" type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" aria-label={`${label}, taip bilangan`} value={shown}
         onFocus={(e) => { setFocus(true); setTxt(String(value)); e.target.select() }}
-        onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 3); setTxt(v); if (v !== '' && +v >= min && onSet) onSet(Math.min(QTY_MAX, +v)) }}
+        onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 3); setTxt(v); if (v !== '' && +v >= min && onSet) onSet(Math.min(max, +v)) }}
         onBlur={() => { setFocus(false); commit(txt) }}
         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
-      <button type="button" onClick={() => onChange(1)} aria-label="Tambah" disabled={value >= QTY_MAX}>+</button>
+      <button type="button" onClick={() => onChange(1)} aria-label="Tambah" disabled={value >= max}>+</button>
     </div>
   )
 }
@@ -42,6 +42,7 @@ export default function Product({ product = PRODUCTS[0] }) {
   const [qty, setQty] = useState(1)
   const [slide, setSlide] = useState(0)
   const variant = product.variants.find((v) => v.id === vid)
+  const qMax = stokOf(variant) == null ? QTY_MAX : Math.max(1, stokOf(variant))
 
   const slides = [
     { slot: 'productMain', alt: 'Balang QAVE Premium Iranian Saffron Super Negin', el: <div className="pslide pslide--jar"><Jar className="pjar" id="prod" /></div> },
@@ -116,6 +117,9 @@ export default function Product({ product = PRODUCTS[0] }) {
             {isPromoActive(variant) && (
               <p className="buy__promo"><b>Harga promosi</b> sehingga {untilText(variant.saleUntil)} · jimat {formatRM(variant.regular - variant.sale)}</p>
             )}
+            {stokOf(variant) != null && (stokOf(variant) > 0
+              ? <p className={`buy__stock ${stokOf(variant) <= 10 ? 'low' : ''}`}><i aria-hidden="true" />Stok tersedia: <b>{stokOf(variant)}</b> unit</p>
+              : <p className="buy__stock out"><i aria-hidden="true" />Stok habis</p>)}
             <DayCode />
             <p className="buy__desc">{product.description}</p>
 
@@ -129,6 +133,7 @@ export default function Product({ product = PRODUCTS[0] }) {
                     <span className="chip__w">{v.weight}</span>
                     {isPromoActive(v) && <s className="chip__was">{formatRM(v.regular)}</s>}
                     <span className="chip__p">{formatRM(v.price)}</span>
+                    {stokOf(v) != null && <span className={`chip__st ${stokOf(v) === 0 ? 'out' : ''}`}>{stokOf(v) > 0 ? <><span>Stok</span> {stokOf(v)}</> : <span>Habis</span>}</span>}
                   </label>
                 ))}
               </div>
@@ -147,13 +152,13 @@ export default function Product({ product = PRODUCTS[0] }) {
 
             <div className="buy__qty">
               <span>Kuantiti</span>
-              <Qty value={qty} onChange={(d) => setQty((q) => Math.max(1, Math.min(QTY_MAX, q + d)))} onSet={setQty} />
+              <Qty value={qty} max={qMax} onChange={(d) => setQty((q) => Math.max(1, Math.min(qMax, q + d)))} onSet={(n) => setQty(Math.min(n, qMax))} />
               <strong className="buy__sub">{formatRM(variant.price * qty)}</strong>
             </div>
 
             <div className="buy__actions">
-              <button className="btn btn--outline" onClick={() => add(product.id, vid, qty)}>TAMBAH KE TROLI</button>
-              <button className="btn btn--burgundy" onClick={() => buyNow(product.id, vid, qty)}>BELI SEKARANG</button>
+              <button className="btn btn--outline" disabled={stokOf(variant) === 0} onClick={() => add(product.id, vid, qty)}>{stokOf(variant) === 0 ? 'STOK HABIS' : 'TAMBAH KE TROLI'}</button>
+              <button className="btn btn--burgundy" disabled={stokOf(variant) === 0} onClick={() => buyNow(product.id, vid, qty)}>BELI SEKARANG</button>
             </div>
 
             <ul className="buy__list">

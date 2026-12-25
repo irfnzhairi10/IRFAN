@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, useCallback } from 'react'
 import { findLine, shippingFor } from '../lib/utils'
 import { checkKod, evalPromo } from '../lib/promo'
-import { SHIPPING } from '../config/store'
+import { SHIPPING, PRODUCTS, maxQtyOf } from '../config/store'
 
 const KEY = 'qave-cart-v1'
 const Ctx = createContext(null)
@@ -15,21 +15,24 @@ function load() {
   }
 }
 
+const cap = (pid, vid) => maxQtyOf(PRODUCTS.find((p) => p.id === pid)?.variants.find((v) => v.id === vid))
 function reducer(state, a) {
   switch (a.type) {
     case 'add': {
       const i = state.findIndex((l) => l.productId === a.productId && l.variantId === a.variantId)
-      if (i >= 0) return state.map((l, j) => (j === i ? { ...l, qty: Math.min(999, l.qty + a.qty) } : l))
-      return [...state, { productId: a.productId, variantId: a.variantId, qty: a.qty }]
+      if (i >= 0) return state.map((l, j) => (j === i ? { ...l, qty: Math.min(cap(a.productId, a.variantId), l.qty + a.qty) } : l))
+      if (cap(a.productId, a.variantId) < 1) return state
+      return [...state, { productId: a.productId, variantId: a.variantId, qty: Math.min(cap(a.productId, a.variantId), a.qty) }]
     }
     case 'set':
-      return [{ productId: a.productId, variantId: a.variantId, qty: a.qty }]
+      if (cap(a.productId, a.variantId) < 1) return state
+      return [{ productId: a.productId, variantId: a.variantId, qty: Math.min(cap(a.productId, a.variantId), a.qty) }]
     case 'qty':
       return state
-        .map((l) => (l.productId === a.productId && l.variantId === a.variantId ? { ...l, qty: Math.min(999, l.qty + a.delta) } : l))
+        .map((l) => (l.productId === a.productId && l.variantId === a.variantId ? { ...l, qty: Math.min(cap(a.productId, a.variantId), l.qty + a.delta) } : l))
         .filter((l) => l.qty > 0)
     case 'setqty':
-      return state.map((l) => (l.productId === a.productId && l.variantId === a.variantId ? { ...l, qty: Math.max(1, Math.min(999, a.qty)) } : l))
+      return state.map((l) => (l.productId === a.productId && l.variantId === a.variantId ? { ...l, qty: Math.max(1, Math.min(cap(a.productId, a.variantId), a.qty)) } : l))
     case 'remove':
       return state.filter((l) => !(l.productId === a.productId && l.variantId === a.variantId))
     case 'clear':

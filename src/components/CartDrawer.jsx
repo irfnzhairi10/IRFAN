@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { SHIPPING, STATES, STORE, CART_IMAGES, isPromoActive } from '../config/store'
+import { SHIPPING, STATES, STORE, CART_IMAGES, isPromoActive, maxQtyOf } from '../config/store'
 import { buildWhatsAppMessage, mailtoOrder, formatRM, orderRef, validate, whatsappLink, FIELD_LABELS, stateForPostcode } from '../lib/utils'
 import { fmtKod, promoLabel } from '../lib/promo'
 import { useCart } from '../state/CartContext'
@@ -182,7 +182,7 @@ export default function CartDrawer() {
                           <h3>{l.product.name}</h3>
                           <p>{l.variant.label} · {isPromoActive(l.variant) && <s>{formatRM(l.variant.regular)}</s>} {formatRM(l.variant.price)}</p>
                           <div className="lines__row">
-                            <Qty value={l.qty} label={`Kuantiti ${l.variant.label}`} onChange={(d) => cart.changeQty(l.productId, l.variantId, d)} onSet={(n) => cart.setQty(l.productId, l.variantId, n)} />
+                            <Qty value={l.qty} max={maxQtyOf(l.variant)} label={`Kuantiti ${l.variant.label}`} onChange={(d) => cart.changeQty(l.productId, l.variantId, d)} onSet={(n) => cart.setQty(l.productId, l.variantId, n)} />
                             <button className="link" onClick={() => cart.remove(l.productId, l.variantId)}>Buang</button>
                           </div>
                         </div>
